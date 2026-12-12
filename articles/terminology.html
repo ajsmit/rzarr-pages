@@ -5,13 +5,13 @@
 <meta charset="utf-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Zarr terminology for working with environmental data • rzarr</title>
+<title>Why use rzarr? A guide to maps and time series in R • rzarr</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
-<meta property="og:title" content="Zarr terminology for working with environmental data">
+<meta property="og:title" content="Why use rzarr? A guide to maps and time series in R">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -30,13 +30,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="active nav-item"><a class="nav-link" href="../articles/terminology.html">Why rzarr?</a></li>
 <li class="nav-item"><a class="nav-link" href="../articles/rzarr.html">First tutorial</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
-<li class="active nav-item dropdown">
+<li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
-    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
@@ -71,7 +72,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Zarr terminology for working with environmental data</h1>
+      <h1>Why use rzarr? A guide to maps and time series in R</h1>
             
       
 
@@ -80,39 +81,675 @@
 
     
     
-<p>What was the significant wave height off western South Africa at
-09:00 Coordinated Universal Time (UTC) on 15 February 2020? A map shows
-the spatial variation at that hour. A time series shows how the waves
-changed at one location. We can extract both from the same array of wave
-heights, arranged by time, latitude and longitude.</p>
-<p>We can store the wave heights in either <strong>Zarr</strong> or
-<strong>Network Common Data Form (NetCDF)</strong>. Both formats let us
-save the coordinates alongside the values. For analysis in Python, the
-<strong>xarray</strong> library combines the values and their
-coordinates in a labelled array. In R, the <strong>rzarr</strong>
-package returns a <strong>base R array</strong> of wave heights and a
-separate set of coordinate vectors.</p>
+<style>
+.rz-explained {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13em, 34%);
+  gap: 1.3em;
+  align-items: start;
+  margin: 1.15em 0;
+}
+.rz-explained .rz-story { grid-area: 1 / 1; }
+.rz-explained .rz-note {
+  grid-area: 1 / 2;
+  background: #edf7f6;
+  color: #193e4b;
+  border-left: .22em solid #087679;
+  padding: .75em .95em;
+  font-size: .92em;
+  line-height: 1.5;
+  break-inside: avoid;
+}
+.rz-note strong { color: #005c60; }
+.rz-explained p:first-child { margin-top: 0; }
+.rz-explained p:last-child { margin-bottom: 0; }
+.rz-note p + p { margin-top: .65em; }
+@media (max-width: 760px) {
+  .rz-explained { display: block; }
+  .rz-explained .rz-note { margin: 0 0 .9em; }
+}
+</style>
+<p>On how many days did sea-surface temperature off the Cape exceed 20
+°C between 1991 and 2021? At 36.975°S, 19.975°E the answer was
+<strong>4,928 days</strong>. To map the frequency of warm days across
+the region, we need one count per location.</p>
+<p><strong>The rzarr package lets you analyse a large record in R while
+most of the data stay on disk.</strong> Zarr is a format for storing
+data such as daily temperature maps. With rzarr you can write a
+comparison such as <code>temperature &gt; 20</code> and count the warm
+days at each location. The package reads a portion of the record,
+updates the counts and reuses the memory for the next portion.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Grid and memory">
+<p>A <strong>grid</strong> divides an area into rows and columns. Each
+square or rectangle is a <strong>cell</strong>.</p>
+<p>A <strong>mebibyte (MiB)</strong> is a unit of memory equal to
+1,048,576 bytes.</p>
+</div>
+<div class="rz-story">
+<p>In our <a href="https://ajsmit.github.io/rzarr-pages/articles/working-memory.html">coastal
+temperature analysis</a>, we used 11,323 daily maps, each with 64 rows
+and 64 columns. Loading all 31 years into R at once would have required
+354 MiB for the temperatures alone.</p>
+<p>Two R sessions completed the calculation with a shared limit of
+<strong>256 MiB</strong>. We also counted days with measurements at each
+location so we could distinguish places with no warm days from places
+with no observations.</p>
+</div>
+</div>
 <div class="section level2">
-<h2 id="how-zarr-xarray-netcdf-and-r-arrays-represent-wave-heights">How Zarr, xarray, NetCDF and R arrays represent wave heights<a class="anchor" aria-label="anchor" href="#how-zarr-xarray-netcdf-and-r-arrays-represent-wave-heights"></a>
+<h2 id="what-does-a-map-have-in-common-with-a-time-series">What does a map have in common with a time series?<a class="anchor" aria-label="anchor" href="#what-does-a-map-have-in-common-with-a-time-series"></a>
 </h2>
-<p>A <strong>field</strong> is a quantity measured or estimated across a
-set of locations or times. The wave field has three
-<strong>dimensions</strong>, one for each axis of the array. A
-<strong>coordinate</strong> gives a value along an axis, such as
-longitude 16°E. The <strong>index</strong> gives the position of that
-value along the axis.</p>
+<p>Consider the wave heights off western South Africa. The Global Ocean
+Waves Reanalysis (WAVERYS) combines observations with a model to
+estimate sea conditions. The example supplied with rzarr covers six
+locations at three-hour intervals from 15 February to 16 March 2020.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Array and dimensions">
+<p>An <strong>array</strong> arranges values along one or more axes
+called <strong>dimensions</strong>. Here the axes are time, latitude and
+longitude.</p>
+</div>
+<div class="rz-story">
+<p>Imagine turning the pages of an atlas with a wave map for each
+sampling time. One page shows all six locations at the same time. Follow
+a single location from page to page and you have a <strong>time
+series</strong>, a sequence of values in date order.</p>
+<p>The orange marks show where the map and the time series coincide at
+09:00 Coordinated Universal Time (UTC) on 15 February.</p>
+</div>
+</div>
 <div class="figure">
-<img src="figures/terminology-formats.png" class="r-plt" alt="A NetCDF file and a Zarr store can represent the same wave field. In Python the field can be an xarray DataArray. In R, rzarr returns an array with separate coordinate vectors.
+<img src="figures/terminology-wave.png" class="r-plt" alt="The northern middle cell of the map and the fourth point on the time series both show 2.31 m at 32 degrees south, 16 degrees east.
+" width="100%"><p class="caption">
+WAVERYS significant wave height at 09:00 UTC and the three-hourly record
+at one grid cell on 15 February 2020.
+</p>
+</div>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Coordinate and index">
+<p>A <strong>coordinate</strong> identifies a time or a place. An
+<strong>index</strong> gives its position along an axis. On the map,
+16°E is longitude number 2.</p>
+</div>
+<div class="rz-story">
+<p>If we extend the map one column to the west, 16°E becomes the third
+column. Selecting column 2 would now give us the wrong location. With
+rzarr we can specify <code>lon = 16</code> and use the longitude values
+in the file to find the right column.</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="how-often-were-locally-generated-waves-higher-than-the-swell">How often were locally generated waves higher than the swell?<a class="anchor" aria-label="anchor" href="#how-often-were-locally-generated-waves-higher-than-the-swell"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Field and dataset">
+<p>A <strong>field</strong> records one quantity across places or times.
+A <strong>dataset</strong> brings related fields together.</p>
+</div>
+<div class="rz-story">
+<p>Local winds generate waves known as the <em>wind sea</em>. Swell can
+reach the same site from a distant storm. The wave record includes
+separate height estimates for the wind sea and the main swell, called
+the <em>primary swell</em>. We can compare their heights at each
+sampling time.</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="how-does-zarr-store-the-wave-record">How does Zarr store the wave record?<a class="anchor" aria-label="anchor" href="#how-does-zarr-store-the-wave-record"></a>
+</h2>
+<p>The example comes in a Network Common Data Form (NetCDF) file. Zarr
+is another way to store the same values. The difference you can control
+here is how many times and places to keep together on disk.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Chunk and chunked array">
+<p>A <strong>chunked array</strong> is an array divided into smaller
+rectangular pieces. Each piece is a <strong>chunk</strong> that can be
+read separately. Here one chunk contains one day of wave heights.</p>
+</div>
+<div class="rz-story">
+<p>Suppose we often need a day of wave heights across the region. We can
+store that day together. Eight sampling times at two latitudes and three
+longitudes give 48 values per day for each field.</p>
+<p>If we need only the first day, rzarr can read the first chunk of wave
+heights and leave the other days on disk.</p>
+</div>
+</div>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Zarr store and group">
+<p>In rzarr a <strong>store</strong> is a directory of arrays and their
+descriptions. A <strong>group</strong> organises related arrays within
+the store. The top level is the <strong>root group</strong>.</p>
+</div>
+<div class="rz-story">
+<p>Open the supplied file and write a temporary Zarr store. The
+<code>chunks</code> argument gives the number of values along each
+dimension in the order time, latitude and longitude.</p>
+<p>If you already have a Zarr store, use its path as <code>p</code> and
+start with <code>zarr_dataset(p)</code> below.</p>
+</div>
+</div>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
+<span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span></span>
+<span>  <span class="va">file</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  chunks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">8</span>, lat <span class="op">=</span> <span class="fl">2</span>, lon <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="count-the-times-when-local-waves-were-higher">Count the times when local waves were higher<a class="anchor" aria-label="anchor" href="#count-the-times-when-local-waves-were-higher"></a>
+</h2>
+<p>We can express the comparison in R using the names of the two fields.
+Each time the wind sea is higher, the comparison contributes one to the
+count at that location.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sea</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_dataset</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
+<span><span class="va">higher</span> <span class="op">&lt;-</span> <span class="va">sea</span><span class="op">$</span><span class="va">wind_wave_height</span> <span class="op">&gt;</span> <span class="va">sea</span><span class="op">$</span><span class="va">swell_height</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">higher</span>, along <span class="op">=</span> <span class="st">"time"</span>, statistic <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##   lat lon wind_wave_height_sum</span></span>
+<span><span class="co">## 1 -32  15                   74</span></span>
+<span><span class="co">## 2 -33  15                   91</span></span>
+<span><span class="co">## 3 -32  16                   56</span></span>
+<span><span class="co">## 4 -33  16                   87</span></span>
+<span><span class="co">## 5 -32  17                   34</span></span>
+<span><span class="co">## 6 -33  17                   63</span></span></code></pre>
+<p>At 32°S, 16°E the wind sea exceeded the primary swell at <strong>56
+of the 248 sampling times</strong>. Several consecutive estimates may
+come from the same storm.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Delayed calculation and reduction">
+<p>A <strong>delayed calculation</strong> records what to do with the
+values. A <strong>reduction</strong> summarises many values along an
+axis, such as the sum over time at each site.</p>
+</div>
+<div class="rz-story">
+<p>The line defining <code>higher</code> records the comparison. The
+next line, <code><a href="../reference/zarr_reduce.html">zarr_reduce()</a></code>, runs the calculation and returns
+six counts. We can draw a map from the six counts because each retains
+its latitude and longitude.</p>
+</div>
+</div>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Block and chunk">
+<p>A <strong>block</strong> is the portion processed at one time. A
+chunk describes storage. A block can cover part of a chunk or several
+chunks.</p>
+</div>
+<div class="rz-story">
+<p>With six locations, both fields fit comfortably in memory. For a much
+larger grid, the same expression saves you from writing a loop to read
+matching portions of two fields, compare the values and keep a running
+count. The memory required depends on the size of each block and the
+result you keep.</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="where-should-the-result-go">Where should the result go?<a class="anchor" aria-label="anchor" href="#where-should-the-result-go"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Collecting a result">
+<p>To <strong>collect</strong> a result is to load the values you
+requested and their coordinates into R. The complete result must fit in
+memory.</p>
+</div>
+<div class="rz-story">
+<p>You can calculate directly with a field from
+<code><a href="../reference/zarr_dataset.html">zarr_dataset()</a></code> or <code><a href="../reference/zarr_lazy.html">zarr_lazy()</a></code>. Print
+<code>higher</code> to check the dimensions of the combined fields. The
+measurements stay on disk until you ask for a result.</p>
+<p>Pass <code>higher</code> directly to whichever function gives you the
+result you need.</p>
+</div>
+</div>
+<div class="figure">
+<img src="figures/terminology-results.png" class="r-plt" alt="From one delayed comparison, reduce returns a map of counts to R, compute writes a Zarr store and collect returns selected values to R.
+" width="100%"><p class="caption">
+Alternative results of comparing wind sea and primary swell. The arrows
+show three separate choices for the same delayed expression.
+</p>
+</div>
+<ul>
+<li>
+<strong>Summarise.</strong> <code><a href="../reference/zarr_reduce.html">zarr_reduce()</a></code> reads blocks
+into memory and updates the counts. The six counts and their coordinates
+are already in R. You can plot or tabulate the summary directly.</li>
+<li>
+<strong>Save.</strong> To keep each three-hourly comparison for a
+later analysis, pass <code>higher</code> directly to
+<code><a href="../reference/zarr_lazy.html">zarr_compute()</a></code>. Each calculated block goes to a new Zarr
+store. The full result can exceed the available memory.</li>
+<li>
+<strong>Collect.</strong> Use <code><a href="../reference/zarr_lazy.html">zarr_collect()</a></code> when you
+need selected values in R, perhaps to inspect a series, draw a graph or
+fit a model. With no selection, you get the full field.</li>
+</ul>
+<p>For instance, the following call saves one or zero for every
+comparison. You can reopen the saved field and continue calculating in
+blocks.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">saved</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_compute</a></span><span class="op">(</span><span class="va">higher</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>, name <span class="op">=</span> <span class="st">"wind_sea_higher"</span><span class="op">)</span></span>
+<span><span class="va">flags</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_lazy</a></span><span class="op">(</span><span class="va">saved</span>, <span class="st">"wind_sea_higher"</span><span class="op">)</span></span>
+<span><span class="va">saved_counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">flags</span>, along <span class="op">=</span> <span class="st">"time"</span>, statistic <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">saved_counts</span><span class="op">$</span><span class="va">data</span>, <span class="va">counts</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="select-one-site-before-making-a-table">Select one site before making a table<a class="anchor" aria-label="anchor" href="#select-one-site-before-making-a-table"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Selection by label or position">
+<p>A <strong>selection</strong> restricts the values you request. Use
+<code><a href="../reference/zarr_dataset.html">zarr_sel()</a></code> for coordinates and <code><a href="../reference/zarr_dataset.html">zarr_isel()</a></code> for
+positions, starting at one.</p>
+</div>
+<div class="rz-story">
+<p>Choose the site by latitude and longitude. Then take the first eight
+sampling times. These give us a day of comparisons and a day of
+significant wave heights, a measure of the overall sea state.</p>
+</div>
+</div>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">site</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_sel</a></span><span class="op">(</span><span class="va">sea</span>, lat <span class="op">=</span> <span class="op">-</span><span class="fl">32</span>, lon <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span>
+<span><span class="va">day</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_isel</a></span><span class="op">(</span><span class="va">site</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span></span></code></pre></div>
+<p>Both selections are still delayed. We can now inspect the eight
+comparisons alongside the wave heights at that site.</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">wind_higher</span> <span class="op">&lt;-</span> <span class="va">day</span><span class="op">$</span><span class="va">wind_wave_height</span> <span class="op">&gt;</span> <span class="va">day</span><span class="op">$</span><span class="va">swell_height</span></span>
+<span><span class="va">height</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">day</span><span class="op">$</span><span class="va">wave_height</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">height</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 8 1 1</span></span></code></pre>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">samples</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">height</span><span class="op">)</span></span>
+<span><span class="va">samples</span><span class="op">$</span><span class="va">wind_higher</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">wind_higher</span><span class="op">)</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span>
+<span><span class="va">samples</span></span></code></pre></div>
+<pre><code><span><span class="co">##                  time lat lon wave_height wind_higher</span></span>
+<span><span class="co">## 1 2020-02-15 00:00:00 -32  16        2.31           0</span></span>
+<span><span class="co">## 2 2020-02-15 03:00:00 -32  16        2.30           0</span></span>
+<span><span class="co">## 3 2020-02-15 06:00:00 -32  16        2.31           0</span></span>
+<span><span class="co">## 4 2020-02-15 09:00:00 -32  16        2.31           0</span></span>
+<span><span class="co">## 5 2020-02-15 12:00:00 -32  16        2.26           0</span></span>
+<span><span class="co">## 6 2020-02-15 15:00:00 -32  16        2.24           0</span></span>
+<span><span class="co">## 7 2020-02-15 18:00:00 -32  16        2.19           0</span></span>
+<span><span class="co">## 8 2020-02-15 21:00:00 -32  16        2.39           0</span></span></code></pre>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Singleton dimension and tidy table">
+<p>A <strong>singleton dimension</strong> has length one. A <strong>tidy
+table</strong> here has one row per combination of coordinates and one
+column per variable.</p>
+</div>
+<div class="rz-story">
+<p>The selected array has eight times, one latitude and one longitude.
+Keeping the two spatial axes preserves the arrangement of the grid.</p>
+<p>Selecting first gives us eight rows. Making a table of the whole
+archive would repeat the same latitude and longitude at every time step.
+For a large result, use <code><a href="../reference/zarr_lazy.html">zarr_compute()</a></code> to save the values
+in blocks.</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="how-can-i-use-the-same-data-in-python-and-r">How can I use the same data in Python and R?<a class="anchor" aria-label="anchor" href="#how-can-i-use-the-same-data-in-python-and-r"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Labelled array">
+<p>A <strong>labelled array</strong> pairs values with dimension names
+and coordinates. <strong>xarray</strong> is a Python library for working
+with labelled arrays. Its name for one such array is
+<code>DataArray</code>.</p>
+</div>
+<div class="rz-story">
+<p>In Python you can use xarray to select a site by latitude and
+longitude. In R, rzarr uses the coordinates for the same purpose while
+the values remain on disk.</p>
+<p>For the eight estimates we brought into R, <code>height$data</code>
+contains an ordinary R array and <code>height$coords</code> contains the
+coordinates.</p>
+</div>
+</div>
+<div class="figure">
+<img src="figures/terminology-formats.png" class="r-plt" alt="A NetCDF file and a Zarr store can represent the same wave field. In Python the field can be an xarray DataArray. In R, rzarr supports delayed fields and arrays in memory.
 " width="100%"><p class="caption">
 Two ways to store a wave field and two ways to represent the field
 during analysis.
 </p>
 </div>
-<p>The table compares how each format stores the wave field and how you
-work with the field in Python and R. The Zarr column uses Zarr-Python
-and the NetCDF column uses the R package <code>ncdf4</code>. The symbols
-<code>a</code> and <code>h</code> denote wave height arrays. On a small
-screen, scroll across the table to see all the columns.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Rank, shape and metadata">
+<p><strong>Rank</strong> counts the dimensions. <strong>Shape</strong>
+gives their lengths in order.</p>
+<p><strong>Metadata</strong> describe the data. An
+<strong>attribute</strong> is a named detail such as the unit of wave
+height.</p>
+</div>
+<div class="rz-story">
+<p>Use <code><a href="../reference/zarr_info.html">zarr_info()</a></code> to inspect the complete wave field
+without loading the measurements. The field has three dimensions and its
+shape is 248 times by 2 latitudes by 3 longitudes. Compare the shape of
+the whole field with the shape of one chunk.</p>
+<p>The coordinates identify the centre of each cell. A gridded estimate
+can differ from a measurement at a nearby mooring.</p>
+</div>
+</div>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_info.html">zarr_info</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span></span>
+<span><span class="va">info</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dimensions"</span>, <span class="st">"shape"</span>, <span class="st">"chunks"</span>, <span class="st">"dtype"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">## $dimensions</span></span>
+<span><span class="co">## [1] "time" "lat"  "lon" </span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $shape</span></span>
+<span><span class="co">## [1] 248   2   3</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $chunks</span></span>
+<span><span class="co">## [1] 8 2 3</span></span>
+<span><span class="co">## </span></span>
+<span><span class="co">## $dtype</span></span>
+<span><span class="co">## [1] "float64"</span></span></code></pre>
+</div>
+<div class="section level2">
+<h2 id="find-the-wave-height-at-32s-16e">Find the wave height at 32°S, 16°E<a class="anchor" aria-label="anchor" href="#find-the-wave-height-at-32s-16e"></a>
+</h2>
+<p>We can retrieve the value marked in orange on the map by giving the
+time and both coordinates. How would we find the same value by
+index?</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">point</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_sel</a></span><span class="op">(</span><span class="va">site</span><span class="op">$</span><span class="va">wave_height</span>, time <span class="op">=</span> <span class="st">"2020-02-15 09:00:00"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">point</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##                  time lat lon wave_height</span></span>
+<span><span class="co">## 1 2020-02-15 09:00:00 -32  16        2.31</span></span></code></pre>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_coords.html">zarr_coords</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span></span>
+<span><span class="va">coords</span><span class="op">$</span><span class="va">lon</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 15 16 17</span></span></code></pre>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">coords</span><span class="op">$</span><span class="va">lat</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] -32 -33</span></span></code></pre>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">coords</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "2020-02-15 00:00:00 UTC" "2020-02-15 03:00:00 UTC"</span></span>
+<span><span class="co">## [3] "2020-02-15 06:00:00 UTC" "2020-02-15 09:00:00 UTC"</span></span></code></pre>
+<p>The fourth time, first latitude and second longitude give 2.31 m to
+two decimal places. R counts from one. Python counts from zero.
+<strong>Zarr-Python</strong> is the Python library for reading and
+writing Zarr. Both <code><a href="../reference/zarr_read_variable.html">zarr_read_variable()</a></code> and Zarr-Python
+follow the stored axis order for this array.</p>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Load the full array here because the example is small.</span></span>
+<span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span><span class="op">$</span><span class="va">data</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">h</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 2.31</span></span></code></pre>
+<p>The R package <strong>ncdf4</strong> reads NetCDF files directly.
+Check the order before supplying positions to
+<code><a href="https://rdrr.io/pkg/ncdf4/man/ncvar_get.html" class="external-link">ncdf4::ncvar_get()</a></code>. For this file, <code>ncdf4</code>
+presents longitude first and time last. The <code>count</code> vector
+requests a single value along each dimension.</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu">ncdf4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ncdf4/man/nc_open.html" class="external-link">nc_open</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">nc</span><span class="op">$</span><span class="va">var</span><span class="op">$</span><span class="va">wave_height</span><span class="op">$</span><span class="va">dim</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">$</span><span class="va">name</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "lon"  "lat"  "time"</span></span></code></pre>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu">ncdf4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ncdf4/man/ncvar_get.html" class="external-link">ncvar_get</a></span><span class="op">(</span></span>
+<span>  <span class="va">nc</span>, <span class="st">"wave_height"</span>,</span>
+<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">ncdf4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ncdf4/man/nc_close.html" class="external-link">nc_close</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 2.31</span></span></code></pre>
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span>, <span class="va">h</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>Run <code>print(p)</code> in R before the final cleanup and assign
+that path to <code>p</code> in Python. Zarr-Python may warn about the
+<code>.rzarr.lock</code> file when listing the group. rzarr uses that
+file to coordinate access to the store. With <a href="https://docs.xarray.dev/en/stable/user-guide/indexing.html" class="external-link">xarray
+indexing</a> you can specify the date and position directly.</p>
+<div class="sourceCode" id="cb27"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr</span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="im">import</span> zarr</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a>group <span class="op">=</span> zarr.open_group(p, mode<span class="op">=</span><span class="st">"r"</span>)</span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(<span class="bu">float</span>(group[<span class="st">"wave_height"</span>][<span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">1</span>]), <span class="dv">2</span>))</span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a><span class="cf">with</span> xr.open_zarr(p, consolidated<span class="op">=</span><span class="va">False</span>, chunks<span class="op">=</span><span class="va">None</span>) <span class="im">as</span> ds:</span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a>    point <span class="op">=</span> ds.wave_height.sel(time<span class="op">=</span><span class="st">"2020-02-15T09:00:00"</span>, lat<span class="op">=-</span><span class="dv">32</span>, lon<span class="op">=</span><span class="dv">16</span>)</span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a>    <span class="bu">print</span>(<span class="bu">round</span>(<span class="bu">float</span>(point.values), <span class="dv">2</span>))</span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="how-many-values-must-we-read-for-one-map-or-one-series">How many values must we read for one map or one series?<a class="anchor" aria-label="anchor" href="#how-many-values-must-we-read-for-one-map-or-one-series"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Chunk shape and compression">
+<p>The <strong>chunk shape</strong> gives the number of values along
+each axis of a chunk. <strong>Compression</strong> reduces the space
+needed on disk. Decompressing a chunk restores its values for
+calculation.</p>
+</div>
+<div class="rz-story">
+<p>We stored a day of wave heights at all six sites in each chunk.
+Retrieving just one estimate can require decompressing all 48
+values.</p>
+<p>What changes if we store two days at a single site in each chunk?
+Compare the number of dark rectangles crossed by each coloured
+strip.</p>
+</div>
+</div>
+<div class="figure">
+<img src="figures/terminology-chunks.png" class="r-plt" alt="One map intersects one daily chunk or six site chunks. A two-day series intersects two daily chunks or one site chunk.
+" width="100%"><p class="caption">
+The first two days, with 16 times down the rows and six sites across the
+columns. Colour marks the requested values. Dark outlines mark chunk
+boundaries. Counts include all values in the intersected chunks.
+</p>
+</div>
+<p>For one map we need six estimates. If each intersected chunk must be
+decompressed in full, the daily layout requires 48 values and the site
+layout requires 96. For a two-day record at one site the counts are 96
+and 16, respectively. The requested estimates stay the same when we
+change the layout. The number of bytes transferred also depends on
+compression and caching.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Map and series layouts">
+<p>A <strong>map layout</strong> groups many locations and relatively
+few times per chunk. A <strong>series layout</strong> groups many dates
+and fewer locations.</p>
+</div>
+<div class="rz-story">
+<p>The <a href="performance.html">31-year timing comparison</a> uses the
+terms <em>Zarr maps</em> and <em>Zarr series</em> for these choices.
+<strong>Rechunking</strong> changes how the same estimates are grouped
+on disk. <strong>Regridding</strong> changes the locations or areas
+represented and can change the estimates themselves.</p>
+</div>
+</div>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Codecs and shards">
+<p>A <strong>codec</strong> converts values to stored bytes or back
+again. A <strong>shard</strong> in Zarr format 3 groups several chunks
+in one storage object.</p>
+</div>
+<div class="rz-story">
+<p>The storage space also depends on how well the values compress.
+Zstandard is one compression option. If a large grid would create many
+small files, grouping chunks in shards can reduce the file count.</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="stored-codes-and-physical-measurements">Stored codes and physical measurements<a class="anchor" aria-label="anchor" href="#stored-codes-and-physical-measurements"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Data type and packing">
+<p>A <strong>data type</strong> describes how a number is represented. A
+float32 uses four bytes and a float64 uses eight.</p>
+<p><strong>Packing</strong> represents physical values by codes, often
+integers.</p>
+</div>
+<div class="rz-story">
+<p>An ordinary numeric R array needs eight bytes per value. A field
+stored as float32 therefore needs twice as much space for the numbers
+when loaded as R doubles, even before allowing for compression.</p>
+<p>Use <code><a href="../reference/zarr_read.html">zarr_read()</a></code> to inspect the stored numbers. Use
+<code><a href="../reference/zarr_read_variable.html">zarr_read_variable()</a></code> for physical quantities such as metres
+or degrees Celsius.</p>
+</div>
+</div>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Fill and missing values">
+<p>A <strong>fill value</strong> supplies a value for an unwritten
+position. A <strong>missing value</strong> marks an unavailable
+observation. A zero can also be a real measurement.</p>
+</div>
+<div class="rz-story">
+<p>The Climate and Forecast (CF) conventions describe how to convert
+stored codes to measurements. Identify missing codes before multiplying
+by <code>scale_factor</code> and adding <code>add_offset</code>.
+<code><a href="../reference/zarr_read_variable.html">zarr_read_variable()</a></code> applies the supported conversions.</p>
+<p>Check the calendar as well. A model with twelve 30-day months
+includes 30 February. rzarr preserves such dates as text.</p>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="analyse-several-fields-together">Analyse several fields together<a class="anchor" aria-label="anchor" href="#analyse-several-fields-together"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Coordinate alignment">
+<p><strong>Alignment</strong> pairs measurements by matching the
+coordinate values along shared dimensions.</p>
+</div>
+<div class="rz-story">
+<p>Imagine subtracting two maps. The first starts in the north and the
+second starts in the south. Pairing the first rows would compare
+different places. We need to reverse the order of one map before
+subtracting the values.</p>
+</div>
+</div>
+<div class="figure">
+<img src="figures/terminology-alignment.png" class="r-plt" alt="The northern row is first in one field and last in the other. Reordering the second field by latitude pairs the two northern rows.
+" width="100%"><p class="caption">
+Two maps on the same grid, before and after matching the second map to
+the latitude order of the first. Each row spans 15°E to 17°E.
+</p>
+</div>
+<p>Base R pairs array elements by position, even when row labels differ.
+For two collected fields, <code><a href="../reference/zarr_align.html">zarr_align()</a></code> checks that both
+sets of coordinates match and reorders the second field. Use
+<code>join = "inner"</code> to keep only shared labels, as in the <a href="https://docs.xarray.dev/en/stable/user-guide/computation.html#automatic-alignment" class="external-link">default
+arithmetic in xarray</a>. Check the extent of the resulting grid before
+calculating a regional mean.</p>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Broadcasting">
+<p><strong>Broadcasting</strong> applies a value or a smaller array
+along a dimension that it lacks. Here each site has one mean for all
+eight times.</p>
+</div>
+<div class="rz-story">
+<p>What was the departure from the daily mean at 09:00? Average the
+eight estimates at each site on 15 February. Subtract the resulting map
+directly from the delayed field.</p>
+<p>The subtraction stays delayed until we request the departures to
+check against base R.</p>
+</div>
+</div>
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">first_day</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_isel</a></span><span class="op">(</span><span class="va">sea</span><span class="op">$</span><span class="va">wave_height</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span></span>
+<span><span class="va">daily_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">first_day</span>, along <span class="op">=</span> <span class="st">"time"</span>, statistic <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
+<span><span class="va">anomaly</span> <span class="op">&lt;-</span> <span class="va">first_day</span> <span class="op">-</span> <span class="va">daily_mean</span></span>
+<span><span class="va">departure</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">anomaly</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">daily_mean</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] 2.289</span></span></code></pre>
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">departure</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1]  0.021  0.011  0.021  0.021 -0.029 -0.049 -0.099  0.101</span></span></code></pre>
+<div class="figure">
+<img src="figures/terminology-mean.png" class="r-plt" alt="Eight estimates give a daily mean of 2.289 m. Subtracting the same mean from each estimate gives eight departures, including 0.021 m at 09:00.
+" width="100%"><p class="caption">
+Reduction over time and subtraction of the daily mean at 32°S, 16°E.
+Departures use the unrounded mean.
+</p>
+</div>
+<p>At 09:00 the height exceeded the daily mean by about 2 cm. Each site
+has a different daily mean. In base R, <code><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep()</a></code> matches the
+map to the latitude and longitude axes before subtracting the means.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">base_departure</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">h</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, , <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="va">daily_mean</span><span class="op">$</span><span class="va">data</span>, <span class="st">"-"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">base_departure</span>, <span class="va">departure</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="when-is-conversion-worthwhile">When is conversion worthwhile?<a class="anchor" aria-label="anchor" href="#when-is-conversion-worthwhile"></a>
+</h2>
+<p>If you need one value from a NetCDF file,
+<code><a href="https://rdrr.io/pkg/ncdf4/man/ncvar_get.html" class="external-link">ncdf4::ncvar_get()</a></code> can read a small section directly.
+Reading the entire file to create a second copy would add work. If you
+repeatedly extract long records at a few sites, the way the data are
+grouped on disk can change the time you spend waiting for each
+request.</p>
+<p>In the <a href="performance.html">31-year timing comparison</a>, we
+retrieved daily sea-surface temperatures for 16 neighbouring cells off
+western South Africa from 1991 to 2021. With chunks designed for long
+time series, the median time across five reads was <strong>9.2
+milliseconds (ms) with rzarr</strong> and <strong>13.4 ms with
+ncdf4</strong>. With chunks designed for maps, the same Zarr read took
+<strong>117.5 ms</strong>. Changing the chunk shape saved more time here
+than switching between the two formats.</p>
+<p>Creating the Zarr series store from the original NetCDF maps took
+20.5 seconds (median of three conversions). For a complete marine
+heatwave analysis, the existing NetCDF series file gave the shortest
+median time. The choice depends on the calculation you repeat and the
+files you already have.</p>
+<div class="section level3">
+<h3 id="how-to-interpret-the-timing-and-memory-studies">How to interpret the timing and memory studies<a class="anchor" aria-label="anchor" href="#how-to-interpret-the-timing-and-memory-studies"></a>
+</h3>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Timing and memory">
+<p><strong>Elapsed time</strong> runs from the start to the end of a
+task. <strong>Peak resident memory</strong> is the most physical memory
+a process uses at any point during a run.</p>
+</div>
+<div class="rz-story">
+<p>When comparing two methods, check that both timings include the same
+work. Opening a file and saving a map can take longer than calculating
+the mean.</p>
+<p>Repeated runs can be faster because the computer retains recently
+used data in memory. This is called a <strong>warm cache</strong>.</p>
+</div>
+</div>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Parallel calculations">
+<p>A <strong>process</strong> is a running program, such as an R
+session. A <strong>thread</strong> can perform part of the work within a
+process. A <strong>tile</strong> is a portion of the data assigned to
+one task.</p>
+</div>
+<div class="rz-story">
+<p>When a field exceeds available memory, process a block at a time.
+This approach is called <strong>out-of-core processing</strong>.</p>
+<p>For the Cape temperature map, we split the dates between two R
+sessions and added their counts at each location. This is one way to
+<strong>distribute a calculation</strong>. The sessions ran on one
+computer. Separate computers would need access to the same files.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="section level2">
+<h2 id="how-zarr-xarray-netcdf-and-r-arrays-represent-wave-heights">How Zarr, xarray, NetCDF and R arrays represent wave heights<a class="anchor" aria-label="anchor" href="#how-zarr-xarray-netcdf-and-r-arrays-represent-wave-heights"></a>
+</h2>
+<div class="rz-explained">
+<div class="rz-note" role="note" aria-label="Software used in the table">
+<p><strong>Zarr-Python</strong> reads and writes Zarr stores in Python.
+<strong>ncdf4</strong> reads and writes NetCDF files in R.
+<strong>Dask</strong> can split calculations into tasks that run in
+parallel.</p>
+</div>
+<div class="rz-story">
+<p>Use the table to find the equivalent of a familiar R operation or to
+check how another program represents the same wave field. The symbols
+<code>a</code> and <code>h</code> denote wave height arrays. Scroll
+across the table on a small screen.</p>
+</div>
+</div>
 <style>
 .wave-concepts { overflow: auto; max-height: 75vh; margin: 1em 0; }
 .wave-concepts table { display: table; margin: 0; width: 100%; min-width: 660px;
@@ -231,8 +868,8 @@ screen, scroll across the table to see all the columns.</p>
 <tr class="even">
 <td align="left">Chunks</td>
 <td align="left">Rectangular units of storage</td>
-<td align="left">Optional Dask blocks for computation</td>
-<td align="left">NetCDF-4 supports chunked storage</td>
+<td align="left">Optional blocks for parallel calculation with Dask</td>
+<td align="left">NetCDF-4 can store chunks</td>
 <td align="left">Ordinary arrays reside in memory</td>
 </tr>
 <tr class="odd">
@@ -244,8 +881,7 @@ screen, scroll across the table to see all the columns.</p>
 </tr>
 <tr class="even">
 <td align="left">Missing data</td>
-<td align="left">Storage fill and scientific missing codes may
-differ</td>
+<td align="left">Fill and missing codes can differ</td>
 <td align="left">Can mask codes and decode packed values on opening</td>
 <td align="left">
 <code>_FillValue</code> and <code>missing_value</code>
@@ -263,7 +899,7 @@ attributes</td>
 </tr>
 <tr class="even">
 <td align="left">Broadcast a map</td>
-<td align="left">Performed after selecting data</td>
+<td align="left">Use analysis software</td>
 <td align="left">By dimension name</td>
 <td align="left">Performed in analysis software</td>
 <td align="left">Use <code><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep()</a></code> with explicit axes</td>
@@ -292,283 +928,12 @@ Zarr-Python</a> and <a href="xarray.html">sharing labelled data with
 xarray</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="from-a-file-to-a-store">From a file to a store<a class="anchor" aria-label="anchor" href="#from-a-file-to-a-store"></a>
+<h2 id="try-the-wave-analysis">Try the wave analysis<a class="anchor" aria-label="anchor" href="#try-the-wave-analysis"></a>
 </h2>
-<p>In rzarr a <strong>store</strong> is a local directory containing
-Zarr arrays and their descriptions. A <strong>group</strong> organises
-related arrays under a common path. The top level is the root group.</p>
-<p>Let’s convert the supplied WAVERYS reanalysis for six locations off
-western South Africa. The record runs from 15 February to 16 March 2020
-and contains eight three-hourly estimates per day at each location.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
-<span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span></span>
-<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="va">file</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>                      chunks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">8</span>, lat <span class="op">=</span> <span class="fl">2</span>, lon <span class="op">=</span> <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">info</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_info.html">zarr_info</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span></span>
-<span><span class="va">info</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"dimensions"</span>, <span class="st">"shape"</span>, <span class="st">"chunks"</span>, <span class="st">"dtype"</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## $dimensions</span></span>
-<span><span class="co">## [1] "time" "lat"  "lon" </span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## $shape</span></span>
-<span><span class="co">## [1] 248   2   3</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## $chunks</span></span>
-<span><span class="co">## [1] 8 2 3</span></span>
-<span><span class="co">## </span></span>
-<span><span class="co">## $dtype</span></span>
-<span><span class="co">## [1] "float64"</span></span></code></pre>
-</div>
-<div class="section level2">
-<h2 id="find-the-wave-height-at-32s-16e">Find the wave height at 32°S, 16°E<a class="anchor" aria-label="anchor" href="#find-the-wave-height-at-32s-16e"></a>
-</h2>
-<p>The <strong>rank</strong> is the number of dimensions. Here the rank
-is three and the <strong>shape</strong> is 248 times by 2 latitudes by 3
-longitudes. A <strong>grid cell</strong> represents a spatial area
-identified here by its centre. A value at the centre is a gridded
-estimate and may differ from a measurement at a nearby mooring.</p>
-<p><strong>Metadata</strong> describe the values and their arrangement.
-An <strong>attribute</strong> is a named item of metadata, such as the
-unit of wave height. The <strong>dataset</strong> contains related
-fields including wind sea and primary swell.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">coords</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_coords.html">zarr_coords</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span></span>
-<span><span class="va">coords</span><span class="op">$</span><span class="va">lon</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 15 16 17</span></span></code></pre>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">coords</span><span class="op">$</span><span class="va">lat</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] -32 -33</span></span></code></pre>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">coords</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "2020-02-15 00:00:00 UTC" "2020-02-15 03:00:00 UTC"</span></span>
-<span><span class="co">## [3] "2020-02-15 06:00:00 UTC" "2020-02-15 09:00:00 UTC"</span></span></code></pre>
-<div class="figure">
-<img src="figures/terminology-wave.png" class="r-plt" alt="The northern middle cell of the map and the fourth point on the time series both show 2.31 m at 32 degrees south, 16 degrees east.
-" width="100%"><p class="caption">
-WAVERYS significant wave height at 09:00 UTC and the three-hourly record
-at one grid cell on 15 February 2020.
-</p>
-</div>
-<p>The fourth time, first latitude and second longitude give 2.31 m to
-two decimal places. R counts from one. Python counts from zero. Both
-<code><a href="../reference/zarr_read_variable.html">zarr_read_variable()</a></code> and Zarr-Python follow the stored axis
-order for this array.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">h</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span><span class="op">$</span><span class="va">data</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">h</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 2.31</span></span></code></pre>
-<p>Check the order before supplying positions to
-<code><a href="https://rdrr.io/pkg/ncdf4/man/ncvar_get.html" class="external-link">ncdf4::ncvar_get()</a></code>. For this file, <code>ncdf4</code>
-presents longitude first and time last. The <code>count</code> vector
-requests a single value along each dimension.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nc</span> <span class="op">&lt;-</span> <span class="fu">ncdf4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ncdf4/man/nc_open.html" class="external-link">nc_open</a></span><span class="op">(</span><span class="va">file</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">nc</span><span class="op">$</span><span class="va">var</span><span class="op">$</span><span class="va">wave_height</span><span class="op">$</span><span class="va">dim</span>, <span class="kw">function</span><span class="op">(</span><span class="va">d</span><span class="op">)</span> <span class="va">d</span><span class="op">$</span><span class="va">name</span>, <span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] "lon"  "lat"  "time"</span></span></code></pre>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">value</span> <span class="op">&lt;-</span> <span class="fu">ncdf4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ncdf4/man/ncvar_get.html" class="external-link">ncvar_get</a></span><span class="op">(</span></span>
-<span>  <span class="va">nc</span>, <span class="st">"wave_height"</span>,</span>
-<span>  start <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">1</span>, <span class="fl">4</span><span class="op">)</span>, count <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span><span class="fu">ncdf4</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ncdf4/man/nc_close.html" class="external-link">nc_close</a></span><span class="op">(</span><span class="va">nc</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">value</span>, <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 2.31</span></span></code></pre>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">value</span><span class="op">)</span>, <span class="va">h</span><span class="op">[</span><span class="fl">4</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Run <code>print(p)</code> in R before the final cleanup and assign
-that path to <code>p</code> in Python. Zarr-Python may warn about the
-<code>.rzarr.lock</code> file when listing the group. rzarr uses that
-file to coordinate access to the store. With <a href="https://docs.xarray.dev/en/stable/user-guide/indexing.html" class="external-link">xarray
-indexing</a> you can specify the date and position directly.</p>
-<div class="sourceCode" id="cb16"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="im">import</span> xarray <span class="im">as</span> xr</span>
-<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="im">import</span> zarr</span>
-<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a></span>
-<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a>group <span class="op">=</span> zarr.open_group(p, mode<span class="op">=</span><span class="st">"r"</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(<span class="bu">float</span>(group[<span class="st">"wave_height"</span>][<span class="dv">3</span>, <span class="dv">0</span>, <span class="dv">1</span>]), <span class="dv">2</span>))</span>
-<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a></span>
-<span id="cb16-7"><a href="#cb16-7" tabindex="-1"></a><span class="cf">with</span> xr.open_zarr(p, consolidated<span class="op">=</span><span class="va">False</span>, chunks<span class="op">=</span><span class="va">None</span>) <span class="im">as</span> ds:</span>
-<span id="cb16-8"><a href="#cb16-8" tabindex="-1"></a>    point <span class="op">=</span> ds.wave_height.sel(time<span class="op">=</span><span class="st">"2020-02-15T09:00:00"</span>, lat<span class="op">=-</span><span class="dv">32</span>, lon<span class="op">=</span><span class="dv">16</span>)</span>
-<span id="cb16-9"><a href="#cb16-9" tabindex="-1"></a>    <span class="bu">print</span>(<span class="bu">round</span>(<span class="bu">float</span>(point.values), <span class="dv">2</span>))</span></code></pre></div>
-</div>
-<div class="section level2">
-<h2 id="how-much-data-does-one-request-touch">How much data does one request touch?<a class="anchor" aria-label="anchor" href="#how-much-data-does-one-request-touch"></a>
-</h2>
-<p>A <strong>chunk</strong> is a rectangular group of values stored and
-usually compressed together. A <strong>chunk shape</strong> specifies
-the number of values along each axis. This example groups one day and
-all six locations in each chunk. Requesting one value can require
-decompressing all 48 values in the chunk.</p>
-<div class="figure">
-<img src="figures/terminology-chunks.png" class="r-plt" alt="One map intersects one daily chunk or six site chunks. A two-day series intersects two daily chunks or one site chunk.
-" width="100%"><p class="caption">
-The first two days, with 16 times down the rows and six sites across the
-columns. Colour marks the requested values. Dark outlines mark chunk
-boundaries. Counts include all values in the intersected chunks.
-</p>
-</div>
-<p>For one map we need six estimates. If each intersected chunk must be
-decompressed in full, the daily layout requires 48 values and the site
-layout requires 96. For a two-day record at one site the counts are 96
-and 16, respectively. The requested estimates stay the same when we
-change the layout. The number of bytes transferred also depends on
-compression and caching.</p>
-<p>A <strong>map layout</strong> groups many locations and relatively
-few times per chunk. A <strong>series layout</strong> groups many dates
-and fewer locations. The terms <em>Zarr maps</em> and <em>Zarr
-series</em> in the <a href="performance.html">31-year timing
-comparison</a> describe the choices made for that analysis.
-<strong>Rechunking</strong> changes these groups while preserving the
-grid and measurements. <strong>Regridding</strong> estimates values at
-different positions or over different areas and can change the
-measurements.</p>
-<p>A <strong>codec</strong> encodes or decodes the bytes representing
-the data. Compression codecs such as Zstandard reduce storage
-requirements. A <strong>shard</strong> in Zarr format 3 groups several
-chunks in one storage object. A <strong>block</strong> is the portion
-processed at one time. A <strong>tile</strong> is a region assigned to
-one task, which may process several blocks in sequence.</p>
-</div>
-<div class="section level2">
-<h2 id="stored-codes-and-physical-measurements">Stored codes and physical measurements<a class="anchor" aria-label="anchor" href="#stored-codes-and-physical-measurements"></a>
-</h2>
-<p>A <strong>data type</strong> specifies how each value is represented.
-A float32 uses four bytes and a float64 uses eight. An ordinary numeric
-R array uses eight bytes per value. The space required in memory can
-exceed the size of the compressed store.</p>
-<p><strong>Packing</strong> represents physical quantities with stored
-codes, often integers. Climate and Forecast (CF) conventions describe
-the conversion. Check missing codes before multiplying by
-<code>scale_factor</code> and adding <code>add_offset</code>. A storage
-<strong>fill value</strong> supplies values for unwritten positions. A
-scientific <strong>missing value</strong> indicates an unavailable
-measurement. The meanings can differ, especially for zero.</p>
-<p>Use <code><a href="../reference/zarr_read.html">zarr_read()</a></code> to inspect stored codes and
-<code><a href="../reference/zarr_read_variable.html">zarr_read_variable()</a></code> to apply supported CF decoding. A
-<strong>calendar</strong> specifies how elapsed time relates to dates. A
-model with twelve 30-day months includes 30 February, so rzarr preserves
-such labels as text.</p>
-</div>
-<div class="section level2">
-<h2 id="choose-a-location-by-label-or-index">Choose a location by label or index<a class="anchor" aria-label="anchor" href="#choose-a-location-by-label-or-index"></a>
-</h2>
-<p>A <strong>selection</strong> restricts the positions along one or
-more axes. A <strong>singleton dimension</strong> has length one.
-Keeping the latitude and longitude axes makes the position of a single
-series explicit.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">sea</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_dataset</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
-<span><span class="va">site</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_sel</a></span><span class="op">(</span><span class="va">sea</span>, lat <span class="op">=</span> <span class="op">-</span><span class="fl">32</span>, lon <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span>
-<span><span class="va">day</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_isel</a></span><span class="op">(</span><span class="va">site</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span></span>
-<span><span class="va">height</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">day</span><span class="op">$</span><span class="va">wave_height</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">height</span><span class="op">$</span><span class="va">data</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 8 1 1</span></span></code></pre>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">height</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##                  time lat lon wave_height</span></span>
-<span><span class="co">## 1 2020-02-15 00:00:00 -32  16        2.31</span></span>
-<span><span class="co">## 2 2020-02-15 03:00:00 -32  16        2.30</span></span>
-<span><span class="co">## 3 2020-02-15 06:00:00 -32  16        2.31</span></span></code></pre>
-<p>A <strong>tidy table</strong> has one row per combination of
-coordinates and one column per variable. Converting a large grid to a
-table repeats coordinates across rows. Select a region before creating
-the table.</p>
-</div>
-<div class="section level2">
-<h2 id="analyse-several-fields-together">Analyse several fields together<a class="anchor" aria-label="anchor" href="#analyse-several-fields-together"></a>
-</h2>
-<p><strong>Alignment</strong> matches coordinate labels along shared
-dimensions. Reversing the order of latitudes preserves the grid after
-alignment. A shifted grid requires a spatial decision, such as
-interpolation. <strong>Broadcasting</strong> applies a field across an
-absent dimension, as when subtracting the mean at each site from every
-date.</p>
-<div class="figure">
-<img src="figures/terminology-alignment.png" class="r-plt" alt="The northern row is first in one field and last in the other. Reordering the second field by latitude pairs the two northern rows.
-" width="100%"><p class="caption">
-Two maps on the same grid, before and after matching the second map to
-the latitude order of the first. Each row spans 15°E to 17°E.
-</p>
-</div>
-<p>Base R pairs array elements by position, even when row labels differ.
-For two collected fields, <code><a href="../reference/zarr_align.html">zarr_align()</a></code> checks that both
-sets of coordinates match and reorders the second field. Use
-<code>join = "inner"</code> to keep only shared labels, as in the <a href="https://docs.xarray.dev/en/stable/user-guide/computation.html#automatic-alignment" class="external-link">default
-arithmetic in xarray</a>. Check the extent of the resulting grid before
-calculating a regional mean.</p>
-<p>A <strong>delayed calculation</strong> records the operations and
-data sources. <code><a href="../reference/zarr_lazy.html">zarr_collect()</a></code> loads the result into R.
-<code><a href="../reference/zarr_lazy.html">zarr_compute()</a></code> writes a new store in blocks. A
-<strong>reduction</strong> summarises values along selected axes.</p>
-<p>What was the departure from the daily mean at 09:00? Average the
-eight estimates at each site on 15 February. The resulting map has two
-rows and three columns. Subtracting the map from the original field
-applies each site’s mean to all eight times at that site.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">first_day</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_isel</a></span><span class="op">(</span><span class="va">sea</span><span class="op">$</span><span class="va">wave_height</span>, time <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">)</span></span>
-<span><span class="va">daily_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">first_day</span>, along <span class="op">=</span> <span class="st">"time"</span>, statistic <span class="op">=</span> <span class="st">"mean"</span><span class="op">)</span></span>
-<span><span class="va">departure</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">first_day</span> <span class="op">-</span> <span class="va">daily_mean</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">daily_mean</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 2.289</span></span></code></pre>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">departure</span><span class="op">$</span><span class="va">data</span><span class="op">[</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1]  0.021  0.011  0.021  0.021 -0.029 -0.049 -0.099  0.101</span></span></code></pre>
-<div class="figure">
-<img src="figures/terminology-mean.png" class="r-plt" alt="Eight estimates give a daily mean of 2.289 m. Subtracting the same mean from each estimate gives eight departures, including 0.021 m at 09:00.
-" width="100%"><p class="caption">
-Reduction over time and subtraction of the daily mean at 32°S, 16°E.
-Departures use the unrounded mean.
-</p>
-</div>
-<p>At 09:00 the height exceeded the daily mean by about 2 cm. Each site
-has a different daily mean. In base R, <code><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep()</a></code> matches the
-map to the latitude and longitude axes before subtracting the means.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">base_departure</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sweep.html" class="external-link">sweep</a></span><span class="op">(</span><span class="va">h</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, , <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">)</span>, <span class="va">daily_mean</span><span class="op">$</span><span class="va">data</span>, <span class="st">"-"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">base_departure</span>, <span class="va">departure</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>We can also count how often the wind sea exceeded the primary swell
-at each location over the full record. Summing the comparisons removes
-the time axis and retains both spatial axes.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">higher</span> <span class="op">&lt;-</span> <span class="va">sea</span><span class="op">$</span><span class="va">wind_wave_height</span> <span class="op">&gt;</span> <span class="va">sea</span><span class="op">$</span><span class="va">swell_height</span></span>
-<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">higher</span>, along <span class="op">=</span> <span class="st">"time"</span>, statistic <span class="op">=</span> <span class="st">"sum"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">counts</span><span class="op">)</span></span></code></pre></div>
-<pre><code><span><span class="co">##   lat lon wind_wave_height_sum</span></span>
-<span><span class="co">## 1 -32  15                   74</span></span>
-<span><span class="co">## 2 -33  15                   91</span></span>
-<span><span class="co">## 3 -32  16                   56</span></span>
-<span><span class="co">## 4 -33  16                   87</span></span>
-<span><span class="co">## 5 -32  17                   34</span></span>
-<span><span class="co">## 6 -33  17                   63</span></span></code></pre>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">p</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>Each true comparison contributes one three-hourly sample. Adjacent
-samples can belong to the same storm. A count of samples above a
-threshold and a count of distinct events have different physical
-meanings.</p>
-</div>
-<div class="section level2">
-<h2 id="interpret-a-performance-comparison">Interpret a performance comparison<a class="anchor" aria-label="anchor" href="#interpret-a-performance-comparison"></a>
-</h2>
-<ul>
-<li>
-<strong>Elapsed time</strong> measures the interval between starting
-and finishing a task. Check whether the timer includes opening files and
-writing results.</li>
-<li>
-<strong>Peak resident memory</strong> is the largest amount of
-physical memory used by a process during a run. One mebibyte (MiB)
-equals 1,048,576 bytes.</li>
-<li>A <strong>warm cache</strong> means that recently used data may
-remain in memory. Repeated analyses may spend less time retrieving bytes
-from disk.</li>
-<li>A <strong>thread</strong> runs within one process. Separate
-<strong>worker processes</strong> can run on different computers with
-access to the same files. <strong>Out-of-core processing</strong> here
-means calculating in blocks when the complete decoded array would exceed
-the available memory. A <strong>distributed calculation</strong> divides
-the work among processes that can finish independently before the final
-combination.</li>
-</ul>
+<p><a href="rzarr.html">Compare waves, swell and wind off western South
+Africa</a> to find the time of the highest waves and examine the swell
+at the same location. The tutorial uses the same six grid cells and runs
+offline with the example files.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -113,11 +113,22 @@ combining sources. Regrid or convert incompatible coordinates first.
 Filtering a single value makes the corresponding summary missing unless
 you set `na.rm = TRUE`. Check valid counts when omitting values.
 
-`zarr_collect()` reads only the selected coordinates into R. Use
-`zarr_compute()` when the result is too large for an R array. It copies
-numeric coordinate values and writes decoded double-precision results in
-bounded blocks. The destination contains the selected variable and its
-dimension coordinates in the root group.
+Pass a delayed expression directly to
+[`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
+for a summary or `zarr_compute()` to save the calculated field. Both
+evaluate the expression in blocks. The summary must fit in R memory.
+`zarr_compute()` writes decoded double-precision values and numeric
+dimension coordinates to the root group of a new store.
+
+Use `zarr_collect()` when you need the selected result in R, for
+instance to plot a series or fit a model. The selected values and their
+coordinates must fit in memory. With a dataset, all selected fields must
+fit together. Use
+[`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+or
+[`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+first to restrict a large result. Printing a delayed field shows its
+dimensions and operations without loading the measurements.
 
 ## See also
 

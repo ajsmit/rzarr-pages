@@ -1,11 +1,14 @@
 # Articles
 
-### Working with scientific arrays
+### Start here
 
+- [Why use rzarr? A guide to maps and time series in
+  R](https://ajsmit.github.io/rzarr-pages/articles/terminology.md):
 - [Compare waves, swell and wind off western South
   Africa](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md):
-- [Zarr terminology for working with environmental
-  data](https://ajsmit.github.io/rzarr-pages/articles/terminology.md):
+
+### Working with scientific arrays
+
 - [How closely do wind sea and swell vary with local wind
   speed?](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md):
 - [Working with local Zarr

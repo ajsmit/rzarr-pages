@@ -11,10 +11,10 @@ We use three-hourly values from [AfrOCE](https://afroce.uwc.ac.za/) from
 and the R package ncdf4. The NetCDF guide describes all five files and
 their sources.
 
-The [illustrated terminology
-guide](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
-explains how one array can represent both a map and a series at a single
-location.
+If you are new to Zarr, start with [Why use
+rzarr?](https://ajsmit.github.io/rzarr-pages/articles/terminology.md) to
+see how a map and a time series come from the same array and how to
+summarise a record that exceeds the available memory.
 
 ## Import the wave record
 

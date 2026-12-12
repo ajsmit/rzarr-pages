@@ -4,10 +4,13 @@ R package · Version 2.1.0
 
 ## Work with scientific arrays in R
 
-Extract a time series, compare measurements at several stations or
-update a daily grid. rzarr reads and writes local Zarr arrays through
-GDAL. You can use the package entirely from R.
+A map of warm days needs one count per location. With rzarr you can
+calculate those counts in R while most of the temperature record stays
+on disk. Select a region by its coordinates and bring just the results
+into memory.
 
+[Why use
+rzarr?](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
 [Compare waves and
 swell](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md) [Browse
 functions](https://ajsmit.github.io/rzarr-pages/reference/index.md)
@@ -17,10 +20,8 @@ code manages computation and memory. [Compare elapsed time and peak
 memory](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md)
 for R and Python calculations on daily ocean temperatures.
 
-[Start with the illustrated terminology
-guide](https://ajsmit.github.io/rzarr-pages/articles/terminology.md) or
-[compare memory use and distributed
-calculations](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
+[See how two R processes counted warm days under a shared memory
+limit](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
 
 ## Explore sea conditions off South Africa
 
@@ -91,31 +92,29 @@ R.
 
 ## Choose a guide
 
+- [Start with the illustrated guide to arrays, coordinates and
+  chunks](https://ajsmit.github.io/rzarr-pages/articles/terminology.md).
+- [Try the first wave
+  analysis](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md).
 - [Compare storm peaks and release
   benchmarks](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md).
-
 - [Read arrays and select
   chunks](https://ajsmit.github.io/rzarr-pages/articles/arrays.md) or
   [combine variables in tidy
   tables](https://ajsmit.github.io/rzarr-pages/articles/variables.md).
-
 - [Correct observations and calculate
   summaries](https://ajsmit.github.io/rzarr-pages/articles/updates.md).
-
 - [Convert between NetCDF and
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md) or
   [share labelled data with
   xarray](https://ajsmit.github.io/rzarr-pages/articles/xarray.md).
-
 - [Compare R and Zarr-Python
   calls](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md).
-
 - [Compare NetCDF and Zarr
   timings](https://ajsmit.github.io/rzarr-pages/articles/performance.md)
   for arrays, tables and heatwave analyses. [Download the benchmark
   scripts and
   measurements](https://ajsmit.github.io/rzarr-pages/data/benchmarks.zip).
-
 - [Analyse daily temperatures with
   heatwave3](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md).
 
@@ -275,12 +274,15 @@ supplied data and works offline.
 
 # Articles
 
-### Working with scientific arrays
+### Start here
 
+- [Why use rzarr? A guide to maps and time series in
+  R](https://ajsmit.github.io/rzarr-pages/articles/terminology.md):
 - [Compare waves, swell and wind off western South
   Africa](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md):
-- [Zarr terminology for working with environmental
-  data](https://ajsmit.github.io/rzarr-pages/articles/terminology.md):
+
+### Working with scientific arrays
+
 - [How closely do wind sea and swell vary with local wind
   speed?](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md):
 - [Working with local Zarr

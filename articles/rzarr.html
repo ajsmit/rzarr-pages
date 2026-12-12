@@ -30,13 +30,14 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="../articles/terminology.html">Why rzarr?</a></li>
 <li class="active nav-item"><a class="nav-link" href="../articles/rzarr.html">First tutorial</a></li>
 <li class="nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
-    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
@@ -88,9 +89,9 @@ grid cell.</p>
 <p>We use three-hourly values from <a href="https://afroce.uwc.ac.za/" class="external-link">AfrOCE</a> from 15 February to 16 March
 2020. The examples work offline with rzarr, GDAL and the R package
 ncdf4. The NetCDF guide describes all five files and their sources.</p>
-<p>The <a href="terminology.html">illustrated terminology guide</a>
-explains how one array can represent both a map and a series at a single
-location.</p>
+<p>If you are new to Zarr, start with <a href="terminology.html">Why use
+rzarr?</a> to see how a map and a time series come from the same array
+and how to summarise a record that exceeds the available memory.</p>
 <div class="section level2">
 <h2 id="import-the-wave-record">Import the wave record<a class="anchor" aria-label="anchor" href="#import-the-wave-record"></a>
 </h2>

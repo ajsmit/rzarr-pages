@@ -19,12 +19,13 @@ with zarr_reduce(), collect a selection or write a new array."></head><body>
     </button>
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
-      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/rzarr.html">First tutorial</a></li>
+      <ul class="navbar-nav me-auto"><li class="nav-item"><a class="nav-link" href="../articles/terminology.html">Why rzarr?</a></li>
+<li class="nav-item"><a class="nav-link" href="../articles/rzarr.html">First tutorial</a></li>
 <li class="active nav-item"><a class="nav-link" href="../reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
-    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
@@ -160,11 +161,17 @@ strings. Confirm physical units, calendars and spatial reference before
 combining sources. Regrid or convert incompatible coordinates first.
 Filtering a single value makes the corresponding summary missing
 unless you set <code>na.rm = TRUE</code>. Check valid counts when omitting values.</p>
-<p><code>zarr_collect()</code> reads only the selected coordinates into R. Use
-<code>zarr_compute()</code> when the result is too large for an R array. It
-copies numeric coordinate values and writes decoded double-precision
-results in bounded blocks. The destination contains the selected
-variable and its dimension coordinates in the root group.</p>
+<p>Pass a delayed expression directly to <code><a href="zarr_reduce.html">zarr_reduce()</a></code> for a summary
+or <code>zarr_compute()</code> to save the calculated field. Both evaluate
+the expression in blocks. The summary must fit in R memory.
+<code>zarr_compute()</code> writes decoded double-precision values and numeric
+dimension coordinates to the root group of a new store.</p>
+<p>Use <code>zarr_collect()</code> when you need the selected result in R, for
+instance to plot a series or fit a model. The selected values and
+their coordinates must fit in memory. With a dataset, all selected
+fields must fit together. Use <code><a href="zarr_dataset.html">zarr_sel()</a></code> or <code><a href="zarr_dataset.html">zarr_isel()</a></code> first
+to restrict a large result. Printing a delayed field shows its
+dimensions and operations without loading the measurements.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
