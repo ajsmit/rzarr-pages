@@ -1,0 +1,116 @@
+# Share labelled data with xarray
+
+Zarr specifies how to store arrays. Zarr-Python implements those storage
+operations in Python. With xarray, a scientist can work with named
+dimensions, labelled coordinates and measurements in physical units. In
+R, rzarr provides both the storage operations and a set of functions for
+labelled data. A call to
+[`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md)
+loads the selected values into memory. For a large archive, narrow the
+selection before creating R arrays or data frames.
+
+## Match operations across languages
+
+Here `p` is a local Zarr directory, `x` is an rzarr variable and `ds` is
+an xarray Dataset. The calls in each row have a similar purpose. Their
+return values and default decoding rules differ.
+
+| Task | R with rzarr | Python with xarray |
+|:---|:---|:---|
+| Convert a file | `zarr_from_netcdf(file, p, format = 3)` | `xr.open_dataset(file).to_zarr(p, mode="w-", zarr_format=3)` |
+| Inspect variables | `zarr_variables(p, group = "")` | `ds = xr.open_zarr(p, group=None, chunks=None)`, then `ds.data_vars` |
+| Check axes | `zarr_dimensions(p)` and `zarr_coords(p, "wave_height")` | `ds.sizes` and `ds.wave_height.coords` |
+| Select by label | `x <- zarr_read_variable(p, "wave_height", subset = list(lon = c(15, 16)))` | `ds.wave_height.sel(lon=slice(15, 16))` |
+| Select positions with stored values | `zarr_select(p, "wave_height", index = list(lon = 1:2))` | `xr.open_zarr(p, decode_cf=False).wave_height.isel(lon=slice(0, 2))` |
+| Retain stored codes and axis values | `zarr_read_variable(p, "wave_height", decode = FALSE)` | `xr.open_zarr(p, decode_cf=False).wave_height` |
+| Load several variables | `zarr_read_dataset(p, c("wave_height", "swell_height"))` | `ds[["wave_height", "swell_height"]].load()` |
+| Extract an array | `zarr_as_array(x)` | `ds.wave_height.to_numpy()` on the same selection |
+| Form a table | `zarr_as_data_frame(x)` | `ds.wave_height.to_dataframe().reset_index()` |
+| Average along time | `zarr_apply(p, "wave_height", mean, along = "time")` for complete unpacked values | `ds.wave_height.mean(dim="time")` |
+| Append labelled data | `zarr_append_dataset(p, values, "time", coord)` | `new.to_zarr(p, mode="a", append_dim="time")` |
+| Export a file | `zarr_to_netcdf(p, file, variables = NULL)` | `ds.to_netcdf(file)` |
+
+## Open an R store in Python
+
+Import the supplied wave heights in R. Consolidate the metadata after
+creating all arrays. For a shared session, replace
+[`tempfile()`](https://rdrr.io/r/base/tempfile.html) with a new path
+visible to both processes, such as `"waves.zarr"`. Use the same path in
+Python.
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+`p`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
+[`zarr_consolidate`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md)`(``p``)`\
+`window`` ``<-`` `[`list`](https://rdrr.io/r/base/list.html)`(``lon ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``15``, ``16``)``, lat ``=`` ``-``32``)`\
+`x`` ``<-`` `[`zarr_read_variable`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md)`(``p``, ``"wave_height"``, subset ``=`` ``window``)`\
+[`head`](https://rdrr.io/r/utils/head.html)`(`[`zarr_as_data_frame`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md)`(``x``)``)`
+
+    ##                  time lat lon wave_height
+    ## 1 2020-02-15 00:00:00 -32  15        2.35
+    ## 2 2020-02-15 03:00:00 -32  15        2.35
+    ## 3 2020-02-15 06:00:00 -32  15        2.37
+    ## 4 2020-02-15 09:00:00 -32  15        2.38
+    ## 5 2020-02-15 12:00:00 -32  15        2.33
+    ## 6 2020-02-15 15:00:00 -32  15        2.28
+
+\
+[`stopifnot`](https://rdrr.io/r/base/stopifnot.html)`(`[`round`](https://rdrr.io/r/base/Round.html)`(``x``$``data``[``1``, ``1``, ``2``]``, ``2``)`` ``==`` ``2.31``)`
+
+Use xarray with Zarr-Python installed. The Python examples run
+separately from the R vignette. Set `chunks=None` for this small file.
+Selecting latitude with a list preserves the length-one axis.
+
+``` python
+import xarray as xr
+
+p = "waves.zarr"
+with xr.open_zarr(p, chunks=None, consolidated=True) as ds:
+    x = ds.wave_height.sel(lon=slice(15, 16), lat=[-32])
+    assert x.dims == ("time", "lat", "lon")
+    assert x.shape == (248, 1, 2)
+    assert round(float(x.values[0, 0, 1]), 2) == 2.31
+    print(x.to_dataframe().reset_index().sort_values(["lon", "time"]).head())
+    ds[["wave_height", "swell_height"]].to_zarr(
+        "from-python.zarr", mode="w-", zarr_format=3, consolidated=False
+    )
+```
+
+## Open the Python copy in R
+
+Run the following code from the directory containing the new store. The
+two arrays have the same coordinates. Sorting the data frame by
+longitude and time makes the row order explicit in each language.
+
+\
+`fields`` ``<-`` `[`zarr_read_dataset`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md)`(``"from-python.zarr"``, subset ``=`` ``window``)`\
+`tab`` ``<-`` `[`zarr_as_data_frame`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md)`(``fields``)`\
+`tab`` ``<-`` ``tab``[`[`order`](https://rdrr.io/r/base/order.html)`(``tab``$``lon``, ``tab``$``time``)``, ``]`\
+[`stopifnot`](https://rdrr.io/r/base/stopifnot.html)`(`[`round`](https://rdrr.io/r/base/Round.html)`(``tab``$``wave_height``[``tab``$``lon`` ``==`` ``16``]``[``1``]``, ``2``)`` ``==`` ``2.31``)`
+
+## Check the scientific meaning
+
+R positions start at one and Python positions at zero. Coordinate bounds
+in rzarr are inclusive and specified from low to high even for
+descending latitude. In xarray, a label slice follows the order of the
+coordinate vector. For the supplied file use `slice(-32, -33)` for
+latitude.
+
+Format 2 stores dimension names in `_ARRAY_DIMENSIONS`. A format 2 fill
+value may mask valid zeros. Use a null fill for a fully populated
+coordinate vector with valid zeros. Format 3 uses native dimension names
+and distinguishes the storage fill from the scientific missing-value
+attribute `_FillValue`. Compare both the codes and the decoded values
+when moving data between formats.
+
+In xarray you can align datasets by coordinate labels and use Dask for
+deferred computation. rzarr reads selected blocks eagerly and requires
+matching coordinates when combining variables in one table. A surface
+wind series and a depth profile have different axes. Keep separate
+tables or join wind observations by time and position after deciding
+whether the same wind value applies at every depth. The [xarray Zarr
+documentation](https://docs.xarray.dev/en/stable/generated/xarray.open_zarr.html)
+describes the Python options for chunking and decoding.
+
+\
+[`unlink`](https://rdrr.io/r/base/unlink.html)`(``p``, recursive ``=`` ``TRUE``)`

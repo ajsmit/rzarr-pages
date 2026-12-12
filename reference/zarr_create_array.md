@@ -1,0 +1,200 @@
+# Create a chunked array
+
+Define an array within an existing group. GDAL writes the metadata
+first. An unwritten chunk returns the fill value, so a large shape need
+not allocate space for every observation when creating the array.
+
+## Usage
+
+``` r
+zarr_create_array(
+  store,
+  name,
+  shape,
+  chunks = NULL,
+  dtype = "float64",
+  dimensions = NULL,
+  attributes = list(),
+  fill_value = NULL,
+  compression = c("default", "zstd", "blosc", "none", "gzip", "zlib"),
+  level = NULL,
+  blosc_codec = "zstd",
+  shards = NULL,
+  codecs = NULL
+)
+```
+
+## Arguments
+
+- store:
+
+  Local directory containing a Zarr store. When creating a store, supply
+  a new path in an existing parent directory.
+
+- name:
+
+  Relative path of the new array.
+
+- shape:
+
+  Number of elements along each dimension in storage order. Use
+  `integer(0)` for a scalar.
+
+- chunks:
+
+  Chunk length along each dimension. The default uses the backend's
+  automatic chunk selection.
+
+- dtype:
+
+  Storage type. Choose `"bool"`, `"str"` (variable-length UTF-8),
+  `"float16"`, `"float32"`, `"float64"` (default), or an integer type,
+  e.g. `"int16"` or `"uint64"`. Signed and unsigned integer widths are
+  8, 16, 32 and 64 bits. Use `"complex64"` or `"complex128"` for pairs
+  of floating-point components with zero fill.
+
+- dimensions:
+
+  Optional character vector of dimension names in storage order. Format
+  2 records names in the xarray attribute `_ARRAY_DIMENSIONS`. Format 3
+  uses native dimension names.
+
+- attributes:
+
+  Named list of JSON-compatible attributes. Wrap a length-one vector in
+  [`I()`](https://rdrr.io/r/base/AsIs.html) to store a JSON array
+  instead of a scalar.
+
+- fill_value:
+
+  Value of unwritten elements. Defaults are zero for numbers, FALSE for
+  logicals and an empty string for text. Use `NaN` for missing
+  floating-point values. In format 2, use `NA` to write a null fill
+  value for a fully populated numeric array. This preserves valid zeros
+  in coordinates when an application masks the format 2 fill code.
+
+- compression:
+
+  Use `"default"` or `"zstd"` for Zstandard, `"blosc"` for Blosc,
+  `"gzip"` for gzip, `"zlib"` for zlib (format 2), or `"none"` for
+  uncompressed chunks. Availability depends on the linked GDAL build.
+
+- level:
+
+  Optional integer compression level. Use 1 to 22 for Zstandard and 1 to
+  9 for Blosc, gzip or zlib. `NULL` uses GDAL defaults.
+
+- blosc_codec:
+
+  Blosc algorithm, default `"zstd"`. Check the `blosc_codecs` field of
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md)
+  for choices such as `"lz4"`.
+
+- shards:
+
+  Optional outer shape for format 3 with GDAL 3.13 or later. Each
+  dimension must be a multiple of the corresponding element of `chunks`.
+  Several inner chunks then share one file. Inspect `chunks` (outer
+  shape) and `inner_chunks` with
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md).
+
+- codecs:
+
+  Optional ordered list of format 3 byte compressors after
+  serialisation, e.g.
+  `list(list(name="gzip", configuration=list(level=3L)))`. Supply the
+  complete Zarr configuration for each gzip, zstd or blosc entry
+  supported by GDAL. Leave compression and level at their defaults.
+  Custom chains require unsharded numeric or logical arrays.
+
+## Value
+
+The store path, invisibly.
+
+## See also
+
+- **Getting started** [Package
+  overview](https://ajsmit.github.io/rzarr-pages/reference/rzarr-package.md),
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md),
+  [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md).
+
+- **Store structure**
+  [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md),
+  [`zarr_group()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md),
+  [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md).
+
+- **Metadata**
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md),
+  [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md),
+  [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).
+
+- **Array values**
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md),
+  [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md),
+  [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
+
+- **Array shape** `zarr_create_array()`,
+  [`zarr_resize()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_resize.md),
+  [`zarr_append()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append.md).
+
+- **Daily records**
+  [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md),
+  [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md).
+
+- **Station series**
+  [`zarr_read_stations()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_stations.md).
+
+- **Heatwave analysis**
+  [`zarr_to_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_to_netcdf.md),
+  [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+
+- **Example data**
+  [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md),
+  [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md),
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md),
+  [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md).
+
+- **Open stores**
+  [`zarr_open()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_close()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_variables()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md).
+
+- **Coordinates**
+  [`zarr_dimensions()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md),
+  [`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+
+- **Scientific data**
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md),
+  [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md).
+
+- **R objects**
+  [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md),
+  [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md).
+
+- **Append fields**
+  [`zarr_append_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md),
+  [`zarr_append_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md).
+
+- **Updates and summaries**
+  [`zarr_assign()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_assign.md),
+  [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md).
+
+- **Copying**
+  [`zarr_copy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md),
+  [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
+
+- **Import**
+  [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+## Examples
+
+``` r
+if (zarr_available()) {
+  store <- tempfile()
+  zarr_create(store)
+  zarr_create_array(store, "sst", c(2, 3), c(1, 3),
+                    dimensions = c("lat", "lon"), fill_value = NaN)
+  zarr_info(store, "sst")
+  unlink(store, recursive = TRUE)
+}
+```

@@ -1,0 +1,161 @@
+# Read a rectangular block from a Zarr array
+
+Read the whole array or regularly spaced positions along each axis.
+Supply vectors in the order returned by
+[`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md).
+For a set of stations or irregularly spaced indices, use
+[`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
+
+## Usage
+
+``` r
+zarr_read(
+  store,
+  name = "",
+  start = NULL,
+  count = NULL,
+  step = NULL,
+  int64 = c("double", "character")
+)
+```
+
+## Arguments
+
+- store:
+
+  Local directory containing a Zarr store. When creating a store, supply
+  a new path in an existing parent directory.
+
+- name:
+
+  Relative array path. Use `""` for an array at the store root.
+
+- start:
+
+  One-based position of the first element on each axis, in storage
+  order. The default starts at the first element on a forward axis and
+  at the last element on a reversed axis.
+
+- count:
+
+  Number of elements along each axis. The default reads through the last
+  reachable position in the direction of travel. A zero count gives an
+  empty result on that axis.
+
+- step:
+
+  Optional signed increment per dimension. A negative step reads or
+  writes in reverse order and starts at the last element by default.
+
+- int64:
+
+  Representation of signed and unsigned 64-bit integers. The default,
+  `"double"`, requires values within the exact R double range. Use
+  `"character"` for decimal strings across the full storage range.
+
+## Value
+
+`zarr_read()` returns an R array of doubles, complex values, logicals or
+character strings, or a single value for a scalar array. To update
+values in the same array, use
+[`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md).
+
+## Details
+
+Singleton dimensions are preserved. Reads return stored values,
+including fill values, without applying scale factors, offsets or
+calendar decoding. By default integer arrays return R doubles and values
+outside the exact integer range from `-2^53` to `2^53` raise an error.
+Use `int64 = "character"` for a signed or unsigned 64-bit identifier
+that exceeds this range. Use
+[`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md)
+for decoded temperatures in degrees Celsius.
+
+## See also
+
+- **Getting started** [Package
+  overview](https://ajsmit.github.io/rzarr-pages/reference/rzarr-package.md),
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md),
+  [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md).
+
+- **Store structure**
+  [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md),
+  [`zarr_group()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md),
+  [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md).
+
+- **Metadata**
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md),
+  [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md),
+  [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).
+
+- **Array values** `zarr_read()`,
+  [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md),
+  [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
+
+- **Array shape**
+  [`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md),
+  [`zarr_resize()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_resize.md),
+  [`zarr_append()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append.md).
+
+- **Daily records**
+  [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md),
+  [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md).
+
+- **Station series**
+  [`zarr_read_stations()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_stations.md).
+
+- **Heatwave analysis**
+  [`zarr_to_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_to_netcdf.md),
+  [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+
+- **Example data**
+  [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md),
+  [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md),
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md),
+  [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md).
+
+- **Open stores**
+  [`zarr_open()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_close()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_variables()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md).
+
+- **Coordinates**
+  [`zarr_dimensions()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md),
+  [`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+
+- **Scientific data**
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md),
+  [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md).
+
+- **R objects**
+  [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md),
+  [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md).
+
+- **Append fields**
+  [`zarr_append_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md),
+  [`zarr_append_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md).
+
+- **Updates and summaries**
+  [`zarr_assign()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_assign.md),
+  [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md).
+
+- **Copying**
+  [`zarr_copy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md),
+  [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
+
+- **Import**
+  [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+## Examples
+
+``` r
+if (zarr_available()) {
+  store <- tempfile()
+  zarr_create(store)
+  zarr_create_array(store, "sst", c(3, 4))
+  zarr_write(store, "sst", matrix(1:12, nrow = 3))
+  zarr_read(store, "sst", start = c(2, 3), count = c(2, 2))
+  zarr_read(store, "sst", step = c(-1, 2))
+  unlink(store, recursive = TRUE)
+}
+```

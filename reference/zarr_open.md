@@ -1,0 +1,118 @@
+# Open or close a local Zarr archive
+
+Use a store object for repeated reads in one R session. The object keeps
+GDAL arrays open until you close the store or update through the object.
+
+## Usage
+
+``` r
+zarr_open(store)
+
+zarr_close(store)
+```
+
+## Arguments
+
+- store:
+
+  Local directory containing a Zarr store. When creating a store, supply
+  a new path in an existing parent directory.
+
+## Value
+
+`zarr_open()` returns a path of class `rzarr_store`. `zarr_close()`
+releases the cached arrays and returns the directory path invisibly.
+
+## Details
+
+A directory path also works in every read function. Use `zarr_close()`
+before another process or a different path updates the store. Reopen in
+each worker process. The operating system releases remaining handles at
+the end of an R session.
+
+## See also
+
+- **Getting started** [Package
+  overview](https://ajsmit.github.io/rzarr-pages/reference/rzarr-package.md),
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md),
+  [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md).
+
+- **Store structure**
+  [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md),
+  [`zarr_group()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md),
+  [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md).
+
+- **Metadata**
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md),
+  [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md),
+  [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).
+
+- **Array values**
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md),
+  [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md),
+  [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
+
+- **Array shape**
+  [`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md),
+  [`zarr_resize()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_resize.md),
+  [`zarr_append()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append.md).
+
+- **Daily records**
+  [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md),
+  [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md).
+
+- **Station series**
+  [`zarr_read_stations()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_stations.md).
+
+- **Heatwave analysis**
+  [`zarr_to_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_to_netcdf.md),
+  [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+
+- **Example data**
+  [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md),
+  [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md),
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md),
+  [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md).
+
+- **Open stores** `zarr_open()`, `zarr_close()`,
+  [`zarr_variables()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md).
+
+- **Coordinates**
+  [`zarr_dimensions()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md),
+  [`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+
+- **Scientific data**
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md),
+  [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md).
+
+- **R objects**
+  [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md),
+  [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md).
+
+- **Append fields**
+  [`zarr_append_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md),
+  [`zarr_append_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md).
+
+- **Updates and summaries**
+  [`zarr_assign()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_assign.md),
+  [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md).
+
+- **Copying**
+  [`zarr_copy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md),
+  [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
+
+- **Import**
+  [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+## Examples
+
+``` r
+path <- zarr_example()
+store <- zarr_open(path)
+zarr_read(store, "lat")
+#> [1] -31 -32
+zarr_read(store, "lon")
+#> [1] 16 17 18
+zarr_close(store)
+unlink(path, recursive = TRUE)
+```

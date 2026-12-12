@@ -1,0 +1,16 @@
+pandoc: 3.12.1
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  arrays: arrays.html
+  heatwave3: heatwave3.html
+  netcdf: netcdf.html
+  r-and-python: r-and-python.html
+  rzarr: rzarr.html
+  updates: updates.html
+  variables: variables.html
+  xarray: xarray.html
+last_built: 2026-12-12T05:35Z
+urls:
+  reference: https://ajsmit.github.io/rzarr-pages/reference
+  article: https://ajsmit.github.io/rzarr-pages/articles

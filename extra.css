@@ -1,0 +1,25 @@
+.navbar-brand { font-weight: 750; letter-spacing: -.04em; }
+h1, h2, h3 { color: #11384c; letter-spacing: -.025em; }
+main { line-height: 1.65; }
+.welcome {
+  background: linear-gradient(112deg,#e5f5f2,#eff6fb);
+  border-inline-start: .35rem solid #00797c;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  margin: 1rem 0 2rem;
+  border-radius: .4rem;
+}
+.welcome h2 { margin-top: .4rem; font-size: clamp(1.65rem, 4vw, 2.5rem); }
+.welcome p { max-width: 64ch; font-size: 1.1rem; }
+.welcome .eyebrow { margin: 0; font-size: .85rem; text-transform: uppercase; letter-spacing: .1em; font-weight: 650; color: #00636b; }
+.welcome a { margin: .4rem .4rem 0 0; }
+table code { overflow-wrap: anywhere; white-space: normal; }
+table td, table th { vertical-align: top; }
+main table { width: 100%; }
+@media (max-width: 620px) {
+  main table { display: block; overflow-x: auto; font-size: .92rem; }
+  main table td { min-width: 8.5rem; }
+}
+.template-home main { margin-inline: auto; width: min(100%, 59rem); }
+.template-home .page-header { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.template-home .welcome { margin-top: 2.5rem; }
+.welcome p:last-child { margin-bottom: 0; }

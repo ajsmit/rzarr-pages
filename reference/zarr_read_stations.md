@@ -1,0 +1,178 @@
+# Extract station series from a gridded variable
+
+Extract paired grid positions over a common date interval. Supply cell
+indices from the source coordinate arrays. To extract every cell in a
+geographic rectangle, use
+[`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md).
+
+## Usage
+
+``` r
+zarr_read_stations(
+  store,
+  cells = NULL,
+  variable = "sea_surface_temperature",
+  group = "",
+  axes = c("time", "lat", "lon"),
+  date_range = NULL,
+  stations = NULL,
+  method = "nearest",
+  temperature = NULL
+)
+```
+
+## Arguments
+
+- store:
+
+  Local directory containing a Zarr store. When creating a store, supply
+  a new path in an existing parent directory.
+
+- cells:
+
+  Two-column matrix or data frame of one-based latitude and longitude
+  indices in source coordinate order. Row names identify stations.
+
+- variable:
+
+  Name of a numeric field with time and two spatial axes.
+
+- group:
+
+  Relative Zarr group path, or `""` for the root.
+
+- axes:
+
+  Character vector giving the source dimension names for time, latitude
+  and longitude, in that order. Each needs a coordinate variable of the
+  same name. Spatial coordinates must be in geographic degrees.
+
+- date_range:
+
+  Inclusive time bounds in the coordinate convention.
+
+- stations:
+
+  Data frame with `lat` and `lon` in degrees and an optional `station`
+  column. Supply either `stations` or `cells`.
+
+- method:
+
+  Select the nearest grid centre by great-circle distance.
+
+- temperature:
+
+  Convert temperature to Celsius and require consecutive days. The
+  default recognises temperature units. Set to `FALSE` to keep native
+  units and sampling times, including hourly measurements.
+
+## Value
+
+A list with a time-by-station matrix `data`, `units`, a time vector and
+a data frame `stations`. The `time` element uses dates, UTC date-times
+or model calendar labels as in
+[`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+The columns in `stations` are `station`, `lat_index`, `lon_index`, `lat`
+and `lon`. Column `j` of the matrix corresponds to row `j` of the table,
+including repeated sites. In temperature mode `temp` also gives the
+Celsius matrix. For geographic input the table includes requested
+coordinates and `distance_km` on a sphere with a mean radius of 6371 km.
+
+## Details
+
+Nearby stations in the same spatial chunk share a read. Each series uses
+the decoding rules of
+[`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md).
+
+## See also
+
+- **Getting started** [Package
+  overview](https://ajsmit.github.io/rzarr-pages/reference/rzarr-package.md),
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md),
+  [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md).
+
+- **Store structure**
+  [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md),
+  [`zarr_group()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md),
+  [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md).
+
+- **Metadata**
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md),
+  [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md),
+  [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).
+
+- **Array values**
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md),
+  [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md),
+  [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
+
+- **Array shape**
+  [`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md),
+  [`zarr_resize()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_resize.md),
+  [`zarr_append()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append.md).
+
+- **Daily records**
+  [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md),
+  [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md).
+
+- **Station series** `zarr_read_stations()`.
+
+- **Heatwave analysis**
+  [`zarr_to_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_to_netcdf.md),
+  [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+
+- **Example data**
+  [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md),
+  [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md),
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md),
+  [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md).
+
+- **Open stores**
+  [`zarr_open()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_close()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_variables()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md).
+
+- **Coordinates**
+  [`zarr_dimensions()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md),
+  [`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+
+- **Scientific data**
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md),
+  [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md).
+
+- **R objects**
+  [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md),
+  [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md).
+
+- **Append fields**
+  [`zarr_append_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md),
+  [`zarr_append_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md).
+
+- **Updates and summaries**
+  [`zarr_assign()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_assign.md),
+  [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md).
+
+- **Copying**
+  [`zarr_copy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md),
+  [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
+
+- **Import**
+  [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+## Examples
+
+``` r
+store <- zarr_example()
+cells <- rbind(inshore = c(1, 1), offshore = c(1, 3))
+stations <- zarr_read_stations(store, cells, date_range = c("2000-01-01", "2000-01-07"))
+stations$temp
+#>      inshore offshore
+#> [1,]   18.74    18.97
+#> [2,]   18.78    18.85
+#> [3,]   18.76    18.75
+#> [4,]   18.69    18.69
+#> [5,]   18.58    18.68
+#> [6,]   18.46    18.74
+#> [7,]   18.35    18.83
+unlink(store, recursive = TRUE)
+```

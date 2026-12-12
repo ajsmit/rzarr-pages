@@ -1,0 +1,161 @@
+# Select independent indices, paired cells or a mask
+
+Use `index` for a rectangular subset such as all combinations of three
+dates and two stations. Use `points` for individual observations such as
+a different station on each date. A full-array `mask` selects all
+positions marked `TRUE`.
+
+## Usage
+
+``` r
+zarr_select(
+  store,
+  name,
+  index = NULL,
+  points = NULL,
+  mask = NULL,
+  int64 = c("double", "character")
+)
+```
+
+## Arguments
+
+- store:
+
+  Local directory containing a Zarr store. When creating a store, supply
+  a new path in an existing parent directory.
+
+- name:
+
+  Relative array path. Use `""` for an array at the store root.
+
+- index:
+
+  A list in storage order, with one entry per dimension. Use positive
+  integer positions, a logical vector of the axis length, or `NULL` for
+  all positions. Each combination of positions is selected. A named list
+  may supply axes in any order and omit unrestricted axes.
+
+- points:
+
+  A numeric matrix with one row per cell and one column per dimension in
+  storage order. Rows may repeat.
+
+- mask:
+
+  A logical array with the same dimensions as the stored array. Values
+  are returned in R column-major order. Masks must be complete.
+
+- int64:
+
+  Representation of signed and unsigned 64-bit integers. The default,
+  `"double"`, requires values within the exact R double range. Use
+  `"character"` for decimal strings across the full storage range.
+
+## Value
+
+An array retaining all dimensions for `index`, or a vector of stored
+values for `points` and `mask`. For `index`, dimension lengths equal the
+numbers of selected positions. For `points`, result element `i`
+corresponds to row `i`. A mask follows the order of
+`which(mask, arr.ind = TRUE)`. The element type follows
+[`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md).
+
+## Details
+
+Supply exactly one selection. Positions start at one. Reads are grouped
+by source chunk and retain the requested order. For regularly spaced
+samples,
+[`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+also accepts a step along each axis.
+
+## See also
+
+- **Getting started** [Package
+  overview](https://ajsmit.github.io/rzarr-pages/reference/rzarr-package.md),
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md),
+  [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md).
+
+- **Store structure**
+  [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md),
+  [`zarr_group()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md),
+  [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md).
+
+- **Metadata**
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md),
+  [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md),
+  [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).
+
+- **Array values**
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md),
+  [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md),
+  `zarr_select()`.
+
+- **Array shape**
+  [`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md),
+  [`zarr_resize()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_resize.md),
+  [`zarr_append()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append.md).
+
+- **Daily records**
+  [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md),
+  [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md).
+
+- **Station series**
+  [`zarr_read_stations()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_stations.md).
+
+- **Heatwave analysis**
+  [`zarr_to_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_to_netcdf.md),
+  [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+
+- **Example data**
+  [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md),
+  [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md),
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md),
+  [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md).
+
+- **Open stores**
+  [`zarr_open()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_close()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_variables()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md).
+
+- **Coordinates**
+  [`zarr_dimensions()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md),
+  [`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+
+- **Scientific data**
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md),
+  [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md).
+
+- **R objects**
+  [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md),
+  [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md).
+
+- **Append fields**
+  [`zarr_append_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md),
+  [`zarr_append_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md).
+
+- **Updates and summaries**
+  [`zarr_assign()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_assign.md),
+  [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md).
+
+- **Copying**
+  [`zarr_copy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md),
+  [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
+
+- **Import**
+  [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+## Examples
+
+``` r
+store <- zarr_example()
+zarr_select(store, "lat", index = list(c(2, 1)))
+#> [1] -32 -31
+zarr_select(store, "sea_surface_temperature", points = rbind(c(1, 1, 2),
+                                                           c(2, 2, 1)))
+#> [1] 1896 1912
+keep <- array(c(TRUE, FALSE), 2)
+zarr_select(store, "lat", mask = keep)
+#> [1] -31
+unlink(store, recursive = TRUE)
+```
