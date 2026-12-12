@@ -111,30 +111,34 @@
 </style>
 <p>On how many days did sea-surface temperature off the Cape exceed 20
 °C between 1991 and 2021? At 36.975°S, 19.975°E the answer was
-<strong>4,928 days</strong>. To map the frequency of warm days across
-the region, we need one count per location.</p>
+<strong>4,928 days</strong>. To see where warm days were most frequent,
+we need a count for each location.</p>
 <p><strong>The rzarr package lets you analyse a large record in R while
 most of the data stay on disk.</strong> Zarr is a format for storing
-data such as daily temperature maps. With rzarr you can write a
+data such as daily sea-surface temperatures. With rzarr you can write a
 comparison such as <code>temperature &gt; 20</code> and count the warm
 days at each location. The package reads a portion of the record,
 updates the counts and reuses the memory for the next portion.</p>
 <div class="rz-explained">
-<div class="rz-note" role="note" aria-label="Grid and memory">
-<p>A <strong>grid</strong> divides an area into rows and columns. Each
-square or rectangle is a <strong>cell</strong>.</p>
-<p>A <strong>mebibyte (MiB)</strong> is a unit of memory equal to
-1,048,576 bytes.</p>
+<div class="rz-note" role="note" aria-label="Grid, cell and map">
+<p>A <strong>grid</strong> defines the location and boundaries of each
+<strong>cell</strong>, the area represented by one value.</p>
+<p>A <strong>map</strong> shows how a quantity varies from place to
+place. Two maps can use the same grid even if one shows temperature and
+the other shows wave height.</p>
 </div>
 <div class="rz-story">
 <p>In our <a href="https://ajsmit.github.io/rzarr-pages/articles/working-memory.html">coastal
-temperature analysis</a>, we used 11,323 daily maps, each with 64 rows
-and 64 columns. Loading all 31 years into R at once would have required
-354 MiB for the temperatures alone.</p>
-<p>Two R sessions completed the calculation with a shared limit of
-<strong>256 MiB</strong>. We also counted days with measurements at each
-location so we could distinguish places with no warm days from places
-with no observations.</p>
+temperature analysis</a>, we used <strong>one grid</strong> with 64 rows
+and 64 columns. Each of the <strong>11,323 daily maps</strong> gave the
+sea-surface temperature for one day on that grid. Counting warm days in
+each cell gave us a single map for the full 31 years.</p>
+<p>Loading all 31 years into R at once would have required 354 mebibytes
+(MiB) of memory for the temperatures alone. Two R sessions completed the
+calculation with a shared limit of <strong>256 MiB</strong>.</p>
+<p>We also counted days with measurements at each location so we could
+distinguish places with no warm days from places with no
+observations.</p>
 </div>
 </div>
 <div class="section level2">

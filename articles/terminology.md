@@ -2,31 +2,36 @@
 
 On how many days did sea-surface temperature off the Cape exceed 20 °C
 between 1991 and 2021? At 36.975°S, 19.975°E the answer was **4,928
-days**. To map the frequency of warm days across the region, we need one
-count per location.
+days**. To see where warm days were most frequent, we need a count for
+each location.
 
 **The rzarr package lets you analyse a large record in R while most of
 the data stay on disk.** Zarr is a format for storing data such as daily
-temperature maps. With rzarr you can write a comparison such as
+sea-surface temperatures. With rzarr you can write a comparison such as
 `temperature > 20` and count the warm days at each location. The package
 reads a portion of the record, updates the counts and reuses the memory
 for the next portion.
 
-A **grid** divides an area into rows and columns. Each square or
-rectangle is a **cell**.
+A **grid** defines the location and boundaries of each **cell**, the
+area represented by one value.
 
-A **mebibyte (MiB)** is a unit of memory equal to 1,048,576 bytes.
+A **map** shows how a quantity varies from place to place. Two maps can
+use the same grid even if one shows temperature and the other shows wave
+height.
 
 In our [coastal temperature
 analysis](https://ajsmit.github.io/rzarr-pages/articles/working-memory.html),
-we used 11,323 daily maps, each with 64 rows and 64 columns. Loading all
-31 years into R at once would have required 354 MiB for the temperatures
-alone.
+we used **one grid** with 64 rows and 64 columns. Each of the **11,323
+daily maps** gave the sea-surface temperature for one day on that grid.
+Counting warm days in each cell gave us a single map for the full 31
+years.
 
-Two R sessions completed the calculation with a shared limit of **256
-MiB**. We also counted days with measurements at each location so we
-could distinguish places with no warm days from places with no
-observations.
+Loading all 31 years into R at once would have required 354 mebibytes
+(MiB) of memory for the temperatures alone. Two R sessions completed the
+calculation with a shared limit of **256 MiB**.
+
+We also counted days with measurements at each location so we could
+distinguish places with no warm days from places with no observations.
 
 ## What does a map have in common with a time series?
 
