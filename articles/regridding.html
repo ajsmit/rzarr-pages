@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,11 +36,13 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
+    <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
@@ -101,7 +103,7 @@ accounts for the change in cell area with latitude.</p>
 <span><span class="va">fine</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span><span class="op">)</span></span>
 <span><span class="va">lon</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">14.1</span>, <span class="fl">17.1</span>, by <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
 <span><span class="va">lat</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">36.9</span>, <span class="op">-</span><span class="fl">33.9</span>, by <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>
-<span><span class="va">coarse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_regrid.html">zarr_regrid</a></span><span class="op">(</span><span class="va">fine</span>, <span class="va">lon</span>, <span class="va">lat</span>, method <span class="op">=</span> <span class="st">"area"</span><span class="op">)</span></span>
+<span><span class="va">coarse</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_regrid.html">zarr_regrid</a></span><span class="op">(</span><span class="va">fine</span>, <span class="va">lon</span>, <span class="va">lat</span>, method <span class="op">=</span> <span class="st">"area"</span>, workers <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="va">contrast</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="va">x</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">2</span>, , <span class="op">]</span> <span class="op">-</span> <span class="va">x</span><span class="op">$</span><span class="va">data</span><span class="op">[</span><span class="fl">8</span>, , <span class="op">]</span></span></code></pre></div>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">limits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="fu">contrast</span><span class="op">(</span><span class="va">fine</span><span class="op">)</span>, <span class="fu">contrast</span><span class="op">(</span><span class="va">coarse</span><span class="op">)</span><span class="op">)</span></span>
@@ -133,14 +135,14 @@ degrees east and degrees south.
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></code></pre></div>
 <p>On each regular grid, the relative areas of cells in different
-latitude bands are proportional to the cosine of latitude. Calculate the
-mean within each band before weighting the bands by area.</p>
+latitude bands are proportional to the cosine of latitude. Use the area
+of each cell in square kilometres to weight the regional mean.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">summary_row</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu">contrast</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
-<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html" class="external-link">cos</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">lat</span> <span class="op">*</span> <span class="va">pi</span> <span class="op">/</span> <span class="fl">180</span><span class="op">)</span></span>
+<span>  <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_cell_area.html">zarr_cell_area</a></span><span class="op">(</span><span class="va">x</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">lon</span>, <span class="va">x</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">lat</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Cells <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span>, Minimum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">min</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span>,</span>
-<span>    Mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowMeans</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span>, <span class="va">w</span><span class="op">)</span>, Maximum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span><span class="op">)</span></span>
+<span>    Mean <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/weighted.mean.html" class="external-link">weighted.mean</a></span><span class="op">(</span><span class="va">delta</span>, <span class="va">w</span><span class="op">)</span>, Maximum <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">delta</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="va">results</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="st">"0.05 degrees"</span> <span class="op">=</span> <span class="fu">summary_row</span><span class="op">(</span><span class="va">fine</span><span class="op">)</span>,</span>
 <span>                 <span class="st">"0.20 degrees"</span> <span class="op">=</span> <span class="fu">summary_row</span><span class="op">(</span><span class="va">coarse</span><span class="op">)</span><span class="op">)</span></span>
@@ -216,13 +218,81 @@ portion of each cell, which can change the sampled area from month to
 month.</p>
 </div>
 <div class="section level2">
+<h2 id="compare-sites-at-a-fixed-spacing-in-metres">Compare sites at a fixed spacing in metres<a class="anchor" aria-label="anchor" href="#compare-sites-at-a-fixed-spacing-in-metres"></a>
+</h2>
+<p>A survey along an east-west transect might use stations 20 km apart.
+The projected grid below uses metres in UTM zone 33S. Each estimate
+comes from the nearest OSTIA centre. We retain the distance to check
+whether the 4 km sampling limit excludes any stations.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">easting</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">500000</span>, <span class="fl">620000</span>, <span class="fl">20000</span><span class="op">)</span></span>
+<span><span class="va">line</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_remap.html">zarr_remap</a></span><span class="op">(</span><span class="va">fine</span>, <span class="va">easting</span>, <span class="fl">6100000</span>, target_crs <span class="op">=</span> <span class="st">"EPSG:32733"</span>,</span>
+<span>                   out_axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y"</span>, <span class="st">"x"</span><span class="op">)</span>, max_km <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>easting_m <span class="op">=</span> <span class="va">easting</span>,</span>
+<span>                         distance_km <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="va">line</span><span class="op">$</span><span class="va">distance_km</span><span class="op">)</span>,</span>
+<span>                         contrast_C <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">as.vector</a></span><span class="op">(</span><span class="fu">contrast</span><span class="op">(</span><span class="va">line</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Distance to each OSTIA centre and February minus August temperature at a northing of 6,100,000 m."</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Distance to each OSTIA centre and February minus August
+temperature at a northing of 6,100,000 m.</caption>
+<thead><tr class="header">
+<th align="right">easting_m</th>
+<th align="right">distance_km</th>
+<th align="right">contrast_C</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">500000</td>
+<td align="right">3.03</td>
+<td align="right">4.76</td>
+</tr>
+<tr class="even">
+<td align="right">520000</td>
+<td align="right">2.04</td>
+<td align="right">4.76</td>
+</tr>
+<tr class="odd">
+<td align="right">540000</td>
+<td align="right">2.34</td>
+<td align="right">4.74</td>
+</tr>
+<tr class="even">
+<td align="right">560000</td>
+<td align="right">2.30</td>
+<td align="right">4.71</td>
+</tr>
+<tr class="odd">
+<td align="right">580000</td>
+<td align="right">1.70</td>
+<td align="right">4.66</td>
+</tr>
+<tr class="even">
+<td align="right">600000</td>
+<td align="right">2.62</td>
+<td align="right">4.65</td>
+</tr>
+<tr class="odd">
+<td align="right">620000</td>
+<td align="right">1.34</td>
+<td align="right">4.67</td>
+</tr>
+</tbody>
+</table>
+<p>On a curvilinear ocean model grid, longitude and latitude can both
+vary along a row. Supply the model’s two matrices as
+<code>source_x</code> and <code>source_y</code> and identify the row and
+column dimensions with <code>axes = c("j", "i")</code>. A nearby centre
+can lie across a peninsula. Check the grid geometry and the land mask
+before comparing coastal stations.</p>
+</div>
+<div class="section level2">
 <h2 id="process-one-map-at-a-time">Process one map at a time<a class="anchor" aria-label="anchor" href="#process-one-map-at-a-time"></a>
 </h2>
 <p>The store version uses the same weights for each map. One 64 by 64
 source map fits in 4,096 elements. The limit applies separately to each
 array used in the calculation. A long daily record can remain on
 disk.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_regrid.html">zarr_regrid_store</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">lon</span>, <span class="va">lat</span>, <span class="st">"area"</span>,</span>
 <span>                       block_cells <span class="op">=</span> <span class="fl">4096</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">coarse</span>, <span class="fu"><a href="../reference/zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">q</span>, <span class="va">key</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -236,7 +306,7 @@ disk.</p>
 A daily wind speed is best paired with a summary over the same day. For
 a survey at 10:00 UTC we can instead interpolate between 09:00 and 12:00
 UTC. The estimates describe different time intervals.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">waves</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>lat <span class="op">=</span> <span class="op">-</span><span class="fl">32</span>, lon <span class="op">=</span> <span class="fl">16</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">daily</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_aggregate_time.html">zarr_aggregate_time</a></span><span class="op">(</span><span class="va">waves</span><span class="op">)</span></span>
@@ -288,7 +358,7 @@ six days with the highest daily means.</caption>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">p</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>A large difference on one day can arise when wave height changes
 within hours. For an event maximum, retain the original three-hourly
@@ -303,7 +373,7 @@ series.</p>
 vector heap, using <code>R_MAX_VSIZE=160M Rscript</code> and a script
 containing the code below. That limit applies to R vectors. GDAL and the
 compression libraries allocate additional memory.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="va">key</span> <span class="op">&lt;-</span> <span class="st">"sea_surface_temperature"</span></span>
 <span><span class="va">lon</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">14.3</span>, <span class="fl">16.9</span>, by <span class="op">=</span> <span class="fl">0.2</span><span class="op">)</span></span>

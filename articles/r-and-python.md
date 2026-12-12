@@ -5,7 +5,7 @@ Both interfaces address arrays by their path within a group and preserve
 the meaning of the stored axes. The main differences concern how to
 specify positions, how the two languages represent values in memory, and
 how to keep several arrays aligned when an archive grows. The examples
-below use rzarr 1.3.0 and Zarr-Python 3.4.2 on local directories. The R
+below use rzarr 2.0.0 and Zarr-Python 3.4.2 on local directories. The R
 examples require GDAL. You can run the Python examples separately with
 Zarr-Python and NumPy.
 
@@ -244,3 +244,11 @@ See
 for complete-event detection and daily classification. The installed
 function reference includes the supported calendars, missing-value rules
 and arguments for each interface.
+
+## Compare grids
+
+| Analysis | R | Python workflow |
+|:---|:---|:---|
+| Linear interpolation | `zarr_regrid(x, lon, lat, workers = 2)` | `field.interp(lon=lon, lat=lat, method="linear")` in xarray |
+| Weight a complete map | `weighted.mean(values, zarr_cell_area(lon, lat))` | `field.weighted(area).mean(("lat", "lon"), skipna=False)` with cell areas in an xarray DataArray |
+| Locate projected stations | `zarr_remap(x, east, north, target_crs = "EPSG:32733", max_km = 4)` | Transform centres with pyproj, convert to unit vectors, then query a SciPy spatial tree and reject distant matches |

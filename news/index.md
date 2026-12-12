@@ -1,5 +1,64 @@
 # Changelog
 
+## rzarr 2.0.0
+
+- Open several fields with
+  [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md).
+  Select labels or positions using
+  [`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  and
+  [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  before reading measurements.
+- Match labels with
+  [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
+  change axis order with
+  [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md)
+  and use arithmetic on labelled variables with shared axes.
+- Calculate six statistics in one pass with
+  `zarr_reduce(statistic = "summary")`. Selected fields skip blocks
+  outside the requested positions. Independent tiles can run in
+  parallel.
+- Compare wind sea and primary swell with daily wind speed at six sites
+  in the new wind and waves tutorial.
+
+## rzarr 1.7.0
+
+- Compute both horizontal dimensions together in C++. Use `workers` in
+  [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+  or
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+  for concurrent processing.
+- Sample curvilinear or projected grids with
+  [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md)
+  and inspect the distance to each source centre. Weight regional means
+  on geographic grids with
+  [`zarr_cell_area()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md).
+
+## rzarr 1.6.0
+
+- Detect heatwaves and cold spells directly from Zarr with
+  [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md).
+  The single-cell code is adapted from heatwave3 1.6.4. Each spatial
+  tile retains the full temperature history.
+- Compare event duration and intensity in a 31-year OSTIA record.
+
+## rzarr 1.5.0
+
+- Use arithmetic, comparisons and range filters on delayed fields.
+  Collect selected coordinates, calculate a summary or save a new store.
+- Compare the frequency of high seas with a fixed height criterion using
+  the WAVERYS reanalysis.
+
+## rzarr 1.4.0
+
+- Calculate means, sums, extrema, sample standard deviations and valid
+  counts along named axes with
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
+  Group daily or subdaily observations into calendar periods while
+  reading the array in blocks.
+- Compare peak wave heights at six locations and reproduce the time and
+  memory measurements in the field analysis guide.
+
 ## rzarr 1.3.0
 
 - Calculate an unweighted mean with

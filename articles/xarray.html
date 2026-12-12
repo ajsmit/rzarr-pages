@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,11 +36,13 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
+    <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
@@ -127,56 +129,88 @@ then <code>ds.data_vars</code>
 </td>
 </tr>
 <tr class="even">
+<td align="left">Open delayed fields</td>
+<td align="left"><code>sea &lt;- zarr_dataset(p, c("wave_height", "swell_height"))</code></td>
+<td align="left"><code>sea = ds[["wave_height", "swell_height"]]</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Match nearest centres</td>
+<td align="left"><code>zarr_sel(sea, lat = -32.1, method = "nearest")</code></td>
+<td align="left"><code>sea.sel(lat=[-32.1], method="nearest")</code></td>
+</tr>
+<tr class="even">
+<td align="left">Select the first day</td>
+<td align="left"><code>zarr_isel(sea, time = 1:8)</code></td>
+<td align="left"><code>sea.isel(time=slice(0, 8))</code></td>
+</tr>
+<tr class="odd">
+<td align="left">Align shared coordinates</td>
+<td align="left"><code>zarr_align(x, y, join = "inner")</code></td>
+<td align="left"><code>xr.align(x, y, join="inner")</code></td>
+</tr>
+<tr class="even">
+<td align="left">Change axis order</td>
+<td align="left"><code>zarr_transpose(x, c("lat", "lon", "time"))</code></td>
+<td align="left"><code>field.transpose("lat", "lon", "time")</code></td>
+</tr>
+<tr class="odd">
 <td align="left">Select by label</td>
 <td align="left"><code>x &lt;- zarr_read_variable(p, "wave_height", subset = list(lon = c(15, 16)))</code></td>
 <td align="left"><code>ds.wave_height.sel(lon=slice(15, 16))</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Select positions with stored values</td>
 <td align="left"><code>zarr_select(p, "wave_height", index = list(lon = 1:2))</code></td>
 <td align="left"><code>xr.open_zarr(p, decode_cf=False).wave_height.isel(lon=slice(0, 2))</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Retain stored codes and axis values</td>
 <td align="left"><code>zarr_read_variable(p, "wave_height", decode = FALSE)</code></td>
 <td align="left"><code>xr.open_zarr(p, decode_cf=False).wave_height</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Load several variables</td>
 <td align="left"><code>zarr_read_dataset(p, c("wave_height", "swell_height"))</code></td>
 <td align="left"><code>ds[["wave_height", "swell_height"]].load()</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Extract an array</td>
 <td align="left"><code>zarr_as_array(x)</code></td>
 <td align="left">
 <code>ds.wave_height.to_numpy()</code> on the same
 selection</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Form a table</td>
 <td align="left"><code>zarr_as_data_frame(x)</code></td>
 <td align="left"><code>ds.wave_height.to_dataframe().reset_index()</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Average along time</td>
 <td align="left">
 <code>zarr_apply(p, "wave_height", mean, along = "time")</code>
 for complete unpacked values</td>
 <td align="left"><code>ds.wave_height.mean(dim="time")</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Append labelled data</td>
 <td align="left"><code>zarr_append_dataset(p, values, "time", coord)</code></td>
 <td align="left"><code>new.to_zarr(p, mode="a", append_dim="time")</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Export a file</td>
 <td align="left"><code>zarr_to_netcdf(p, file, variables = NULL)</code></td>
 <td align="left"><code>ds.to_netcdf(file)</code></td>
 </tr>
 </tbody>
 </table>
+<p>In rzarr, selecting one label retains the axis. In xarray, use a list
+to keep a dimension of length one. Arithmetic on two collected R fields
+requires the same labels on shared axes. Choose an inner join explicitly
+to restrict the calculation to shared observations. The wind and waves
+tutorial illustrates the effect of matching measurement times. Delayed R
+calculations support numeric constants and named reductions. For
+arithmetic between two fields, collect the selected arrays first.</p>
 </div>
 <div class="section level2">
 <h2 id="open-an-r-store-in-python">Open an R store in Python<a class="anchor" aria-label="anchor" href="#open-an-r-store-in-python"></a>

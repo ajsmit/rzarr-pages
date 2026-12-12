@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,11 +36,13 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
+    <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
@@ -81,7 +83,7 @@ R. Both interfaces address arrays by their path within a group and
 preserve the meaning of the stored axes. The main differences concern
 how to specify positions, how the two languages represent values in
 memory, and how to keep several arrays aligned when an archive grows.
-The examples below use rzarr 1.3.0 and Zarr-Python 3.4.2 on local
+The examples below use rzarr 2.0.0 and Zarr-Python 3.4.2 on local
 directories. The R examples require GDAL. You can run the Python
 examples separately with Zarr-Python and NumPy.</p>
 <div class="section level2">
@@ -503,6 +505,44 @@ accompany the matrix.</p>
 complete-event detection and daily classification. The installed
 function reference includes the supported calendars, missing-value rules
 and arguments for each interface.</p>
+</div>
+<div class="section level2">
+<h2 id="compare-grids">Compare grids<a class="anchor" aria-label="anchor" href="#compare-grids"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Analysis</th>
+<th align="left">R</th>
+<th align="left">Python workflow</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Linear interpolation</td>
+<td align="left"><code>zarr_regrid(x, lon, lat, workers = 2)</code></td>
+<td align="left">
+<code>field.interp(lon=lon, lat=lat, method="linear")</code>
+in xarray</td>
+</tr>
+<tr class="even">
+<td align="left">Weight a complete map</td>
+<td align="left"><code>weighted.mean(values, zarr_cell_area(lon, lat))</code></td>
+<td align="left">
+<code>field.weighted(area).mean(("lat", "lon"), skipna=False)</code>
+with cell areas in an xarray DataArray</td>
+</tr>
+<tr class="odd">
+<td align="left">Locate projected stations</td>
+<td align="left"><code>zarr_remap(x, east, north, target_crs = "EPSG:32733", max_km = 4)</code></td>
+<td align="left">Transform centres with pyproj, convert to unit vectors,
+then query a SciPy spatial tree and reject distant matches</td>
+</tr>
+</tbody>
+</table>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

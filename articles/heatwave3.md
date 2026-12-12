@@ -1,8 +1,11 @@
 # From a daily Zarr cube to heatwave3
 
-A daily sea-surface temperature record can support two heatwave3
-workflows. To estimate a climatology and report complete events, supply
-the temperature record and baseline dates to
+Use
+[`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+for a table of events directly from daily Zarr temperatures. The
+heatwave3 package provides two additional workflows. To estimate a
+climatology and report complete events, supply the temperature record
+and baseline dates to
 [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
 For daily classification with an existing climatology, read a spatial
 subset into memory and pass the aligned arrays to
@@ -17,6 +20,25 @@ subset into memory and pass the aligned arrays to
 [`range`](https://rdrr.io/r/base/range.html)`(`[`zarr_coords`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md)`(``store``, ``"sea_surface_temperature"``)``$``time``)`
 
     ## [1] "1991-01-01" "2021-12-31"
+
+## Obtain an event table directly
+
+\
+`events`` ``<-`` `[`zarr_heatwaves`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)`(``store``, `[`c`](https://rdrr.io/r/base/c.html)`(``"1991-01-01"``, ``"2020-12-31"``)``)`\
+[`head`](https://rdrr.io/r/utils/head.html)`(``events``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"date_start"``, ``"date_peak"``, ``"duration"``, ``"intensity_max"``)``]``)`
+
+    ##   date_start  date_peak duration intensity_max
+    ## 1 1991-04-28 1991-04-29        5        1.8348
+    ## 2 1992-01-31 1992-02-14       18        3.7650
+    ## 3 1992-02-22 1992-02-24        8        3.2153
+    ## 4 1992-03-16 1992-03-17        5        2.0973
+    ## 5 1992-03-31 1992-04-08       24        2.6169
+    ## 6 1992-12-15 1992-12-18        6        2.2373
+
+The compiled single-cell calculations are adapted from heatwave3 1.6.4
+under the MIT licence. The field analysis guide compares heatwaves and
+cold spells. For additional settings or daily files, use the file
+interface below.
 
 ## Calculate a climatology and detect events
 

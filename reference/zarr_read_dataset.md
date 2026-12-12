@@ -140,6 +140,29 @@ to combine variables on the same grid.
 - **Whole-array mean**
   [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
 
+- **Dimension summaries**
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
+
+- **Delayed fields**
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_filter()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md).
+
+- **Event tables**
+  [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md).
+
+- **Spatial sampling**
+  [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md),
+  [`zarr_cell_area()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md).
+
+- **Labelled datasets**
+  [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
+  [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md).
+
 ## Examples
 
 ``` r

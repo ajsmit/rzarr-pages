@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 1.3.0
+R package · Version 2.0.0
 
 ## Work with scientific arrays in R
 
@@ -12,7 +12,16 @@ GDAL. You can use the package entirely from R.
 swell](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md) [Browse
 functions](https://ajsmit.github.io/rzarr-pages/reference/index.md)
 
+Scientists can express an analysis in straightforward R while compiled
+code manages computation and memory. [Compare elapsed time and peak
+memory](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md)
+for R and Python calculations on daily ocean temperatures.
+
 ## Explore sea conditions off South Africa
+
+[Compare local wind, wind sea and
+swell](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md)
+at six locations with the labelled dataset functions.
 
 Choose a position by latitude and longitude. Compare significant wave
 height with primary swell height at three-hour intervals using the
@@ -77,23 +86,31 @@ R.
 
 ## Choose a guide
 
+- [Compare storm peaks and release
+  benchmarks](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md).
+
 - [Read arrays and select
   chunks](https://ajsmit.github.io/rzarr-pages/articles/arrays.md) or
   [combine variables in tidy
   tables](https://ajsmit.github.io/rzarr-pages/articles/variables.md).
+
 - [Correct observations and calculate
   summaries](https://ajsmit.github.io/rzarr-pages/articles/updates.md).
+
 - [Convert between NetCDF and
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md) or
   [share labelled data with
   xarray](https://ajsmit.github.io/rzarr-pages/articles/xarray.md).
+
 - [Compare R and Zarr-Python
   calls](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md).
+
 - [Compare NetCDF and Zarr
   timings](https://ajsmit.github.io/rzarr-pages/articles/performance.md)
   for arrays, tables and heatwave analyses. [Download the benchmark
   scripts and
   measurements](https://ajsmit.github.io/rzarr-pages/data/benchmarks.zip).
+
 - [Analyse daily temperatures with
   heatwave3](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md).
 
@@ -110,7 +127,7 @@ and use the local source archive supplied by the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_1.3.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the

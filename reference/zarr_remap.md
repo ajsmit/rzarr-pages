@@ -1,0 +1,206 @@
+# Sample a curved or projected grid at new cell centres
+
+Transform both sets of coordinates to geographic longitude and latitude
+with GDAL. Find the closest source centre on a sphere and retain the
+distance for checking the spatial match.
+
+## Usage
+
+``` r
+zarr_remap(
+  x,
+  x_out,
+  y_out,
+  source_x = NULL,
+  source_y = NULL,
+  axes = c("lat", "lon"),
+  source_crs = "EPSG:4326",
+  target_crs = "EPSG:4326",
+  out_axes = axes,
+  max_km = Inf,
+  workers = 1L
+)
+```
+
+## Arguments
+
+- x:
+
+  A decoded numeric variable from
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md).
+
+- x_out, y_out:
+
+  Numeric target vectors of eastings and northings, or longitudes and
+  latitudes. Every combination defines one output cell.
+
+- source_x, source_y:
+
+  Paired numeric matrices of source centres with rows and columns
+  corresponding to `axes` in the stated order. Omit both for a
+  rectangular grid described by the coordinate vectors of `x`.
+
+- axes:
+
+  Names of the source row and column dimensions in that order.
+
+- source_crs, target_crs:
+
+  Coordinate reference systems recognised by GDAL, such as `"EPSG:4326"`
+  for degrees and `"EPSG:32733"` for metres in WGS 84 / UTM zone 33S.
+  Supply horizontal coordinates in x, y order.
+
+- out_axes:
+
+  Names of the target row and column dimensions. Use `c("y", "x")` for
+  projected output.
+
+- max_km:
+
+  Largest acceptable distance in kilometres. The default permits
+  extrapolation to the nearest centre anywhere on Earth.
+
+- workers:
+
+  Number of concurrent C++ workers, from 1 to 64. The default runs on
+  one thread. Each worker computes separate output cells.
+
+## Value
+
+A labelled variable in the original dimension order with the target
+coordinates, a `crs` string and a `distance_km` matrix in target row and
+column order. Values farther than `max_km` become `NA`.
+
+## Details
+
+All source positions must be finite. Distances use a spherical radius of
+6371.0088 km. Ties at identical distances favour the first centre in
+column-major order. A missing source value gives a missing estimate. Set
+a distance limit near coastlines and grid boundaries. Nearest neighbours
+can cross land and need not preserve regional means. Use
+[`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+for area averages on geographic grids.
+
+## See also
+
+- **Getting started** [Package
+  overview](https://ajsmit.github.io/rzarr-pages/reference/rzarr-package.md),
+  [`zarr_backend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md),
+  [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md).
+
+- **Store structure**
+  [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md),
+  [`zarr_group()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md),
+  [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md).
+
+- **Metadata**
+  [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md),
+  [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md),
+  [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).
+
+- **Array values**
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md),
+  [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md),
+  [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
+
+- **Array shape**
+  [`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md),
+  [`zarr_resize()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_resize.md),
+  [`zarr_append()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append.md).
+
+- **Daily records**
+  [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md),
+  [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md).
+
+- **Station series**
+  [`zarr_read_stations()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_stations.md).
+
+- **Heatwave analysis**
+  [`zarr_to_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_to_netcdf.md),
+  [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+
+- **Example data**
+  [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md),
+  [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md),
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md),
+  [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md).
+
+- **Open stores**
+  [`zarr_open()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_close()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md),
+  [`zarr_variables()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md).
+
+- **Coordinates**
+  [`zarr_dimensions()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_variables.md),
+  [`zarr_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md).
+
+- **Scientific data**
+  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md),
+  [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md).
+
+- **R objects**
+  [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md),
+  [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md).
+
+- **Append fields**
+  [`zarr_append_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md),
+  [`zarr_append_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_dataset.md).
+
+- **Updates and summaries**
+  [`zarr_assign()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_assign.md),
+  [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md).
+
+- **Copying**
+  [`zarr_copy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md),
+  [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
+
+- **Import**
+  [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+- **Polygon extraction**
+  [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md).
+
+- **New grids**
+  [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md),
+  [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md),
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md).
+
+- **Calendar summaries**
+  [`zarr_aggregate_time()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_aggregate_time.md).
+
+- **Whole-array mean**
+  [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
+
+- **Dimension summaries**
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
+
+- **Delayed fields**
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_filter()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md).
+
+- **Event tables**
+  [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md).
+
+- **Spatial sampling** `zarr_remap()`,
+  [`zarr_cell_area()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md).
+
+- **Labelled datasets**
+  [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
+  [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md).
+
+## Examples
+
+``` r
+if (zarr_available(netcdf = TRUE)) {
+  p <- zarr_from_netcdf(zarr_example_netcdf("climatology"), tempfile())
+  sst <- zarr_read_variable(p, "sea_surface_temperature")
+  point <- zarr_remap(sst, 16, -35, max_km = 5)
+  point$distance_km
+  unlink(p, recursive = TRUE)
+}
+```

@@ -13,7 +13,8 @@ zarr_regrid(
   lat,
   method = c("bilinear", "nearest", "area"),
   axes = c("lat", "lon"),
-  na.rm = FALSE
+  na.rm = FALSE,
+  workers = 1L
 )
 
 zarr_regrid_store(
@@ -25,7 +26,8 @@ zarr_regrid_store(
   method = c("bilinear", "nearest", "area"),
   axes = c("lat", "lon"),
   na.rm = FALSE,
-  block_cells = 1000000L
+  block_cells = 1000000L,
+  workers = 1L
 )
 ```
 
@@ -57,6 +59,11 @@ zarr_regrid_store(
   If `TRUE`, divide by the sum of weights for available values. All
   missing contributors give a missing result. By default, any missing
   contributor gives a missing result.
+
+- workers:
+
+  Number of concurrent C++ workers, from 1 to 64. The default runs on
+  one thread. Each worker computes separate output cells.
 
 - store:
 
@@ -96,9 +103,10 @@ longitude width and the difference in the sine of latitude. Partial
 coverage at an outer edge gives `NA`.
 
 Use area means for quantities such as temperature averaged over a cell.
-For cell totals, convert to a quantity per unit area first. Projected
-and curvilinear grids require a separate transformation. For direct
-NetCDF input, import with
+For cell totals, convert to a quantity per unit area first. For
+projected or curvilinear grids use
+[`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md).
+For direct NetCDF input, import with
 [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)
 first.
 
@@ -190,6 +198,29 @@ first.
 
 - **Whole-array mean**
   [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
+
+- **Dimension summaries**
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
+
+- **Delayed fields**
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_filter()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md),
+  [`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md).
+
+- **Event tables**
+  [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md).
+
+- **Spatial sampling**
+  [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md),
+  [`zarr_cell_area()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md).
+
+- **Labelled datasets**
+  [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
+  [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
+  [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md).
 
 ## Examples
 

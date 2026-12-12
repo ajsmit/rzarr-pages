@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,11 +20,13 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
+    <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
@@ -46,6 +48,33 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.0.0" id="rzarr-200">rzarr 2.0.0<a class="anchor" aria-label="anchor" href="#rzarr-200"></a></h2>
+<ul><li>Open several fields with <code><a href="../reference/zarr_dataset.html">zarr_dataset()</a></code>. Select labels or positions using <code><a href="../reference/zarr_dataset.html">zarr_sel()</a></code> and <code><a href="../reference/zarr_dataset.html">zarr_isel()</a></code> before reading measurements.</li>
+<li>Match labels with <code><a href="../reference/zarr_align.html">zarr_align()</a></code>, change axis order with <code><a href="../reference/zarr_align.html">zarr_transpose()</a></code> and use arithmetic on labelled variables with shared axes.</li>
+<li>Calculate six statistics in one pass with <code>zarr_reduce(statistic = "summary")</code>. Selected fields skip blocks outside the requested positions. Independent tiles can run in parallel.</li>
+<li>Compare wind sea and primary swell with daily wind speed at six sites in the new wind and waves tutorial.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.7.0" id="rzarr-170">rzarr 1.7.0<a class="anchor" aria-label="anchor" href="#rzarr-170"></a></h2>
+<ul><li>Compute both horizontal dimensions together in C++. Use <code>workers</code> in <code><a href="../reference/zarr_regrid.html">zarr_regrid()</a></code> or <code><a href="../reference/zarr_regrid.html">zarr_regrid_store()</a></code> for concurrent processing.</li>
+<li>Sample curvilinear or projected grids with <code><a href="../reference/zarr_remap.html">zarr_remap()</a></code> and inspect the distance to each source centre. Weight regional means on geographic grids with <code><a href="../reference/zarr_cell_area.html">zarr_cell_area()</a></code>.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.6.0" id="rzarr-160">rzarr 1.6.0<a class="anchor" aria-label="anchor" href="#rzarr-160"></a></h2>
+<ul><li>Detect heatwaves and cold spells directly from Zarr with <code><a href="../reference/zarr_heatwaves.html">zarr_heatwaves()</a></code>. The single-cell code is adapted from heatwave3 1.6.4. Each spatial tile retains the full temperature history.</li>
+<li>Compare event duration and intensity in a 31-year OSTIA record.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.5.0" id="rzarr-150">rzarr 1.5.0<a class="anchor" aria-label="anchor" href="#rzarr-150"></a></h2>
+<ul><li>Use arithmetic, comparisons and range filters on delayed fields. Collect selected coordinates, calculate a summary or save a new store.</li>
+<li>Compare the frequency of high seas with a fixed height criterion using the WAVERYS reanalysis.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.4.0" id="rzarr-140">rzarr 1.4.0<a class="anchor" aria-label="anchor" href="#rzarr-140"></a></h2>
+<ul><li>Calculate means, sums, extrema, sample standard deviations and valid counts along named axes with <code><a href="../reference/zarr_reduce.html">zarr_reduce()</a></code>. Group daily or subdaily observations into calendar periods while reading the array in blocks.</li>
+<li>Compare peak wave heights at six locations and reproduce the time and memory measurements in the field analysis guide.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.0" id="rzarr-130">rzarr 1.3.0<a class="anchor" aria-label="anchor" href="#rzarr-130"></a></h2>
 <ul><li>Calculate an unweighted mean with <code><a href="../reference/zarr_mean.html">zarr_mean()</a></code> in C++ using one or more workers. Compare elapsed time and peak memory against Zarr-Python in the performance guide.</li>

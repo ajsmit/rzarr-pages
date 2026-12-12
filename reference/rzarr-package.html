@@ -15,7 +15,7 @@ temperature grid and zarr_detect() runs heatwave3 on a selected region."></head>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -28,11 +28,13 @@ temperature grid and zarr_detect() runs heatwave3 on a selected region."></head>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
+    <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
@@ -104,6 +106,11 @@ Compare R and Python calls in the guide
 <li><p><strong>New grids</strong> <code><a href="zarr_interpolate.html">zarr_interpolate()</a></code>, <code><a href="zarr_regrid.html">zarr_regrid()</a></code>, <code><a href="zarr_regrid.html">zarr_regrid_store()</a></code>.</p></li>
 <li><p><strong>Calendar summaries</strong> <code><a href="zarr_aggregate_time.html">zarr_aggregate_time()</a></code>.</p></li>
 <li><p><strong>Whole-array mean</strong> <code><a href="zarr_mean.html">zarr_mean()</a></code>.</p></li>
+<li><p><strong>Dimension summaries</strong> <code><a href="zarr_reduce.html">zarr_reduce()</a></code>.</p></li>
+<li><p><strong>Delayed fields</strong> <code><a href="zarr_lazy.html">zarr_lazy()</a></code>, <code><a href="zarr_lazy.html">zarr_filter()</a></code>, <code><a href="zarr_lazy.html">zarr_collect()</a></code>, <code><a href="zarr_lazy.html">zarr_compute()</a></code>.</p></li>
+<li><p><strong>Event tables</strong> <code><a href="zarr_heatwaves.html">zarr_heatwaves()</a></code>.</p></li>
+<li><p><strong>Spatial sampling</strong> <code><a href="zarr_remap.html">zarr_remap()</a></code>, <code><a href="zarr_cell_area.html">zarr_cell_area()</a></code>.</p></li>
+<li><p><strong>Labelled datasets</strong> <code><a href="zarr_dataset.html">zarr_dataset()</a></code>, <code><a href="zarr_dataset.html">zarr_sel()</a></code>, <code><a href="zarr_dataset.html">zarr_isel()</a></code>, <code><a href="zarr_align.html">zarr_align()</a></code>, <code><a href="zarr_align.html">zarr_transpose()</a></code>.</p></li>
 </ul><p>Useful links:</p><ul><li><p><a href="https://ajsmit.github.io/rzarr-pages/">https://ajsmit.github.io/rzarr-pages/</a></p></li>
 </ul></div>
     </div>
@@ -111,6 +118,7 @@ Compare R and Python calls in the guide
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p><strong>Maintainer</strong>: Albertus J. Smit <a href="mailto:albertus.smit@gmail.com">albertus.smit@gmail.com</a></p>
 <p>Authors:</p><ul><li><p>Albertus J. Smit <a href="mailto:albertus.smit@gmail.com">albertus.smit@gmail.com</a></p></li>
+</ul><p>Other contributors:</p><ul><li><p>heatwave3 authors (Single-cell routines in src/heatwave.h) [copyright holder]</p></li>
 </ul></div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

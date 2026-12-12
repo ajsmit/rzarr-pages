@@ -20,6 +20,11 @@ return values and default decoding rules differ.
 | Convert a file | `zarr_from_netcdf(file, p, format = 3)` | `xr.open_dataset(file).to_zarr(p, mode="w-", zarr_format=3)` |
 | Inspect variables | `zarr_variables(p, group = "")` | `ds = xr.open_zarr(p, group=None, chunks=None)`, then `ds.data_vars` |
 | Check axes | `zarr_dimensions(p)` and `zarr_coords(p, "wave_height")` | `ds.sizes` and `ds.wave_height.coords` |
+| Open delayed fields | `sea <- zarr_dataset(p, c("wave_height", "swell_height"))` | `sea = ds[["wave_height", "swell_height"]]` |
+| Match nearest centres | `zarr_sel(sea, lat = -32.1, method = "nearest")` | `sea.sel(lat=[-32.1], method="nearest")` |
+| Select the first day | `zarr_isel(sea, time = 1:8)` | `sea.isel(time=slice(0, 8))` |
+| Align shared coordinates | `zarr_align(x, y, join = "inner")` | `xr.align(x, y, join="inner")` |
+| Change axis order | `zarr_transpose(x, c("lat", "lon", "time"))` | `field.transpose("lat", "lon", "time")` |
 | Select by label | `x <- zarr_read_variable(p, "wave_height", subset = list(lon = c(15, 16)))` | `ds.wave_height.sel(lon=slice(15, 16))` |
 | Select positions with stored values | `zarr_select(p, "wave_height", index = list(lon = 1:2))` | `xr.open_zarr(p, decode_cf=False).wave_height.isel(lon=slice(0, 2))` |
 | Retain stored codes and axis values | `zarr_read_variable(p, "wave_height", decode = FALSE)` | `xr.open_zarr(p, decode_cf=False).wave_height` |
@@ -29,6 +34,14 @@ return values and default decoding rules differ.
 | Average along time | `zarr_apply(p, "wave_height", mean, along = "time")` for complete unpacked values | `ds.wave_height.mean(dim="time")` |
 | Append labelled data | `zarr_append_dataset(p, values, "time", coord)` | `new.to_zarr(p, mode="a", append_dim="time")` |
 | Export a file | `zarr_to_netcdf(p, file, variables = NULL)` | `ds.to_netcdf(file)` |
+
+In rzarr, selecting one label retains the axis. In xarray, use a list to
+keep a dimension of length one. Arithmetic on two collected R fields
+requires the same labels on shared axes. Choose an inner join explicitly
+to restrict the calculation to shared observations. The wind and waves
+tutorial illustrates the effect of matching measurement times. Delayed R
+calculations support numeric constants and named reductions. For
+arithmetic between two fields, collect the selected arrays first.
 
 ## Open an R store in Python
 

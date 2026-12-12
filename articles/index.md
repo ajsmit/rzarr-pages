@@ -4,6 +4,8 @@
 
 - [Compare waves, swell and wind off western South
   Africa](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md):
+- [How closely do wind sea and swell vary with local wind
+  speed?](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md):
 - [Working with local Zarr
   arrays](https://ajsmit.github.io/rzarr-pages/articles/arrays.md):
 - [Coordinates, scientific variables and tidy
@@ -12,6 +14,8 @@
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/polygons.md):
 - [How much seasonal variation remains on a coarser
   grid?](https://ajsmit.github.io/rzarr-pages/articles/regridding.md):
+- [From storm peaks to regional
+  summaries](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md):
 - [Edit an archive and summarise long
   series](https://ajsmit.github.io/rzarr-pages/articles/updates.md):
 

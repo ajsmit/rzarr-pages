@@ -27,7 +27,7 @@ accounts for the change in cell area with latitude.
 `fine`` ``<-`` `[`zarr_read_variable`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md)`(``p``, ``key``)`\
 `lon`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``14.1``, ``17.1``, by ``=`` ``0.2``)`\
 `lat`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``-``36.9``, ``-``33.9``, by ``=`` ``0.2``)`\
-`coarse`` ``<-`` `[`zarr_regrid`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)`(``fine``, ``lon``, ``lat``, method ``=`` ``"area"``)`\
+`coarse`` ``<-`` `[`zarr_regrid`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)`(``fine``, ``lon``, ``lat``, method ``=`` ``"area"``, workers ``=`` ``2``)`\
 `contrast`` ``<-`` ``function``(``x``)`` ``x``$``data``[``2``, , ``]`` ``-`` ``x``$``data``[``8``, , ``]`
 
 \
@@ -64,15 +64,15 @@ degrees east and degrees south.
 [`par`](https://rdrr.io/r/graphics/par.html)`(``old``)`
 
 On each regular grid, the relative areas of cells in different latitude
-bands are proportional to the cosine of latitude. Calculate the mean
-within each band before weighting the bands by area.
+bands are proportional to the cosine of latitude. Use the area of each
+cell in square kilometres to weight the regional mean.
 
 \
 `summary_row`` ``<-`` ``function``(``x``)`` ``{`\
 `  ``delta`` ``<-`` ``contrast``(``x``)`\
-`  ``w`` ``<-`` `[`cos`](https://rdrr.io/r/base/Trig.html)`(``x``$``coords``$``lat`` ``*`` ``pi`` ``/`` ``180``)`\
+`  ``w`` ``<-`` `[`zarr_cell_area`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md)`(``x``$``coords``$``lon``, ``x``$``coords``$``lat``)`\
 `  `[`c`](https://rdrr.io/r/base/c.html)`(``Cells ``=`` `[`length`](https://rdrr.io/r/base/length.html)`(``delta``)``, Minimum ``=`` `[`min`](https://rdrr.io/r/base/Extremes.html)`(``delta``)``,`\
-`    Mean ``=`` `[`weighted.mean`](https://rdrr.io/r/stats/weighted.mean.html)`(`[`rowMeans`](https://rdrr.io/r/base/colSums.html)`(``delta``)``, ``w``)``, Maximum ``=`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(``delta``)``)`\
+`    Mean ``=`` `[`weighted.mean`](https://rdrr.io/r/stats/weighted.mean.html)`(``delta``, ``w``)``, Maximum ``=`` `[`max`](https://rdrr.io/r/base/Extremes.html)`(``delta``)``)`\
 `}`\
 `results`` ``<-`` `[`rbind`](https://rdrr.io/r/base/cbind.html)`(``"0.05 degrees"`` ``=`` ``summary_row``(``fine``)``,`\
 `                 ``"0.20 degrees"`` ``=`` ``summary_row``(``coarse``)``)`\
@@ -131,6 +131,41 @@ one position. A finer target grid cannot recover variations below the
 original spatial resolution. For coastlines, the default propagates
 missing values. Setting `na.rm = TRUE` averages the available portion of
 each cell, which can change the sampled area from month to month.
+
+## Compare sites at a fixed spacing in metres
+
+A survey along an east-west transect might use stations 20 km apart. The
+projected grid below uses metres in UTM zone 33S. Each estimate comes
+from the nearest OSTIA centre. We retain the distance to check whether
+the 4 km sampling limit excludes any stations.
+
+\
+`easting`` ``<-`` `[`seq`](https://rdrr.io/r/base/seq.html)`(``500000``, ``620000``, ``20000``)`\
+`line`` ``<-`` `[`zarr_remap`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md)`(``fine``, ``easting``, ``6100000``, target_crs ``=`` ``"EPSG:32733"``,`\
+`                   out_axes ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"y"``, ``"x"``)``, max_km ``=`` ``4``)`\
+`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(`[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``easting_m ``=`` ``easting``,`\
+`                         distance_km ``=`` `[`as.vector`](https://rdrr.io/r/base/vector.html)`(``line``$``distance_km``)``,`\
+`                         contrast_C ``=`` `[`as.vector`](https://rdrr.io/r/base/vector.html)`(``contrast``(``line``)``)``)``, digits ``=`` ``2``,`\
+`             caption ``=`` ``"Distance to each OSTIA centre and February minus August temperature at a northing of 6,100,000 m."``)`
+
+| easting_m | distance_km | contrast_C |
+|----------:|------------:|-----------:|
+|    500000 |        3.03 |       4.76 |
+|    520000 |        2.04 |       4.76 |
+|    540000 |        2.34 |       4.74 |
+|    560000 |        2.30 |       4.71 |
+|    580000 |        1.70 |       4.66 |
+|    600000 |        2.62 |       4.65 |
+|    620000 |        1.34 |       4.67 |
+
+Distance to each OSTIA centre and February minus August temperature at a
+northing of 6,100,000 m. {.table}
+
+On a curvilinear ocean model grid, longitude and latitude can both vary
+along a row. Supply the model’s two matrices as `source_x` and
+`source_y` and identify the row and column dimensions with
+`axes = c("j", "i")`. A nearby centre can lie across a peninsula. Check
+the grid geometry and the land mask before comparing coastal stations.
 
 ## Process one map at a time
 

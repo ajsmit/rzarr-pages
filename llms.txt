@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 1.3.0
+R package · Version 2.0.0
 
 ## Work with scientific arrays in R
 
@@ -12,7 +12,16 @@ GDAL. You can use the package entirely from R.
 swell](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md) [Browse
 functions](https://ajsmit.github.io/rzarr-pages/reference/index.md)
 
+Scientists can express an analysis in straightforward R while compiled
+code manages computation and memory. [Compare elapsed time and peak
+memory](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md)
+for R and Python calculations on daily ocean temperatures.
+
 ## Explore sea conditions off South Africa
+
+[Compare local wind, wind sea and
+swell](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md)
+at six locations with the labelled dataset functions.
 
 Choose a position by latitude and longitude. Compare significant wave
 height with primary swell height at three-hour intervals using the
@@ -77,23 +86,31 @@ R.
 
 ## Choose a guide
 
+- [Compare storm peaks and release
+  benchmarks](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md).
+
 - [Read arrays and select
   chunks](https://ajsmit.github.io/rzarr-pages/articles/arrays.md) or
   [combine variables in tidy
   tables](https://ajsmit.github.io/rzarr-pages/articles/variables.md).
+
 - [Correct observations and calculate
   summaries](https://ajsmit.github.io/rzarr-pages/articles/updates.md).
+
 - [Convert between NetCDF and
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md) or
   [share labelled data with
   xarray](https://ajsmit.github.io/rzarr-pages/articles/xarray.md).
+
 - [Compare R and Zarr-Python
   calls](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md).
+
 - [Compare NetCDF and Zarr
   timings](https://ajsmit.github.io/rzarr-pages/articles/performance.md)
   for arrays, tables and heatwave analyses. [Download the benchmark
   scripts and
   measurements](https://ajsmit.github.io/rzarr-pages/data/benchmarks.zip).
+
 - [Analyse daily temperatures with
   heatwave3](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md).
 
@@ -110,7 +127,7 @@ and use the local source archive supplied by the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_1.3.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the
@@ -152,6 +169,13 @@ supplied data and works offline.
 
 ## Select and summarise measurements
 
+- [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  [`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  : Open a dataset and select measurements by label or position
+- [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md)
+  [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md)
+  : Match coordinates and calculate with labelled arrays
 - [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
   : Read a rectangular block from a Zarr array
 - [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md)
@@ -173,9 +197,20 @@ supplied data and works offline.
   : Summarise a stored array in blocks
 - [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md)
   : Calculate a mean directly from a stored array
+- [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
+  : Summarise a stored field over named dimensions
+- [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  [`zarr_filter()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  [`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  : Calculate with a stored field one block at a time
 
 ## Change the spatial or temporal grid
 
+- [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md)
+  : Sample a curved or projected grid at new cell centres
+- [`zarr_cell_area()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md)
+  : Calculate the surface area of each cell on a geographic grid
 - [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
   [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
   : Estimate a field on another longitude and latitude grid
@@ -223,6 +258,8 @@ supplied data and works offline.
   : Append daily temperature fields and their dates
 - [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md)
   : Detect marine heatwaves or cold spells from a Zarr store
+- [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+  : Detect marine heatwaves or cold spells directly from Zarr
 
 # Articles
 
@@ -230,6 +267,8 @@ supplied data and works offline.
 
 - [Compare waves, swell and wind off western South
   Africa](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md):
+- [How closely do wind sea and swell vary with local wind
+  speed?](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md):
 - [Working with local Zarr
   arrays](https://ajsmit.github.io/rzarr-pages/articles/arrays.md):
 - [Coordinates, scientific variables and tidy
@@ -238,6 +277,8 @@ supplied data and works offline.
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/polygons.md):
 - [How much seasonal variation remains on a coarser
   grid?](https://ajsmit.github.io/rzarr-pages/articles/regridding.md):
+- [From storm peaks to regional
+  summaries](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md):
 - [Edit an archive and summarise long
   series](https://ajsmit.github.io/rzarr-pages/articles/updates.md):
 

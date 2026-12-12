@@ -34,6 +34,13 @@
 
 ## Select and summarise measurements
 
+- [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  [`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+  : Open a dataset and select measurements by label or position
+- [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md)
+  [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md)
+  : Match coordinates and calculate with labelled arrays
 - [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
   : Read a rectangular block from a Zarr array
 - [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md)
@@ -55,9 +62,20 @@
   : Summarise a stored array in blocks
 - [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md)
   : Calculate a mean directly from a stored array
+- [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
+  : Summarise a stored field over named dimensions
+- [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  [`zarr_filter()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  [`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  : Calculate with a stored field one block at a time
 
 ## Change the spatial or temporal grid
 
+- [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md)
+  : Sample a curved or projected grid at new cell centres
+- [`zarr_cell_area()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.md)
+  : Calculate the surface area of each cell on a geographic grid
 - [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
   [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
   : Estimate a field on another longitude and latitude grid
@@ -105,3 +123,5 @@
   : Append daily temperature fields and their dates
 - [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md)
   : Detect marine heatwaves or cold spells from a Zarr store
+- [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+  : Detect marine heatwaves or cold spells directly from Zarr
