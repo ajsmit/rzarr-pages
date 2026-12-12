@@ -14,7 +14,9 @@ zarr_select(
   index = NULL,
   points = NULL,
   mask = NULL,
-  int64 = c("double", "character")
+  int64 = c("double", "character"),
+  speed = NULL,
+  workers = NULL
 )
 ```
 
@@ -51,6 +53,22 @@ zarr_select(
   Representation of signed and unsigned 64-bit integers. The default,
   `"double"`, requires values within the exact R double range. Use
   `"character"` for decimal strings across the full storage range.
+
+- speed:
+
+  Number from 0 to 1 controlling concurrent Zarr reads. Use 0 to
+  minimise extra decompression buffers, 0.5 for an intermediate setting,
+  or 1 (default) to favour speed. With `NULL`, use
+  `options(rzarr.speed = ...)`, falling back to 1. This setting affects
+  reading only. See
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+  for the calculation and memory limits.
+
+- workers:
+
+  Optional upper limit of 1 to 64 simultaneous Zarr readers. With
+  `NULL`, use `options(rzarr.workers = ...)` or the automatic limit. For
+  several R processes sharing one machine, choose a limit per process.
 
 ## Value
 

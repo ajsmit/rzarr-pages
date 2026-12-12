@@ -15,7 +15,9 @@ zarr_read(
   start = NULL,
   count = NULL,
   step = NULL,
-  int64 = c("double", "character")
+  int64 = c("double", "character"),
+  speed = NULL,
+  workers = NULL
 )
 ```
 
@@ -53,6 +55,20 @@ zarr_read(
   `"double"`, requires values within the exact R double range. Use
   `"character"` for decimal strings across the full storage range.
 
+- speed:
+
+  Number from 0 to 1 controlling concurrent Zarr reads. Use 0 to
+  minimise extra decompression buffers, 0.5 for an intermediate setting,
+  or 1 (default) to favour speed. With `NULL`, use
+  `options(rzarr.speed = ...)`, falling back to 1. This setting affects
+  reading only. See `zarr_read()` for the calculation and memory limits.
+
+- workers:
+
+  Optional upper limit of 1 to 64 simultaneous Zarr readers. With
+  `NULL`, use `options(rzarr.workers = ...)` or the automatic limit. For
+  several R processes sharing one machine, choose a limit per process.
+
 ## Value
 
 `zarr_read()` returns an R array of doubles, complex values, logicals or
@@ -70,6 +86,34 @@ Use `int64 = "character"` for a signed or unsigned 64-bit identifier
 that exceeds this range. Use
 [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md)
 for decoded temperatures in degrees Celsius.
+
+## Choosing speed and memory use
+
+A chunk is a block of values stored together. A worker opens an
+independent GDAL dataset and copies its share of each requested chunk
+into the final R array. Readers work concurrently for contiguous
+rectangular selections of real numeric values up to 32-bit integers or
+double precision floats. A single chunk, less than 256 KiB of
+intersecting uncompressed chunks, or a non-unit step uses one reader.
+Text, complex and 64-bit integer reads use their dedicated serial
+routines. Writes are unchanged.
+
+The automatic ceiling is the smaller of ten and the hardware thread
+count, with at least one reader. An explicit `workers` replaces that
+ceiling. The number of intersecting chunks and the estimated workspace
+can lower the limit further. If the resulting limit is six, `speed = 0`
+uses one reader, `speed = 0.5` uses four and `speed = 1` uses six. We
+round the number of extra readers to the nearest integer, with ties
+rounded up. A faster setting can cost more time for small requests.
+
+The default read allowance is 256 MiB. Change the estimate with
+`options(rzarr.memory = "128 MiB")`. Each reader is allowed three
+uncompressed chunks for input, decoding and temporary storage. At least
+one reader must run. The result, coordinates and process overhead
+require additional space. See
+[`zarr_explain()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+for block estimates. For independent processes sharing a node, set a
+ceiling per process.
 
 ## See also
 
@@ -301,6 +345,7 @@ if (zarr_available()) {
   zarr_write(store, "sst", matrix(1:12, nrow = 3))
   zarr_read(store, "sst", start = c(2, 3), count = c(2, 2))
   zarr_read(store, "sst", step = c(-1, 2))
+  zarr_read(store, "sst", speed = 0.5, workers = 2)
   unlink(store, recursive = TRUE)
 }
 ```

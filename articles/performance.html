@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -137,6 +137,74 @@ boundary can also require several series chunks. See
 <code><a href="../articles/terminology.html">vignette("terminology", package = "rzarr")</a></code> for illustrated
 examples of how dimensions, coordinates and selections relate to
 storage.</p>
+</div>
+<div class="section level2">
+<h2 id="how-many-chunks-should-r-read-at-once">How many chunks should R read at once?<a class="anchor" aria-label="anchor" href="#how-many-chunks-should-r-read-at-once"></a>
+</h2>
+<p>A satellite map can intersect dozens of chunks when the archive is
+arranged by time series. With one reader, R finishes one chunk before
+starting the next. Several readers can decompress different chunks at
+the same time. Each needs working memory. They write to separate
+positions in the same result array.</p>
+<p>In rzarr 3.1.0 the default, <code>speed = 1</code>, favours speed. On
+a laptop with little free memory, try <code>speed = 0</code>. To share
+the computer with another analysis, try an intermediate value. The
+example compares two ways of retrieving the same month at every depth
+off western South Africa.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
+<span><span class="va">water</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"profiles"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  chunks <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>time <span class="op">=</span> <span class="fl">3</span>, depth <span class="op">=</span> <span class="fl">5</span>, lat <span class="op">=</span> <span class="fl">7</span>, lon <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">month</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_isel</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_dataset.html">zarr_dataset</a></span><span class="op">(</span><span class="va">water</span><span class="op">)</span><span class="op">$</span><span class="va">temperature</span>, time <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">serial</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">month</span>, speed <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="va">shared</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">month</span>, speed <span class="op">=</span> <span class="fl">0.5</span>, workers <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">serial</span>, <span class="va">shared</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">water</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The bundled file is small enough for the serial shortcut. On a larger
+field, the following limits apply if the selection intersects at least
+ten chunks and the workspace can accommodate ten readers.</p>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Setting</th>
+<th align="right">Maximum simultaneous readers with a ceiling of
+ten</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>speed = 0</code></td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td align="left"><code>speed = 0.25</code></td>
+<td align="right">3</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>speed = 0.5</code></td>
+<td align="right">6</td>
+</tr>
+<tr class="even">
+<td align="left"><code>speed = 0.75</code></td>
+<td align="right">8</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>speed = 1</code></td>
+<td align="right">10</td>
+</tr>
+</tbody>
+</table>
+<p>For a session, set
+<code>options(rzarr.speed = 0.5, rzarr.memory = "128 MiB")</code>. An
+explicit argument applies to one call. A single chunk needs only one
+reader. For a large single chunk containing several complete histories,
+<code><a href="../reference/zarr_heatwaves.html">zarr_heatwaves()</a></code> can still analyse different cells
+concurrently after the read. The memory allowance guides the choice of
+workers. The final array or event table must fit in memory alongside the
+working buffers.</p>
+<p>The historical measurements below predate this control. Repeating the
+examples with another version, processor or file layout may change the
+relative timings.</p>
 </div>
 <div class="section level2">
 <h2 id="which-layout-helps-a-heatwave-analysis">Which layout helps a heatwave analysis?<a class="anchor" aria-label="anchor" href="#which-layout-helps-a-heatwave-analysis"></a>
@@ -359,7 +427,7 @@ a different result.</p>
 example illustrates the calls and includes opening the files. Its
 timings will differ from the larger grid. Use several repetitions for a
 local comparison.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="va">file</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"sst-series"</span><span class="op">)</span></span>
 <span><span class="va">key</span> <span class="op">&lt;-</span> <span class="st">"sea_surface_temperature"</span></span>
@@ -377,7 +445,7 @@ local comparison.</p>
 <span><span class="va">tab</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">labelled</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">direct</span>, <span class="va">labelled</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>          <span class="fu"><a href="https://rdrr.io/r/base/Logic.html" class="external-link">isTRUE</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="va">direct</span>, <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="va">tab</span><span class="op">[[</span><span class="va">key</span><span class="op">]</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">direct</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">build</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fu">read_file</span><span class="op">(</span><span class="op">)</span>, simplify <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">replicate</a></span><span class="op">(</span><span class="fl">10</span>, <span class="fu"><a href="../reference/zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span><span class="op">)</span><span class="op">$</span><span class="va">data</span>, simplify <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
@@ -390,7 +458,7 @@ local comparison.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/system.time.html" class="external-link">system.time</a></span><span class="op">(</span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_detect.html">zarr_detect</a></span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">baseline</span>, daily <span class="op">=</span> <span class="st">"also"</span>,</span>
 <span>                             n_threads <span class="op">=</span> <span class="fl">1L</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">a</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="va">b</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">p</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -429,7 +497,7 @@ the calculation buffer. The same codec can decode a three-dimensional
 tile from a single chunk. Each worker uses an independent GDAL dataset.
 A second layout reduces the spatial size of each chunk to 4 by 4 cells.
 Both layouts contain the full 11,323 days per chunk.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="va">key</span> <span class="op">&lt;-</span> <span class="st">"sea_surface_temperature"</span></span>
 <span><span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="st">"maps.nc"</span>, <span class="st">"tiles.zarr"</span>,</span>

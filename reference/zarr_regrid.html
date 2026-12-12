@@ -11,7 +11,7 @@ a new Zarr store. Both use the same weights on each map."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -86,7 +86,8 @@ a new Zarr store. Both use the same weights on each map.</p>
 <span>  axes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lat"</span>, <span class="st">"lon"</span><span class="op">)</span>,</span>
 <span>  na.rm <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="va">workers</span><span class="op">)</span>,</span>
-<span>  workers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rzarr.workers"</span>, <span class="fl">1L</span><span class="op">)</span></span>
+<span>  workers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rzarr.workers"</span>, <span class="fl">1L</span><span class="op">)</span>,</span>
+<span>  speed <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -141,6 +142,12 @@ runs on one thread. Each worker computes separate output cells.</p></dd>
 <dd><p>Maximum number of elements in one input, intermediate
 or output map block. Allow memory for several arrays and codec buffers.
 Each complete map must fit within the limit.</p></dd>
+
+
+<dt id="arg-speed">speed<a class="anchor" aria-label="anchor" href="#arg-speed"></a></dt>
+<dd><p>For <code>zarr_regrid_store()</code>, control concurrent reads from
+the source store. Set 0 for one reader or 1 (default) for speed.
+See <code><a href="zarr_read.html">zarr_read()</a></code> for details. The interpolation step uses <code>workers</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">

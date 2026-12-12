@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 3.0.0
+R package · Version 3.1.0
 
 ## Work with scientific arrays in R
 
@@ -22,6 +22,23 @@ for R and Python calculations on daily ocean temperatures.
 
 [See how two R processes counted warm days under a shared memory
 limit](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
+
+## Choose how much memory to use for reading
+
+A single map may span many stored chunks. By default rzarr reads
+independent chunks concurrently. Use `speed = 0` for one reader or
+`speed = 0.5` for an intermediate setting. Control the maximum number
+with `workers`. The same choice applies to independent temperature
+histories in
+[`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md).
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
+`store`` ``<-`` `[`zarr_example`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md)`(``)`\
+`day`` ``<-`` `[`zarr_read_temperature`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md)`(`\
+`  ``store``, date_range ``=`` `[`rep`](https://rdrr.io/r/base/rep.html)`(``"2000-02-29"``, ``2``)``, speed ``=`` ``0.5``, workers ``=`` ``4`\
+`)`\
+[`unlink`](https://rdrr.io/r/base/unlink.html)`(``store``, recursive ``=`` ``TRUE``)`
 
 ## Explore the ocean at different depths
 
@@ -144,7 +161,7 @@ and use the local source archive from the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_3.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_3.1.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the bundled

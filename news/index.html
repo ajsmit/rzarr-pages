@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,13 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="3.1.0" id="rzarr-310">rzarr 3.1.0<a class="anchor" aria-label="anchor" href="#rzarr-310"></a></h2>
+<ul><li>Choose how much memory to use for simultaneous reads with <code>speed</code> and <code>workers</code>. The default favours speed. A value of zero uses one reader.</li>
+<li>Independent GDAL readers fill disjoint regions of one R array. Aligned, unpacked temperatures retain their original buffer. Packed temperatures are decoded in one compiled pass.</li>
+<li>
+<code><a href="../reference/zarr_heatwaves.html">zarr_heatwaves()</a></code> can analyse complete histories concurrently. Results retain the same spatial and event order at every setting.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="3.0.0" id="rzarr-300">rzarr 3.0.0<a class="anchor" aria-label="anchor" href="#rzarr-300"></a></h2>
 <ul><li>Inspect, rearrange and plot labelled fields. Plan working memory and reuse complete NetCDF map layers during reductions.</li>

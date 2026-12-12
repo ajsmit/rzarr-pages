@@ -11,7 +11,7 @@ For the full set of heatwave3 file products use zarr_detect()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -79,7 +79,9 @@ For the full set of heatwave3 file products use <code><a href="zarr_detect.html"
 <span>  percentile <span class="op">=</span> <span class="kw">if</span> <span class="op">(</span><span class="va">cold</span><span class="op">)</span> <span class="fl">10</span> <span class="kw">else</span> <span class="fl">90</span>,</span>
 <span>  duration <span class="op">=</span> <span class="fl">5L</span>,</span>
 <span>  gap <span class="op">=</span> <span class="fl">2L</span>,</span>
-<span>  block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="op">)</span></span>
+<span>  block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  speed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  workers <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -149,6 +151,21 @@ two. Zero keeps all qualifying runs separate.</p></dd>
 <dd><p>Maximum number of input temperatures per tile.
 Allow at least one complete time series. The output table and the
 temporary vectors for one location also require memory.</p></dd>
+
+
+<dt id="arg-speed">speed<a class="anchor" aria-label="anchor" href="#arg-speed"></a></dt>
+<dd><p>Number from 0 (one worker) to 1 (favour speed, the default).
+This controls both Zarr reads and event calculations on separate cells.
+A value of 0.5 requests half the extra workers available at each step.
+<code>NULL</code> uses the session preference <code>rzarr.speed</code>.</p></dd>
+
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>Optional ceiling from 1 to 64. See <code><a href="zarr_read.html">zarr_read()</a></code> for
+session settings. The number of simultaneous event calculations is
+limited by the cells in the tile and a working estimate of 128 bytes
+per day per worker. Reading finishes before event detection starts.
+The returned table still requires space for all events.</p></dd>
 
 </dl></div>
     <div class="section level2">

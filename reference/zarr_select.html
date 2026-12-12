@@ -13,7 +13,7 @@ positions marked TRUE."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,9 @@ positions marked <code>TRUE</code>.</p>
 <span>  index <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  points <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mask <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  int64 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"double"</span>, <span class="st">"character"</span><span class="op">)</span></span>
+<span>  int64 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"double"</span>, <span class="st">"character"</span><span class="op">)</span>,</span>
+<span>  speed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  workers <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -113,6 +115,20 @@ Values are returned in R column-major order. Masks must be complete.</p></dd>
 <dd><p>Representation of signed and unsigned 64-bit integers. The
 default, <code>"double"</code>, requires values within the exact R double range.
 Use <code>"character"</code> for decimal strings across the full storage range.</p></dd>
+
+
+<dt id="arg-speed">speed<a class="anchor" aria-label="anchor" href="#arg-speed"></a></dt>
+<dd><p>Number from 0 to 1 controlling concurrent Zarr reads.
+Use 0 to minimise extra decompression buffers, 0.5 for an intermediate
+setting, or 1 (default) to favour speed. With <code>NULL</code>, use
+<code>options(rzarr.speed = ...)</code>, falling back to 1. This setting affects
+reading only. See <code><a href="zarr_read.html">zarr_read()</a></code> for the calculation and memory limits.</p></dd>
+
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>Optional upper limit of 1 to 64 simultaneous Zarr readers.
+With <code>NULL</code>, use <code>options(rzarr.workers = ...)</code> or the automatic limit.
+For several R processes sharing one machine, choose a limit per process.</p></dd>
 
 </dl></div>
     <div class="section level2">

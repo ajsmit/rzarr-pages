@@ -11,7 +11,7 @@ geographic rectangle, use zarr_read_temperature()."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,9 @@ geographic rectangle, use <code><a href="zarr_read_temperature.html">zarr_read_t
 <span>  date_range <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  stations <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"nearest"</span>,</span>
-<span>  temperature <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  temperature <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  speed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  workers <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -124,6 +126,20 @@ of the same name. Spatial coordinates must be in geographic degrees.</p></dd>
 <dd><p>Convert temperature to Celsius and require consecutive
 days. The default recognises temperature units. Set to <code>FALSE</code> to keep
 native units and sampling times, including hourly measurements.</p></dd>
+
+
+<dt id="arg-speed">speed<a class="anchor" aria-label="anchor" href="#arg-speed"></a></dt>
+<dd><p>Number from 0 to 1 controlling concurrent Zarr reads.
+Use 0 to minimise extra decompression buffers, 0.5 for an intermediate
+setting, or 1 (default) to favour speed. With <code>NULL</code>, use
+<code>options(rzarr.speed = ...)</code>, falling back to 1. This setting affects
+reading only. See <code><a href="zarr_read.html">zarr_read()</a></code> for the calculation and memory limits.</p></dd>
+
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>Optional upper limit of 1 to 64 simultaneous Zarr readers.
+With <code>NULL</code>, use <code>options(rzarr.workers = ...)</code> or the automatic limit.
+For several R processes sharing one machine, choose a limit per process.</p></dd>
 
 </dl></div>
     <div class="section level2">

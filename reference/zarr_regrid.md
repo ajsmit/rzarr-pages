@@ -27,7 +27,8 @@ zarr_regrid_store(
   axes = c("lat", "lon"),
   na.rm = FALSE,
   block_cells = block_limit(workers),
-  workers = getOption("rzarr.workers", 1L)
+  workers = getOption("rzarr.workers", 1L),
+  speed = NULL
 )
 ```
 
@@ -82,6 +83,13 @@ zarr_regrid_store(
   Maximum number of elements in one input, intermediate or output map
   block. Allow memory for several arrays and codec buffers. Each
   complete map must fit within the limit.
+
+- speed:
+
+  For `zarr_regrid_store()`, control concurrent reads from the source
+  store. Set 0 for one reader or 1 (default) for speed. See
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+  for details. The interpolation step uses `workers`.
 
 ## Value
 

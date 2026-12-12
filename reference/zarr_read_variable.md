@@ -10,7 +10,15 @@ for positional indices.
 ## Usage
 
 ``` r
-zarr_read_variable(store, variable, subset = list(), group = "", decode = TRUE)
+zarr_read_variable(
+  store,
+  variable,
+  subset = list(),
+  group = "",
+  decode = TRUE,
+  speed = NULL,
+  workers = NULL
+)
 ```
 
 ## Arguments
@@ -38,6 +46,22 @@ zarr_read_variable(store, variable, subset = list(), group = "", decode = TRUE)
 
   Apply Climate and Forecast (CF) packing and missing-value attributes
   and decode time coordinates. Use `FALSE` for stored values.
+
+- speed:
+
+  Number from 0 to 1 controlling concurrent Zarr reads. Use 0 to
+  minimise extra decompression buffers, 0.5 for an intermediate setting,
+  or 1 (default) to favour speed. With `NULL`, use
+  `options(rzarr.speed = ...)`, falling back to 1. This setting affects
+  reading only. See
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+  for the calculation and memory limits.
+
+- workers:
+
+  Optional upper limit of 1 to 64 simultaneous Zarr readers. With
+  `NULL`, use `options(rzarr.workers = ...)` or the automatic limit. For
+  several R processes sharing one machine, choose a limit per process.
 
 ## Value
 

@@ -26,9 +26,11 @@ zarr_cache(x, destination, block_cells = block_limit())
 
 - workers:
 
-  Maximum threads for native reductions. The option `rzarr.workers`
-  defaults to one. Expressions involving several inputs run one block at
-  a time within each R process.
+  Maximum threads for native reductions. The option Reductions default
+  to one worker.
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+  describes the separate concurrent read policy. Expressions involving
+  several inputs run one block at a time within each R process.
 
 - block_cells:
 

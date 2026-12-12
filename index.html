@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,7 @@
 </h1></div>
 <div class="welcome">
 <p class="eyebrow">
-R package · Version 3.0.0
+R package · Version 3.1.0
 </p>
 <h2>
 Work with scientific arrays in R
@@ -88,6 +88,18 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 <p>Scientists can express an analysis in straightforward R while compiled code manages computation and memory. <a href="articles/field-analysis.html">Compare elapsed time and peak memory</a> for R and Python calculations on daily ocean temperatures.</p>
 <p><a href="articles/working-memory.html">See how two R processes counted warm days under a shared memory limit</a>.</p>
 <div class="section level2">
+<h2 id="choose-how-much-memory-to-use-for-reading">Choose how much memory to use for reading<a class="anchor" aria-label="anchor" href="#choose-how-much-memory-to-use-for-reading"></a>
+</h2>
+<p>A single map may span many stored chunks. By default rzarr reads independent chunks concurrently. Use <code>speed = 0</code> for one reader or <code>speed = 0.5</code> for an intermediate setting. Control the maximum number with <code>workers</code>. The same choice applies to independent temperature histories in <code><a href="reference/zarr_heatwaves.html">zarr_heatwaves()</a></code>.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
+<span><span class="va">store</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/zarr_example.html">zarr_example</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">day</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/zarr_read_temperature.html">zarr_read_temperature</a></span><span class="op">(</span></span>
+<span>  <span class="va">store</span>, date_range <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="st">"2000-02-29"</span>, <span class="fl">2</span><span class="op">)</span>, speed <span class="op">=</span> <span class="fl">0.5</span>, workers <span class="op">=</span> <span class="fl">4</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">store</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="explore-the-ocean-at-different-depths">Explore the ocean at different depths<a class="anchor" aria-label="anchor" href="#explore-the-ocean-at-different-depths"></a>
 </h2>
 <p><a href="articles/water-column.html">Compare summer and winter temperature profiles</a> off western South Africa. The example includes a transect from offshore waters towards the coast. For a larger calculation, <a href="articles/four-dimensions.html">compare the time and memory needed in R and Python</a> to process all 40 depths in the original ocean record.</p>
@@ -97,7 +109,7 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 </h2>
 <p><a href="articles/wind-and-waves.html">Compare local wind, wind sea and swell</a> at six locations with the labelled dataset functions.</p>
 <p>Choose a position by latitude and longitude. Compare significant wave height with primary swell height at three-hour intervals using the WAVERYS reanalysis.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="fu"><a href="reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">waves</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/zarr_read_dataset.html">zarr_read_dataset</a></span><span class="op">(</span></span>
@@ -196,9 +208,9 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
 <p>The website provides the documentation and example files. The package source is in a private repository. If you have the source archive, install GDAL 3.11 or later with the Zarr driver and development headers. Sharded arrays require GDAL 3.13 or later. Install the R dependencies and use the local source archive from the maintainer.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rcpp"</span>, <span class="st">"jsonlite"</span>, <span class="st">"filelock"</span>, <span class="st">"ncdf4"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_3.0.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_3.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>Run <code>zarr_backend(netcdf = TRUE)</code> to check your GDAL installation and the available compression libraries. The first tutorial uses the bundled data and works offline.</p>
 </div>
 </div>

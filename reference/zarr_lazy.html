@@ -11,7 +11,7 @@ with zarr_reduce(), collect a selection or write a new array."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,14 +70,16 @@ with <code><a href="zarr_reduce.html">zarr_reduce()</a></code>, collect a select
 <span></span>
 <span><span class="fu">zarr_filter</span><span class="op">(</span><span class="va">x</span>, lower <span class="op">=</span> <span class="op">-</span><span class="cn">Inf</span>, upper <span class="op">=</span> <span class="cn">Inf</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">zarr_collect</span><span class="op">(</span><span class="va">x</span>, subset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">zarr_collect</span><span class="op">(</span><span class="va">x</span>, subset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, speed <span class="op">=</span> <span class="cn">NULL</span>, workers <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">zarr_compute</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
 <span>  <span class="va">destination</span>,</span>
 <span>  name <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">variable</span>,</span>
 <span>  units <span class="op">=</span> <span class="va">x</span><span class="op">$</span><span class="va">units</span>,</span>
-<span>  block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="op">)</span></span>
+<span>  block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  speed <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  workers <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -113,6 +115,20 @@ Values outside the interval become missing. All axes retain their length.</p></d
 <dd><p>Named list of exact coordinate values or inclusive lower
 and upper bounds. Use source units and ascending bounds even for a
 descending coordinate. Omitted axes retain every position.</p></dd>
+
+
+<dt id="arg-speed">speed<a class="anchor" aria-label="anchor" href="#arg-speed"></a></dt>
+<dd><p>Number from 0 to 1 controlling concurrent Zarr reads.
+Use 0 to minimise extra decompression buffers, 0.5 for an intermediate
+setting, or 1 (default) to favour speed. With <code>NULL</code>, use
+<code>options(rzarr.speed = ...)</code>, falling back to 1. This setting affects
+reading only. See <code><a href="zarr_read.html">zarr_read()</a></code> for the calculation and memory limits.</p></dd>
+
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>Optional upper limit of 1 to 64 simultaneous Zarr readers.
+With <code>NULL</code>, use <code>options(rzarr.workers = ...)</code> or the automatic limit.
+For several R processes sharing one machine, choose a limit per process.</p></dd>
 
 
 <dt id="arg-destination">destination<a class="anchor" aria-label="anchor" href="#arg-destination"></a></dt>

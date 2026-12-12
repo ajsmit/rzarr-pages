@@ -21,7 +21,9 @@ zarr_heatwaves(
   percentile = if (cold) 10 else 90,
   duration = 5L,
   gap = 2L,
-  block_cells = block_limit()
+  block_cells = block_limit(),
+  speed = NULL,
+  workers = NULL
 )
 ```
 
@@ -90,6 +92,22 @@ zarr_heatwaves(
   Maximum number of input temperatures per tile. Allow at least one
   complete time series. The output table and the temporary vectors for
   one location also require memory.
+
+- speed:
+
+  Number from 0 (one worker) to 1 (favour speed, the default). This
+  controls both Zarr reads and event calculations on separate cells. A
+  value of 0.5 requests half the extra workers available at each step.
+  `NULL` uses the session preference `rzarr.speed`.
+
+- workers:
+
+  Optional ceiling from 1 to 64. See
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+  for session settings. The number of simultaneous event calculations is
+  limited by the cells in the tile and a working estimate of 128 bytes
+  per day per worker. Reading finishes before event detection starts.
+  The returned table still requires space for all events.
 
 ## Value
 

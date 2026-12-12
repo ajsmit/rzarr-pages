@@ -1,5 +1,16 @@
 # Changelog
 
+## rzarr 3.1.0
+
+- Choose how much memory to use for simultaneous reads with `speed` and
+  `workers`. The default favours speed. A value of zero uses one reader.
+- Independent GDAL readers fill disjoint regions of one R array.
+  Aligned, unpacked temperatures retain their original buffer. Packed
+  temperatures are decoded in one compiled pass.
+- [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+  can analyse complete histories concurrently. Results retain the same
+  spatial and event order at every setting.
+
 ## rzarr 3.0.0
 
 - Inspect, rearrange and plot labelled fields. Plan working memory and

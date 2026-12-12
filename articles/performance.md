@@ -40,6 +40,56 @@ boundary can also require several series chunks. See
 for illustrated examples of how dimensions, coordinates and selections
 relate to storage.
 
+## How many chunks should R read at once?
+
+A satellite map can intersect dozens of chunks when the archive is
+arranged by time series. With one reader, R finishes one chunk before
+starting the next. Several readers can decompress different chunks at
+the same time. Each needs working memory. They write to separate
+positions in the same result array.
+
+In rzarr 3.1.0 the default, `speed = 1`, favours speed. On a laptop with
+little free memory, try `speed = 0`. To share the computer with another
+analysis, try an intermediate value. The example compares two ways of
+retrieving the same month at every depth off western South Africa.
+
+\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
+`water`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`\
+`  `[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"profiles"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``,`\
+`  chunks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``time ``=`` ``3``, depth ``=`` ``5``, lat ``=`` ``7``, lon ``=`` ``3``)`\
+`)`\
+`month`` ``<-`` `[`zarr_isel`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(`[`zarr_dataset`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``water``)``$``temperature``, time ``=`` ``2``)`\
+`serial`` ``<-`` `[`zarr_collect`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)`(``month``, speed ``=`` ``0``)`\
+`shared`` ``<-`` `[`zarr_collect`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)`(``month``, speed ``=`` ``0.5``, workers ``=`` ``4``)`\
+[`stopifnot`](https://rdrr.io/r/base/stopifnot.html)`(`[`identical`](https://rdrr.io/r/base/identical.html)`(``serial``, ``shared``)``)`\
+[`unlink`](https://rdrr.io/r/base/unlink.html)`(``water``, recursive ``=`` ``TRUE``)`
+
+The bundled file is small enough for the serial shortcut. On a larger
+field, the following limits apply if the selection intersects at least
+ten chunks and the workspace can accommodate ten readers.
+
+| Setting        | Maximum simultaneous readers with a ceiling of ten |
+|:---------------|---------------------------------------------------:|
+| `speed = 0`    |                                                  1 |
+| `speed = 0.25` |                                                  3 |
+| `speed = 0.5`  |                                                  6 |
+| `speed = 0.75` |                                                  8 |
+| `speed = 1`    |                                                 10 |
+
+For a session, set
+`options(rzarr.speed = 0.5, rzarr.memory = "128 MiB")`. An explicit
+argument applies to one call. A single chunk needs only one reader. For
+a large single chunk containing several complete histories,
+[`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+can still analyse different cells concurrently after the read. The
+memory allowance guides the choice of workers. The final array or event
+table must fit in memory alongside the working buffers.
+
+The historical measurements below predate this control. Repeating the
+examples with another version, processor or file layout may change the
+relative timings.
+
 ## Which layout helps a heatwave analysis?
 
 Would converting a NetCDF archive to Zarr shorten a heatwave analysis?
