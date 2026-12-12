@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="600"
+     viewBox="0 0 520 600" role="img" aria-labelledby="title description">
+  <title id="title">rzarr</title>
+  <desc id="description">A turquoise wave breaks in front of a coral sun. Small squares in the spray represent chunks of an array.</desc>
+  <defs>
+    <clipPath id="inset">
+      <path d="M260 17.4 504.74 158.7v282.6L260 582.6 15.26 441.3V158.7Z"/>
+    </clipPath>
+  </defs>
+
+  <path fill="#10334b" d="M260 0 519.808 150v300L260 600 .192 450V150Z"/>
+  <g>
+    <g id="sunset">
+      <path fill="#ffdea6" d="M15.26 158.7 260 17.4 504.74 158.7V299H15.26Z"/>
+      <circle fill="#ff7952" cx="196" cy="215" r="93"/>
+      <path fill="#fff4d9" d="M37 210h121q-5-12-27-11-4-20-25-14-18-11-30 9-21-2-39 16Z
+        M228 169h184l-32-19q-23-14-40 1-16-7-25 5-69 2-87 13Z"/>
+    </g>
+    <g id="wave">
+      <path fill="#38c9c4" d="M330 270Q380 258 409 280Q452 304 504.74 272V343H330Z"/>
+      <path fill="#10334b" d="M0 250q102 20 180-11c85-35 156-95 261-35
+        q36 25 35 75-13-30-47-44 21 17 13 44c-32-54-88-35-85 7
+        3 45 84 56 169 7v90H0Z"/>
+      <g clip-path="url(#inset)">
+        <path fill="#00a7ad" d="M-10 263C171 336 259 150 404 200
+          310 191 285 316 135 326Q44 332-10 298Z"/>
+        <path fill="#6ee4ca" d="M-10 283C188 365 243 203 388 203
+          303 213 272 365 91 359L-10 328Z"/>
+        <path fill="#128aa4" d="M-10 309C189 420 288 212 376 214
+          326 229 321 293 249 335 158 397 42 375-10 344Z"/>
+        <path fill="#fff4d9" d="M284 221q49-44 121-25 63 18 71 83
+          -25-40-56-38 23 13 22 38-32-37-62-26-35 12-15 58
+          -36-20-24-55-23 15-29 32 0-40 52-70-30-1-80 3Z"/>
+        <path fill="none" stroke="#fff4d9" stroke-width="5" stroke-linecap="round"
+              d="M72 322Q171 347 261 268M404 310q43 13 84-11"/>
+      </g>
+    </g>
+    <g id="spray" fill="#039699">
+      <rect x="103" y="239" width="9" height="9" rx="2"/>
+      <rect x="123" y="225" width="11" height="11" rx="2"/>
+      <rect x="149" y="244" width="15" height="15" rx="2"/>
+      <rect x="303" y="189" width="9" height="9" rx="2"/>
+      <rect x="362" y="133" width="13" height="13" rx="2"/>
+      <rect x="386" y="158" width="18" height="18" rx="2"/>
+      <rect x="415" y="177" width="13" height="13" rx="2"/>
+    </g>
+  </g>
+
+  <g id="rzarr" fill="#fff4d9" transform="translate(111 464.53) scale(.142108)">
+    <path d="M0-486h150v78h2q48-90 140-90 29 0 50 5v137q-32-10-64-10
+      -78 0-103 45-25 40-25 118V0H0Z"/>
+    <path d="M364-150 616-366H370v-120h420v144L526-120h270V0H364Z"/>
+    <path fill-rule="evenodd" d="M1164-61h-2q-24 39-66.5 56T1008 12
+      q-73 0-122-39-51-40-51-111 0-82 58-119 52-35 131-45 52-7 140-7
+      0-40-29-63t-67-24q-73 0-122 58l-80-82q83-78 214-78 122 0 177 65
+      45 56 45 186V0h-138Zm0-152h-37q-148 0-148 70 0 53 71 53
+      46 0 80-23t34-68Z"/>
+    <path transform="translate(1372)" d="M0-486h150v78h2q48-90 140-90 29 0 50 5v137q-32-10-64-10
+      -78 0-103 45-25 40-25 118V0H0Z"/>
+    <path transform="translate(1755)" d="M0-486h150v78h2q48-90 140-90 29 0 50 5v137q-32-10-64-10
+      -78 0-103 45-25 40-25 118V0H0Z"/>
+  </g>
+  <path d="M222 507q18-14 38 0t38 0" fill="none" stroke="#54dcc7"
+        stroke-width="7" stroke-linecap="round"/>
+</svg>
