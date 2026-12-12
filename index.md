@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 2.0.0
+R package · Version 2.1.0
 
 ## Work with scientific arrays in R
 
@@ -16,6 +16,11 @@ Scientists can express an analysis in straightforward R while compiled
 code manages computation and memory. [Compare elapsed time and peak
 memory](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md)
 for R and Python calculations on daily ocean temperatures.
+
+[Start with the illustrated terminology
+guide](https://ajsmit.github.io/rzarr-pages/articles/terminology.md) or
+[compare memory use and distributed
+calculations](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
 
 ## Explore sea conditions off South Africa
 
@@ -127,7 +132,7 @@ and use the local source archive supplied by the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.1.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the

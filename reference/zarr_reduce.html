@@ -11,7 +11,7 @@ calculation updates a running statistic for each output position."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,8 @@ calculation updates a running statistic for each output position."></head><body>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -70,7 +72,8 @@ calculation updates a running statistic for each output position.</p>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  group <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  block_cells <span class="op">=</span> <span class="fl">1000000L</span>,</span>
-<span>  workers <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  workers <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  report <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -126,7 +129,15 @@ a complete storage chunk even when a transfer is smaller.</p></dd>
 <dd><p>Maximum number of concurrent threads, from 1 to 64.
 Each uses a separate GDAL handle and block buffer. Concurrency depends
 on how many independent blocks occur along the final dimensions.
-The calculation runs serially when all blocks share output cells.</p></dd>
+The calculation runs serially when all blocks share output cells.
+Combined fields use one thread per process. For multiple processes
+on a shared filesystem, use <code><a href="zarr_plan.html">zarr_plan()</a></code> and <code><a href="zarr_plan.html">zarr_run_tile()</a></code>.</p></dd>
+
+
+<dt id="arg-report">report<a class="anchor" aria-label="anchor" href="#arg-report"></a></dt>
+<dd><p>If <code>TRUE</code>, print the number of threads used by the reduction.
+The requested number is an upper bound. A full-array reduction uses
+one thread because every block contributes to the same output cell.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -181,6 +192,7 @@ floating-point sum may depend on the chunk order.</p>
 <li><p><strong>Event tables</strong> <code><a href="zarr_heatwaves.html">zarr_heatwaves()</a></code>.</p></li>
 <li><p><strong>Spatial sampling</strong> <code><a href="zarr_remap.html">zarr_remap()</a></code>, <code><a href="zarr_cell_area.html">zarr_cell_area()</a></code>.</p></li>
 <li><p><strong>Labelled datasets</strong> <code><a href="zarr_dataset.html">zarr_dataset()</a></code>, <code><a href="zarr_dataset.html">zarr_sel()</a></code>, <code><a href="zarr_dataset.html">zarr_isel()</a></code>, <code><a href="zarr_align.html">zarr_align()</a></code>, <code><a href="zarr_align.html">zarr_transpose()</a></code>.</p></li>
+<li><p><strong>Distributed calculations</strong> <code><a href="zarr_plan.html">zarr_plan()</a></code>, <code><a href="zarr_plan.html">zarr_run_tile()</a></code>, <code><a href="zarr_plan.html">zarr_finish()</a></code>.</p></li>
 </ul></div>
     </div>
 

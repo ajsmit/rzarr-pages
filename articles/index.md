@@ -4,6 +4,8 @@
 
 - [Compare waves, swell and wind off western South
   Africa](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md):
+- [Zarr terminology for working with environmental
+  data](https://ajsmit.github.io/rzarr-pages/articles/terminology.md):
 - [How closely do wind sea and swell vary with local wind
   speed?](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md):
 - [Working with local Zarr
@@ -31,3 +33,5 @@
   heatwave3](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md):
 - [Timing NetCDF, Zarr and heatwave3 on 31 years of daily
   data](https://ajsmit.github.io/rzarr-pages/articles/performance.md):
+- [How much memory does a coastal temperature analysis
+  need?](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md):

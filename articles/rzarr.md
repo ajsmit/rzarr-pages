@@ -11,6 +11,11 @@ We use three-hourly values from [AfrOCE](https://afroce.uwc.ac.za/) from
 and the R package ncdf4. The NetCDF guide describes all five files and
 their sources.
 
+The [illustrated terminology
+guide](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
+explains how one array can represent both a map and a series at a single
+location.
+
 ## Import the wave record
 
 \

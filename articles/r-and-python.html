@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -83,7 +85,7 @@ R. Both interfaces address arrays by their path within a group and
 preserve the meaning of the stored axes. The main differences concern
 how to specify positions, how the two languages represent values in
 memory, and how to keep several arrays aligned when an archive grows.
-The examples below use rzarr 2.0.0 and Zarr-Python 3.4.2 on local
+The examples below use rzarr 2.1.0 and Zarr-Python 3.4.2 on local
 directories. The R examples require GDAL. You can run the Python
 examples separately with Zarr-Python and NumPy.</p>
 <div class="section level2">

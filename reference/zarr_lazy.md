@@ -67,8 +67,9 @@ zarr_compute(
 
 - units:
 
-  Units for the calculated variable. Arithmetic clears units because the
-  meaning can change. Supply the new units when saving.
+  Units for the calculated variable. Arithmetic clears units after
+  scalar operations or field products, divisions and powers. Set the new
+  units when saving. Comparisons have unit one.
 
 - block_cells:
 
@@ -94,6 +95,23 @@ for powers and comparisons. Supported mathematical functions are
 [`exp()`](https://rdrr.io/r/base/Log.html). Comparisons give one or
 zero. Missing inputs remain missing, so a sum of indicators counts
 exceedances when `na.rm = TRUE`.
+
+Combine two delayed fields using the same binary operators or use a
+numeric labelled reference from
+[`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
+The larger delayed field must contain every dimension of the other
+operand. An omitted axis repeats the reference over that axis. Shared
+coordinates must be unique, complete and equal in value, even when their
+order differs. A single label on a shared axis selects one position. To
+apply a map to every date, remove the time axis by summarising over
+time.
+
+Scale, offset and missing codes are applied separately to each input.
+Addition, subtraction and comparisons of fields require identical unit
+strings. Confirm physical units, calendars and spatial reference before
+combining sources. Regrid or convert incompatible coordinates first.
+Filtering a single value makes the corresponding summary missing unless
+you set `na.rm = TRUE`. Check valid counts when omitting values.
 
 `zarr_collect()` reads only the selected coordinates into R. Use
 `zarr_compute()` when the result is too large for an R array. It copies
@@ -211,12 +229,21 @@ dimension coordinates in the root group.
   [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
   [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md).
 
+- **Distributed calculations**
+  [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md).
+
 ## Examples
 
 ``` r
 if (zarr_available(netcdf = TRUE)) {
   p <- zarr_from_netcdf(zarr_example_netcdf(), tempfile())
   height <- zarr_lazy(p, "wave_height")
+  wind <- zarr_lazy(p, "wind_wave_height")
+  swell <- zarr_lazy(p, "swell_height")
+  higher <- zarr_reduce(wind > swell, along = "time", statistic = "sum")
+  as.data.frame(higher)
   rough <- zarr_reduce(height > 3, along = "time", statistic = "sum")
   as.data.frame(rough)
   as.array(zarr_collect(height, list(lat = -32, lon = 16)))[1:3, , ]

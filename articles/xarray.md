@@ -29,6 +29,7 @@ return values and default decoding rules differ.
 | Select positions with stored values | `zarr_select(p, "wave_height", index = list(lon = 1:2))` | `xr.open_zarr(p, decode_cf=False).wave_height.isel(lon=slice(0, 2))` |
 | Retain stored codes and axis values | `zarr_read_variable(p, "wave_height", decode = FALSE)` | `xr.open_zarr(p, decode_cf=False).wave_height` |
 | Load several variables | `zarr_read_dataset(p, c("wave_height", "swell_height"))` | `ds[["wave_height", "swell_height"]].load()` |
+| Compare two fields | `zarr_reduce(sea$wave_height > sea$swell_height, along = "time", statistic = "sum")` | `(sea.wave_height > sea.swell_height).sum("time").compute()` for complete records |
 | Extract an array | `zarr_as_array(x)` | `ds.wave_height.to_numpy()` on the same selection |
 | Form a table | `zarr_as_data_frame(x)` | `ds.wave_height.to_dataframe().reset_index()` |
 | Average along time | `zarr_apply(p, "wave_height", mean, along = "time")` for complete unpacked values | `ds.wave_height.mean(dim="time")` |
@@ -39,9 +40,11 @@ In rzarr, selecting one label retains the axis. In xarray, use a list to
 keep a dimension of length one. Arithmetic on two collected R fields
 requires the same labels on shared axes. Choose an inner join explicitly
 to restrict the calculation to shared observations. The wind and waves
-tutorial illustrates the effect of matching measurement times. Delayed R
-calculations support numeric constants and named reductions. For
-arithmetic between two fields, collect the selected arrays first.
+tutorial illustrates the effect of matching measurement times. Delayed
+arithmetic also works across fields. With a matching time axis and
+geographic grid, `sea$wind_wave_height > sea$swell_height` compares the
+measurements in blocks during a reduction. The larger delayed field must
+contain all dimensions of the other operand.
 
 ## Open an R store in Python
 
@@ -117,11 +120,12 @@ attribute `_FillValue`. Compare both the codes and the decoded values
 when moving data between formats.
 
 In xarray you can align datasets by coordinate labels and use Dask for
-deferred computation. rzarr reads selected blocks eagerly and requires
-matching coordinates when combining variables in one table. A surface
-wind series and a depth profile have different axes. Keep separate
-tables or join wind observations by time and position after deciding
-whether the same wind value applies at every depth. The [xarray Zarr
+deferred computation. rzarr supports delayed arithmetic in blocks and
+requires matching coordinates when combining variables in one table. A
+surface wind series and a depth profile have different axes. Keep
+separate tables or join wind observations by time and position after
+deciding whether the same wind value applies at every depth. The [xarray
+Zarr
 documentation](https://docs.xarray.dev/en/stable/generated/xarray.open_zarr.html)
 describes the Python options for chunking and decoding.
 

@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -604,9 +606,11 @@ of different lengths use the means and inspect the counts.</p>
 handle and a block buffer. The Python calculation loads each tile once,
 groups dates by year and reuses the mean in the standard deviation
 calculation. Both R methods and Python agreed within one billionth in
-the stored units for all 761,856 results. The two-worker R calculation
-took less time than NumPy on this machine. Python used less peak
-memory.</p>
+the stored units for all 761,856 results. This historical comparison
+used two R workers and one NumPy loop. It cannot distinguish the effect
+of worker count from the implementation. The website includes a
+comparison with matched worker counts and a second region with missing
+coastal measurements.</p>
 <p>For a daily wind and wave analysis with these summaries, see
 <code><a href="../articles/wind-and-waves.html">vignette("wind-and-waves", package = "rzarr")</a></code>.</p>
 </div>

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -48,6 +50,13 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="2.1.0" id="rzarr-210">rzarr 2.1.0<a class="anchor" aria-label="anchor" href="#rzarr-210"></a></h2>
+<ul><li>Combine delayed fields and labelled reference maps in arithmetic and comparisons. Each input retains its coordinate order and packing rules.</li>
+<li>Reduce memory use when collecting decoded data and calculating annual statistics. Use <code>report = TRUE</code> in <code><a href="../reference/zarr_reduce.html">zarr_reduce()</a></code> to check thread use.</li>
+<li>Use <code><a href="../reference/zarr_plan.html">zarr_plan()</a></code>, <code><a href="../reference/zarr_plan.html">zarr_run_tile()</a></code> and <code><a href="../reference/zarr_plan.html">zarr_finish()</a></code> to compute separate tiles or combine partial summaries across R processes.</li>
+<li>Compare map and series layouts in the illustrated timing guide. The terminology vignette uses wave records to explain chunks, coordinates and delayed calculations.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.0.0" id="rzarr-200">rzarr 2.0.0<a class="anchor" aria-label="anchor" href="#rzarr-200"></a></h2>
 <ul><li>Open several fields with <code><a href="../reference/zarr_dataset.html">zarr_dataset()</a></code>. Select labels or positions using <code><a href="../reference/zarr_dataset.html">zarr_sel()</a></code> and <code><a href="../reference/zarr_dataset.html">zarr_isel()</a></code> before reading measurements.</li>

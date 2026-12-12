@@ -11,11 +11,13 @@ articles:
   r-and-python: r-and-python.html
   regridding: regridding.html
   rzarr: rzarr.html
+  terminology: terminology.html
   updates: updates.html
   variables: variables.html
   wind-and-waves: wind-and-waves.html
+  articles/working-memory: working-memory.html
   xarray: xarray.html
-last_built: 2026-12-12T06:39Z
+last_built: 2026-12-12T07:21Z
 urls:
   reference: https://ajsmit.github.io/rzarr-pages/reference
   article: https://ajsmit.github.io/rzarr-pages/articles

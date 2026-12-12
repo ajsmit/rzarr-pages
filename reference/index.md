@@ -62,13 +62,20 @@
   : Summarise a stored array in blocks
 - [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md)
   : Calculate a mean directly from a stored array
-- [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
-  : Summarise a stored field over named dimensions
+
+## Delayed and distributed calculations
+
 - [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
   [`zarr_filter()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
   [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
   [`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
   : Calculate with a stored field one block at a time
+- [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
+  : Summarise a stored field over named dimensions
+- [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  : Divide a delayed calculation among independent R processes
 
 ## Change the spatial or temporal grid
 

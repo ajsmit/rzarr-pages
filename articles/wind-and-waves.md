@@ -132,6 +132,40 @@ days can sample the same storm and nearby sites can share weather
 systems. These correlations describe one month of reanalysis. Testing
 whether the contrast persists across seasons requires longer records.
 
+## When was wind sea higher than primary swell?
+
+The local wind speed and the height of wind sea were closely correlated.
+How often did wind sea exceed primary swell in height? Compare each pair
+at the original three-hourly sampling interval. The proportion below
+describes the frequency of that condition among valid pairs. Other swell
+components can also contribute to total wave energy.
+
+\
+`higher`` ``<-`` ``sea``$``wind_wave_height`` ``>`` ``sea``$``swell_height`\
+`frequency`` ``<-`` `[`zarr_reduce`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)`(``higher``, along ``=`` ``"time"``, statistic ``=`` ``"summary"``,`\
+`                         na.rm ``=`` ``TRUE``)`\
+`table`` ``<-`` `[`zarr_as_data_frame`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md)`(`[`list`](https://rdrr.io/r/base/list.html)`(``samples ``=`` ``frequency``$``count``,`\
+`                                 higher ``=`` ``frequency``$``sum``,`\
+`                                 fraction ``=`` ``frequency``$``mean``)``)`\
+`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``table``, digits ``=`` ``3``,`\
+`             caption ``=`` ``"Number of valid pairs, number with higher wind sea and fraction of pairs with higher wind sea."``)`
+
+| lat | lon | samples | higher | fraction |
+|----:|----:|--------:|-------:|---------:|
+| -32 |  15 |     248 |     74 |    0.298 |
+| -33 |  15 |     248 |     91 |    0.367 |
+| -32 |  16 |     248 |     56 |    0.226 |
+| -33 |  16 |     248 |     87 |    0.351 |
+| -32 |  17 |     248 |     34 |    0.137 |
+| -33 |  17 |     248 |     63 |    0.254 |
+
+Number of valid pairs, number with higher wind sea and fraction of pairs
+with higher wind sea. {.table}
+
+The comparison remains delayed until the reduction. The highest
+frequency occurred at 33 degrees south and 15 degrees east. A count of
+samples can include several observations from the same storm.
+
 ## Compare a windy day with the local mean
 
 The mean at each site has no time dimension. Subtracting the mean field
@@ -141,20 +175,20 @@ would also include persistent spatial differences in wind speed.
 
 \
 `local_mean`` ``<-`` `[`zarr_reduce`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)`(``wind``, ``"wind_speed"``, ``"time"``)`\
-`departure`` ``<-`` ``speed`` ``-`` ``local_mean`\
+`departure`` ``<-`` `[`zarr_lazy`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)`(``wind``, ``"wind_speed"``)`` ``-`` ``local_mean`\
 `day`` ``<-`` ``station``$``time``[`[`which.max`](https://rdrr.io/r/base/which.min.html)`(``station``$``speed``)``]`\
-`anomaly`` ``<-`` `[`zarr_sel`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``departure``, time ``=`` ``day``)`\
+`anomaly`` ``<-`` `[`zarr_collect`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)`(`[`zarr_sel`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``departure``, time ``=`` ``day``)``)`\
 `knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(`[`as.data.frame`](https://rdrr.io/r/base/as.data.frame.html)`(``anomaly``)``, digits ``=`` ``2``,`\
 `             caption ``=`` ``"Wind speed departures (m/s) from the 31-day site mean on the windiest day at 32 degrees south, 16 degrees east."``)`
 
-| time       | lat | lon | wind_speed - wind_speed_mean |
-|:-----------|----:|----:|-----------------------------:|
-| 2020-03-15 | -32 |  15 |                         4.65 |
-| 2020-03-15 | -33 |  15 |                         4.15 |
-| 2020-03-15 | -32 |  16 |                         5.41 |
-| 2020-03-15 | -33 |  16 |                         4.65 |
-| 2020-03-15 | -32 |  17 |                         5.40 |
-| 2020-03-15 | -33 |  17 |                         4.77 |
+| time       | lat | lon | wind_speed |
+|:-----------|----:|----:|-----------:|
+| 2020-03-15 | -32 |  15 |       4.65 |
+| 2020-03-15 | -33 |  15 |       4.15 |
+| 2020-03-15 | -32 |  16 |       5.41 |
+| 2020-03-15 | -33 |  16 |       4.65 |
+| 2020-03-15 | -32 |  17 |       5.40 |
+| 2020-03-15 | -33 |  17 |       4.77 |
 
 Wind speed departures (m/s) from the 31-day site mean on the windiest
 day at 32 degrees south, 16 degrees east. {.table}
@@ -162,8 +196,8 @@ day at 32 degrees south, 16 degrees east. {.table}
 \
 [`unlink`](https://rdrr.io/r/base/unlink.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``wind``, ``waves``)``, recursive ``=`` ``TRUE``)`
 
-For longer records, select the dates and region before collecting a
-field. Arithmetic between two collected variables needs space for both
-arrays and the result. Use a delayed field with a scalar threshold and
-[`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
-to count high-wind days without loading the full record.
+The subtraction uses the two-dimensional map of site means on each date.
+Only the selected day is collected. For a longer record,
+`zarr_compute(departure, destination, name = "wind_departure")` writes
+all daily departures in blocks to a new store. Choose a new directory
+path for `destination` before removing the source files.

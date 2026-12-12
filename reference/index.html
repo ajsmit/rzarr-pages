@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -20,6 +20,8 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -228,6 +230,22 @@
 
         </dt>
         <dd>Calculate a mean directly from a stored array</dd>
+      </dl></div><div class="section level2">
+      <h2 id="delayed-and-distributed-calculations">Delayed and distributed calculations<a class="anchor" aria-label="anchor" href="#delayed-and-distributed-calculations"></a></h2>
+
+
+
+      <dl></dl></div><div class="section level2">
+
+
+
+
+      <dl><dt>
+
+          <code><a href="zarr_lazy.html">zarr_lazy()</a></code> <code><a href="zarr_lazy.html">zarr_filter()</a></code> <code><a href="zarr_lazy.html">zarr_collect()</a></code> <code><a href="zarr_lazy.html">zarr_compute()</a></code>
+
+        </dt>
+        <dd>Calculate with a stored field one block at a time</dd>
 
         <dt>
 
@@ -238,10 +256,10 @@
 
         <dt>
 
-          <code><a href="zarr_lazy.html">zarr_lazy()</a></code> <code><a href="zarr_lazy.html">zarr_filter()</a></code> <code><a href="zarr_lazy.html">zarr_collect()</a></code> <code><a href="zarr_lazy.html">zarr_compute()</a></code>
+          <code><a href="zarr_plan.html">zarr_plan()</a></code> <code><a href="zarr_plan.html">zarr_run_tile()</a></code> <code><a href="zarr_plan.html">zarr_finish()</a></code>
 
         </dt>
-        <dd>Calculate with a stored field one block at a time</dd>
+        <dd>Divide a delayed calculation among independent R processes</dd>
       </dl></div><div class="section level2">
       <h2 id="change-the-spatial-or-temporal-grid">Change the spatial or temporal grid<a class="anchor" aria-label="anchor" href="#change-the-spatial-or-temporal-grid"></a></h2>
 

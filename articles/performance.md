@@ -1,5 +1,47 @@
 # Timing NetCDF, Zarr and heatwave3 on 31 years of daily data
 
+## What are Zarr maps and Zarr series?
+
+**Zarr maps** is the name we give to a layout in which one chunk
+contains the entire 64 by 64 spatial grid for up to 31 consecutive days.
+A chunk is the part of an array that the software compresses and
+retrieves as a unit. To see the sea-surface temperature across the
+region on one day, we need only one of these chunks.
+
+**Zarr series** is our name for a layout in which one chunk contains all
+11,323 days for a smaller tile of 16 by 16 cells. To follow a heatwave
+at one site from 1991 to 2021, we need only the chunk containing that
+site.
+
+Both stores contain the same temperatures at the same positions and
+dates. The names describe two choices of chunk shape for this
+comparison. Zarr allows many other shapes. We use the same two layouts
+in NetCDF.
+
+![Time increases upwards. A map chunk spans the full horizontal grid for
+31 days. A series chunk spans the full time axis over a 16 by 16
+tile.](performance_files/figure-html/chunk-geometry-1.png)
+
+Two ways to divide the same daily temperature array into chunks. Colour
+identifies one chunk in each layout. The map diagram shows only a few
+time intervals and exaggerates the thickness of a 31-day chunk.
+
+| Selection                | Map chunks touched | Series chunks touched |
+|:-------------------------|-------------------:|----------------------:|
+| One date, the whole grid |                  1 |                    16 |
+| One site, all dates      |                366 |                     1 |
+| All dates and all cells  |                366 |                    16 |
+
+The last map chunk contains only eight days of observations. A series
+chunk contains more values than a map chunk, so chunk counts alone
+cannot predict elapsed time. A small region that straddles a tile
+boundary can also require several series chunks. See
+[`vignette("terminology", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
+for illustrated examples of how dimensions, coordinates and selections
+relate to storage.
+
+## Which layout helps a heatwave analysis?
+
 Would converting a NetCDF archive to Zarr shorten a heatwave analysis?
 The answer depends on the region requested, how often the analysis runs
 and how the measurements are grouped on disk. Retrieving a small spatial

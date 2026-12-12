@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -300,6 +302,83 @@ Testing whether the contrast persists across seasons requires longer
 records.</p>
 </div>
 <div class="section level2">
+<h2 id="when-was-wind-sea-higher-than-primary-swell">When was wind sea higher than primary swell?<a class="anchor" aria-label="anchor" href="#when-was-wind-sea-higher-than-primary-swell"></a>
+</h2>
+<p>The local wind speed and the height of wind sea were closely
+correlated. How often did wind sea exceed primary swell in height?
+Compare each pair at the original three-hourly sampling interval. The
+proportion below describes the frequency of that condition among valid
+pairs. Other swell components can also contribute to total wave
+energy.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">higher</span> <span class="op">&lt;-</span> <span class="va">sea</span><span class="op">$</span><span class="va">wind_wave_height</span> <span class="op">&gt;</span> <span class="va">sea</span><span class="op">$</span><span class="va">swell_height</span></span>
+<span><span class="va">frequency</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">higher</span>, along <span class="op">=</span> <span class="st">"time"</span>, statistic <span class="op">=</span> <span class="st">"summary"</span>,</span>
+<span>                         na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="va">table</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_as_array.html">zarr_as_data_frame</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>samples <span class="op">=</span> <span class="va">frequency</span><span class="op">$</span><span class="va">count</span>,</span>
+<span>                                 higher <span class="op">=</span> <span class="va">frequency</span><span class="op">$</span><span class="va">sum</span>,</span>
+<span>                                 fraction <span class="op">=</span> <span class="va">frequency</span><span class="op">$</span><span class="va">mean</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">table</span>, digits <span class="op">=</span> <span class="fl">3</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Number of valid pairs, number with higher wind sea and fraction of pairs with higher wind sea."</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Number of valid pairs, number with higher wind sea and fraction
+of pairs with higher wind sea.</caption>
+<thead><tr class="header">
+<th align="right">lat</th>
+<th align="right">lon</th>
+<th align="right">samples</th>
+<th align="right">higher</th>
+<th align="right">fraction</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="right">-32</td>
+<td align="right">15</td>
+<td align="right">248</td>
+<td align="right">74</td>
+<td align="right">0.298</td>
+</tr>
+<tr class="even">
+<td align="right">-33</td>
+<td align="right">15</td>
+<td align="right">248</td>
+<td align="right">91</td>
+<td align="right">0.367</td>
+</tr>
+<tr class="odd">
+<td align="right">-32</td>
+<td align="right">16</td>
+<td align="right">248</td>
+<td align="right">56</td>
+<td align="right">0.226</td>
+</tr>
+<tr class="even">
+<td align="right">-33</td>
+<td align="right">16</td>
+<td align="right">248</td>
+<td align="right">87</td>
+<td align="right">0.351</td>
+</tr>
+<tr class="odd">
+<td align="right">-32</td>
+<td align="right">17</td>
+<td align="right">248</td>
+<td align="right">34</td>
+<td align="right">0.137</td>
+</tr>
+<tr class="even">
+<td align="right">-33</td>
+<td align="right">17</td>
+<td align="right">248</td>
+<td align="right">63</td>
+<td align="right">0.254</td>
+</tr>
+</tbody>
+</table>
+<p>The comparison remains delayed until the reduction. The highest
+frequency occurred at 33 degrees south and 15 degrees east. A count of
+samples can include several observations from the same storm.</p>
+</div>
+<div class="section level2">
 <h2 id="compare-a-windy-day-with-the-local-mean">Compare a windy day with the local mean<a class="anchor" aria-label="anchor" href="#compare-a-windy-day-with-the-local-mean"></a>
 </h2>
 <p>The mean at each site has no time dimension. Subtracting the mean
@@ -307,11 +386,11 @@ field from the daily wind field matches each location by name and
 coordinate before applying the subtraction across dates. A single
 regional mean would also include persistent spatial differences in wind
 speed.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">local_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">wind</span>, <span class="st">"wind_speed"</span>, <span class="st">"time"</span><span class="op">)</span></span>
-<span><span class="va">departure</span> <span class="op">&lt;-</span> <span class="va">speed</span> <span class="op">-</span> <span class="va">local_mean</span></span>
+<span><span class="va">departure</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_lazy</a></span><span class="op">(</span><span class="va">wind</span>, <span class="st">"wind_speed"</span><span class="op">)</span> <span class="op">-</span> <span class="va">local_mean</span></span>
 <span><span class="va">day</span> <span class="op">&lt;-</span> <span class="va">station</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">station</span><span class="op">$</span><span class="va">speed</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">anomaly</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_sel</a></span><span class="op">(</span><span class="va">departure</span>, time <span class="op">=</span> <span class="va">day</span><span class="op">)</span></span>
+<span><span class="va">anomaly</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_dataset.html">zarr_sel</a></span><span class="op">(</span><span class="va">departure</span>, time <span class="op">=</span> <span class="va">day</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">anomaly</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>             caption <span class="op">=</span> <span class="st">"Wind speed departures (m/s) from the 31-day site mean on the windiest day at 32 degrees south, 16 degrees east."</span><span class="op">)</span></span></code></pre></div>
 <table class="table">
@@ -321,7 +400,7 @@ windiest day at 32 degrees south, 16 degrees east.</caption>
 <th align="left">time</th>
 <th align="right">lat</th>
 <th align="right">lon</th>
-<th align="right">wind_speed - wind_speed_mean</th>
+<th align="right">wind_speed</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -362,13 +441,14 @@ windiest day at 32 degrees south, 16 degrees east.</caption>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">wind</span>, <span class="va">waves</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>For longer records, select the dates and region before collecting a
-field. Arithmetic between two collected variables needs space for both
-arrays and the result. Use a delayed field with a scalar threshold and
-<code><a href="../reference/zarr_reduce.html">zarr_reduce()</a></code> to count high-wind days without loading the
-full record.</p>
+<p>The subtraction uses the two-dimensional map of site means on each
+date. Only the selected day is collected. For a longer record,
+<code>zarr_compute(departure, destination, name = "wind_departure")</code>
+writes all daily departures in blocks to a new store. Choose a new
+directory path for <code>destination</code> before removing the source
+files.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

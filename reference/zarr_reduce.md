@@ -16,7 +16,8 @@ zarr_reduce(
   by = NULL,
   group = "",
   block_cells = 1000000L,
-  workers = 1L
+  workers = 1L,
+  report = FALSE
 )
 ```
 
@@ -73,7 +74,18 @@ zarr_reduce(
   Maximum number of concurrent threads, from 1 to 64. Each uses a
   separate GDAL handle and block buffer. Concurrency depends on how many
   independent blocks occur along the final dimensions. The calculation
-  runs serially when all blocks share output cells.
+  runs serially when all blocks share output cells. Combined fields use
+  one thread per process. For multiple processes on a shared filesystem,
+  use
+  [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  and
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md).
+
+- report:
+
+  If `TRUE`, print the number of threads used by the reduction. The
+  requested number is an upper bound. A full-array reduction uses one
+  thread because every block contributes to the same output cell.
 
 ## Value
 
@@ -212,6 +224,11 @@ floating-point sum may depend on the chunk order.
   [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
   [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
   [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md).
+
+- **Distributed calculations**
+  [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md).
 
 ## Examples
 

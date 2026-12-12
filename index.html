@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,6 +38,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="articles/variables.html">Coordinates and tables</a></li>
@@ -70,7 +72,7 @@
 </h1></div>
 <div class="welcome">
 <p class="eyebrow">
-R package · Version 2.0.0
+R package · Version 2.1.0
 </p>
 <h2>
 Work with scientific arrays in R
@@ -81,6 +83,7 @@ Extract a time series, compare measurements at several stations or update a dail
 <p><a class="btn btn-primary" href="articles/rzarr.html">Compare waves and swell</a> <a class="btn btn-outline-primary" href="reference/index.html">Browse functions</a></p>
 </div>
 <p>Scientists can express an analysis in straightforward R while compiled code manages computation and memory. <a href="articles/field-analysis.html">Compare elapsed time and peak memory</a> for R and Python calculations on daily ocean temperatures.</p>
+<p><a href="articles/terminology.html">Start with the illustrated terminology guide</a> or <a href="articles/working-memory.html">compare memory use and distributed calculations</a>.</p>
 <div class="section level2">
 <h2 id="explore-sea-conditions-off-south-africa">Explore sea conditions off South Africa<a class="anchor" aria-label="anchor" href="#explore-sea-conditions-off-south-africa"></a>
 </h2>
@@ -171,7 +174,7 @@ Extract a time series, compare measurements at several stations or update a dail
 <p>The website provides the documentation and example files. The package source is in a private repository. If you have the source archive, install GDAL 3.11 or later with the Zarr driver and development headers. Sharded arrays require GDAL 3.13 or later. Install the R dependencies and use the local source archive supplied by the maintainer.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rcpp"</span>, <span class="st">"jsonlite"</span>, <span class="st">"filelock"</span>, <span class="st">"ncdf4"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_2.0.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_2.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>Run <code>zarr_backend(netcdf = TRUE)</code> to check your GDAL installation and the available compression libraries. The first tutorial uses the supplied data and works offline.</p>
 </div>
 </div>

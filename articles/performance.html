@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -78,6 +80,64 @@
 
     
     
+<div class="section level2">
+<h2 id="what-are-zarr-maps-and-zarr-series">What are Zarr maps and Zarr series?<a class="anchor" aria-label="anchor" href="#what-are-zarr-maps-and-zarr-series"></a>
+</h2>
+<p><strong>Zarr maps</strong> is the name we give to a layout in which
+one chunk contains the entire 64 by 64 spatial grid for up to 31
+consecutive days. A chunk is the part of an array that the software
+compresses and retrieves as a unit. To see the sea-surface temperature
+across the region on one day, we need only one of these chunks.</p>
+<p><strong>Zarr series</strong> is our name for a layout in which one
+chunk contains all 11,323 days for a smaller tile of 16 by 16 cells. To
+follow a heatwave at one site from 1991 to 2021, we need only the chunk
+containing that site.</p>
+<p>Both stores contain the same temperatures at the same positions and
+dates. The names describe two choices of chunk shape for this
+comparison. Zarr allows many other shapes. We use the same two layouts
+in NetCDF.</p>
+<div class="figure">
+<img src="performance_files/figure-html/chunk-geometry-1.png" class="r-plt" alt="Time increases upwards. A map chunk spans the full horizontal grid for 31 days. A series chunk spans the full time axis over a 16 by 16 tile." width="100%"><p class="caption">
+Two ways to divide the same daily temperature array into chunks. Colour
+identifies one chunk in each layout. The map diagram shows only a few
+time intervals and exaggerates the thickness of a 31-day chunk.
+</p>
+</div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">Selection</th>
+<th align="right">Map chunks touched</th>
+<th align="right">Series chunks touched</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">One date, the whole grid</td>
+<td align="right">1</td>
+<td align="right">16</td>
+</tr>
+<tr class="even">
+<td align="left">One site, all dates</td>
+<td align="right">366</td>
+<td align="right">1</td>
+</tr>
+<tr class="odd">
+<td align="left">All dates and all cells</td>
+<td align="right">366</td>
+<td align="right">16</td>
+</tr>
+</tbody>
+</table>
+<p>The last map chunk contains only eight days of observations. A series
+chunk contains more values than a map chunk, so chunk counts alone
+cannot predict elapsed time. A small region that straddles a tile
+boundary can also require several series chunks. See
+<code><a href="../articles/terminology.html">vignette("terminology", package = "rzarr")</a></code> for illustrated
+examples of how dimensions, coordinates and selections relate to
+storage.</p>
+</div>
+<div class="section level2">
+<h2 id="which-layout-helps-a-heatwave-analysis">Which layout helps a heatwave analysis?<a class="anchor" aria-label="anchor" href="#which-layout-helps-a-heatwave-analysis"></a>
+</h2>
 <p>Would converting a NetCDF archive to Zarr shorten a heatwave
 analysis? The answer depends on the region requested, how often the
 analysis runs and how the measurements are grouped on disk. Retrieving a
@@ -88,6 +148,7 @@ for a complete heatwave analysis more than changing the file format.
 Zarr was faster for several repeated reads. Direct NetCDF gave the
 shortest median time for full event detection on the layout designed for
 time series.</p>
+</div>
 <div class="section level2">
 <h2 id="compare-the-same-data-and-computations">Compare the same data and computations<a class="anchor" aria-label="anchor" href="#compare-the-same-data-and-computations"></a>
 </h2>

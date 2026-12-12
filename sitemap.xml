@@ -12,9 +12,11 @@
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/r-and-python.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/regridding.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/rzarr.html</loc></url>
+<url><loc>https://ajsmit.github.io/rzarr-pages/articles/terminology.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/updates.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/variables.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.html</loc></url>
+<url><loc>https://ajsmit.github.io/rzarr-pages/articles/working-memory.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/xarray.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/authors.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/index.html</loc></url>
@@ -52,6 +54,7 @@
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_list.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_open.html</loc></url>
+<url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_read.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_read_stations.html</loc></url>

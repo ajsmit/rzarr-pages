@@ -192,6 +192,11 @@ so an R array obtained with ncdf4 may require
   [`zarr_align()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md),
   [`zarr_transpose()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_align.md).
 
+- **Distributed calculations**
+  [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md).
+
 ## Examples
 
 ``` r

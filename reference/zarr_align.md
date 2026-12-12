@@ -169,6 +169,11 @@ the result before interpreting derived quantities.
   [`zarr_isel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md),
   `zarr_align()`, `zarr_transpose()`.
 
+- **Distributed calculations**
+  [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md).
+
 ## Examples
 
 ``` r

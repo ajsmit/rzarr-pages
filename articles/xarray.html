@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -36,6 +36,8 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
+    <li><a class="dropdown-item" href="../articles/terminology.html">Zarr terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
@@ -174,30 +176,37 @@ then <code>ds.data_vars</code>
 <td align="left"><code>ds[["wave_height", "swell_height"]].load()</code></td>
 </tr>
 <tr class="odd">
+<td align="left">Compare two fields</td>
+<td align="left"><code>zarr_reduce(sea$wave_height &gt; sea$swell_height, along = "time", statistic = "sum")</code></td>
+<td align="left">
+<code>(sea.wave_height &gt; sea.swell_height).sum("time").compute()</code>
+for complete records</td>
+</tr>
+<tr class="even">
 <td align="left">Extract an array</td>
 <td align="left"><code>zarr_as_array(x)</code></td>
 <td align="left">
 <code>ds.wave_height.to_numpy()</code> on the same
 selection</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Form a table</td>
 <td align="left"><code>zarr_as_data_frame(x)</code></td>
 <td align="left"><code>ds.wave_height.to_dataframe().reset_index()</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Average along time</td>
 <td align="left">
 <code>zarr_apply(p, "wave_height", mean, along = "time")</code>
 for complete unpacked values</td>
 <td align="left"><code>ds.wave_height.mean(dim="time")</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td align="left">Append labelled data</td>
 <td align="left"><code>zarr_append_dataset(p, values, "time", coord)</code></td>
 <td align="left"><code>new.to_zarr(p, mode="a", append_dim="time")</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td align="left">Export a file</td>
 <td align="left"><code>zarr_to_netcdf(p, file, variables = NULL)</code></td>
 <td align="left"><code>ds.to_netcdf(file)</code></td>
@@ -208,9 +217,11 @@ for complete unpacked values</td>
 to keep a dimension of length one. Arithmetic on two collected R fields
 requires the same labels on shared axes. Choose an inner join explicitly
 to restrict the calculation to shared observations. The wind and waves
-tutorial illustrates the effect of matching measurement times. Delayed R
-calculations support numeric constants and named reductions. For
-arithmetic between two fields, collect the selected arrays first.</p>
+tutorial illustrates the effect of matching measurement times. Delayed
+arithmetic also works across fields. With a matching time axis and
+geographic grid, <code>sea$wind_wave_height &gt; sea$swell_height</code>
+compares the measurements in blocks during a reduction. The larger
+delayed field must contain all dimensions of the other operand.</p>
 </div>
 <div class="section level2">
 <h2 id="open-an-r-store-in-python">Open an R store in Python<a class="anchor" aria-label="anchor" href="#open-an-r-store-in-python"></a>
@@ -279,9 +290,9 @@ dimension names and distinguishes the storage fill from the scientific
 missing-value attribute <code>_FillValue</code>. Compare both the codes
 and the decoded values when moving data between formats.</p>
 <p>In xarray you can align datasets by coordinate labels and use Dask
-for deferred computation. rzarr reads selected blocks eagerly and
-requires matching coordinates when combining variables in one table. A
-surface wind series and a depth profile have different axes. Keep
+for deferred computation. rzarr supports delayed arithmetic in blocks
+and requires matching coordinates when combining variables in one table.
+A surface wind series and a depth profile have different axes. Keep
 separate tables or join wind observations by time and position after
 deciding whether the same wind value applies at every depth. The <a href="https://docs.xarray.dev/en/stable/generated/xarray.open_zarr.html" class="external-link">xarray
 Zarr documentation</a> describes the Python options for chunking and

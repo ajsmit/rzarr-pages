@@ -324,8 +324,11 @@ The two R workers process separate spatial tiles. Each has a GDAL handle
 and a block buffer. The Python calculation loads each tile once, groups
 dates by year and reuses the mean in the standard deviation calculation.
 Both R methods and Python agreed within one billionth in the stored
-units for all 761,856 results. The two-worker R calculation took less
-time than NumPy on this machine. Python used less peak memory.
+units for all 761,856 results. This historical comparison used two R
+workers and one NumPy loop. It cannot distinguish the effect of worker
+count from the implementation. The website includes a comparison with
+matched worker counts and a second region with missing coastal
+measurements.
 
 For a daily wind and wave analysis with these summaries, see
 [`vignette("wind-and-waves", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md).

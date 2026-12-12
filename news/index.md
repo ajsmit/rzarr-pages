@@ -1,5 +1,25 @@
 # Changelog
 
+## rzarr 2.1.0
+
+- Combine delayed fields and labelled reference maps in arithmetic and
+  comparisons. Each input retains its coordinate order and packing
+  rules.
+- Reduce memory use when collecting decoded data and calculating annual
+  statistics. Use `report = TRUE` in
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
+  to check thread use.
+- Use
+  [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md),
+  [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  and
+  [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  to compute separate tiles or combine partial summaries across R
+  processes.
+- Compare map and series layouts in the illustrated timing guide. The
+  terminology vignette uses wave records to explain chunks, coordinates
+  and delayed calculations.
+
 ## rzarr 2.0.0
 
 - Open several fields with
