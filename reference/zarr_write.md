@@ -15,7 +15,7 @@ zarr_write(store, name = "", value, start = NULL, step = NULL)
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:
@@ -26,7 +26,7 @@ zarr_write(store, name = "", value, start = NULL, step = NULL)
 
   Numeric, complex, logical or character array in the same axis order as
   the store. A vector writes a one-dimensional block. For a scalar
-  destination supply one value. Writes never recycle values.
+  destination, write one value. Writes never recycle values.
 
 - start:
 

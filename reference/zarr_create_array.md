@@ -28,7 +28,7 @@ zarr_create_array(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:
@@ -102,8 +102,8 @@ zarr_create_array(
 
   Optional ordered list of format 3 byte compressors after
   serialisation. A gzip example is
-  `list(list(name = "gzip", configuration = list(level = 3L)))`. Supply
-  the complete Zarr configuration for each gzip, zstd or blosc entry
+  `list(list(name = "gzip", configuration = list(level = 3L)))`. Specify
+  the full Zarr configuration for each gzip, zstd or blosc entry
   supported by GDAL. Leave compression and level at their defaults.
   Custom chains require unsharded numeric or logical arrays.
 

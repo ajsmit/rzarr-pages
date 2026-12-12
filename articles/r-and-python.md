@@ -21,7 +21,7 @@ object.
 | Operation | R | Python |
 |:---|:---|:---|
 | Create a new root group | `zarr_create(p, format = 3, attributes = list(...))` | `g = zarr.open_group(p, mode="w-", zarr_format=3, attributes={...})` |
-| Open an existing group for inspection | Supply `p` to [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md) or [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md) | `g = zarr.open_group(p, mode="r")` |
+| Open an existing group for inspection | Pass `p` to [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md) or [`zarr_list()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_list.md) | `g = zarr.open_group(p, mode="r")` |
 | Add a group | `zarr_group(p, "ocean", attributes = list(...))` | `g.create_group("ocean", attributes={...})` |
 | List members below a group | `zarr_list(p, name = "ocean", recursive = TRUE)` | `g["ocean"].members(max_depth=None)` |
 | Create a two-dimensional array | `zarr_create_array(p, "sst", shape, chunks, dtype, dimensions, attributes, fill_value)` | `g.create_array("sst", shape=..., chunks=..., dtype=..., dimension_names=..., attributes=..., fill_value=...)` |
@@ -33,7 +33,7 @@ A chunk is the portion of an array compressed together on disk. Use the
 same shape and chunk lengths in both languages. In format 3, dimension
 names belong to the array metadata. In format 2, rzarr writes the xarray
 attribute `_ARRAY_DIMENSIONS`. A Python application creating a format 2
-array can supply that attribute explicitly.
+array can set that attribute explicitly.
 
 The examples create four days of measurements from three stations. Row
 two contains 4, 5 and 6. Filling the R matrix by row gives both examples
@@ -90,7 +90,7 @@ use a slice such as `1:2` to retain an axis when selecting one position.
 
 Choose independent indices to obtain a rectangular array, even when
 positions are irregular. Choose pairs to obtain one value per
-observation, in the supplied order. Both methods retain repeated
+observation, in the original order. Both methods retain repeated
 positions. With a full-array mask, R traverses the first axis fastest
 and NumPy traverses the last axis fastest. Specify pairs when the order
 of a cross-language result is important. Use
@@ -200,13 +200,13 @@ driver](https://gdal.org/en/stable/drivers/raster/zarr.html)
 
 The daily-temperature functions apply Climate and Forecast (CF) metadata
 and check the grid before analysis. These operations are above the array
-interface in either language. In Python, xarray supplies labelled
-coordinates and CF decoding.
+interface in either language. In Python, xarray associates values with
+labelled coordinates and decodes CF metadata.
 
 | Analysis | R | Python workflow |
 |:---|:---|:---|
 | Decode a daily tile | `zarr_read_temperature(store, variable, axes = axes, ...)` with named `axes`, `date_range`, `lon_range` or `lat_range` | `ds = xarray.open_zarr(store, decode_cf=True)`, followed by coordinate selection, axis ordering and unit checks |
-| Extract time series for paired cells | `zarr_read_stations(store, cells, date_range = dates)` | Supply latitude and longitude indexers with a shared station dimension to xarray’s `isel()` |
+| Extract time series for paired cells | `zarr_read_stations(store, cells, date_range = dates)` | Pass latitude and longitude indexers with a shared station dimension to xarray’s `isel()` |
 | Append daily Celsius fields | `zarr_append_temperature(store, dates, temp, lat, lon, extra = list())` | Validate dates, coordinates, units and encoding, then update all affected arrays. xarray also provides `Dataset.to_zarr(..., append_dim="time")` |
 | Export or detect events | `zarr_to_netcdf(store, file, block_cells = ...)` or `zarr_detect(store, name, climatologyPeriod, ...)` | Export the decoded and aligned dataset with xarray’s `to_netcdf()`. The event definitions in this workflow come from heatwave3 |
 

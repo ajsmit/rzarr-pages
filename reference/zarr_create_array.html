@@ -87,7 +87,7 @@ allocate space for every observation when creating the array.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
@@ -158,7 +158,7 @@ Each dimension must be a multiple of the corresponding element of
 <dd><p>Optional ordered list of format 3 byte compressors after
 serialisation. A gzip example is
 <code>list(list(name = "gzip", configuration = list(level = 3L)))</code>.
-Supply the complete Zarr configuration for each gzip, zstd or blosc
+Specify the full Zarr configuration for each gzip, zstd or blosc
 entry supported by GDAL. Leave compression and level at their defaults.
 Custom chains require unsharded numeric or logical arrays.</p></dd>
 

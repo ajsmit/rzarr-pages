@@ -100,7 +100,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.1.0" id="rzarr-110">rzarr 1.1.0<a class="anchor" aria-label="anchor" href="#rzarr-110"></a></h2>
 <ul><li>Use <code><a href="../reference/zarr_extract.html">zarr_extract()</a></code> to select cells in a polygon from Zarr or NetCDF. The cropped array retains a spatial mask. The table includes selected cells even where a measurement is missing.</li>
-<li>Use the supplied projected shapefile with the wave reanalysis in the polygon tutorial. GDAL transforms the region to geographic coordinates.</li>
+<li>Use the projected shapefile in the package with the wave reanalysis in the polygon tutorial. GDAL transforms the region to geographic coordinates.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="rzarr-100">rzarr 1.0.0<a class="anchor" aria-label="anchor" href="#rzarr-100"></a></h2>
@@ -109,7 +109,7 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.5.0" id="rzarr-050">rzarr 0.5.0<a class="anchor" aria-label="anchor" href="#rzarr-050"></a></h2>
-<ul><li>Exchange numeric variables between local Zarr stores and NetCDF files. Supply <code>variables = NULL</code> for a general export, including packed temperatures.</li>
+<ul><li>Exchange numeric variables between local Zarr stores and NetCDF files. Set <code>variables = NULL</code> for a general export, including packed temperatures.</li>
 <li>Replace selected cells and reduce a complete series in blocks. Copy groups, change array chunks and opt into shrinking an array.</li>
 <li>Read and write complex values, specify ordered format 3 compressors and create sharded arrays with GDAL 3.13 or later.</li>
 </ul></div>

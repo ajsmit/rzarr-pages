@@ -4,8 +4,8 @@ A survey area can follow a coastline or exclude the waters around an
 island. A latitude and longitude range alone would include cells outside
 the survey. With
 [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md)
-you can supply a polygon and retain the time, depth and other dimensions
-of a measurement.
+you can specify a polygon and retain the time, depth and other
+dimensions of a measurement.
 
 The example uses three-hourly heights from the [Global Ocean Waves
 Reanalysis](https://doi.org/10.48670/moi-00022) retrieved through
@@ -92,7 +92,7 @@ unweighted mean across the available centres at each time. A regional
 area mean requires cell areas and the fraction of each cell inside the
 polygon. A centre mask alone cannot provide those weights.
 
-## Supply a survey boundary
+## Define the survey boundary
 
 Keep the shapefile components together. Use the path to the `.shp` file,
 including its directory. GDAL uses the projection in the `.prj` file to

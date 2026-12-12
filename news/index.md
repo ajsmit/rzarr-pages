@@ -114,8 +114,8 @@
   to select cells in a polygon from Zarr or NetCDF. The cropped array
   retains a spatial mask. The table includes selected cells even where a
   measurement is missing.
-- Use the supplied projected shapefile with the wave reanalysis in the
-  polygon tutorial. GDAL transforms the region to geographic
+- Use the projected shapefile in the package with the wave reanalysis in
+  the polygon tutorial. GDAL transforms the region to geographic
   coordinates.
 
 ## rzarr 1.0.0
@@ -133,7 +133,7 @@
 ## rzarr 0.5.0
 
 - Exchange numeric variables between local Zarr stores and NetCDF files.
-  Supply `variables = NULL` for a general export, including packed
+  Set `variables = NULL` for a general export, including packed
   temperatures.
 - Replace selected cells and reduce a complete series in blocks. Copy
   groups, change array chunks and opt into shrinking an array.

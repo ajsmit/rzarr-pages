@@ -4,8 +4,8 @@ Use
 [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
 for a table of events directly from daily Zarr temperatures. The
 heatwave3 package provides two additional workflows. To estimate a
-climatology and report complete events, supply the temperature record
-and baseline dates to
+climatology and report complete events, pass the temperature record and
+baseline dates to
 [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
 For daily classification with an existing climatology, read a spatial
 subset into memory and pass the aligned arrays to
@@ -43,11 +43,11 @@ interface below.
 ## Calculate a climatology and detect events
 
 The [UK Met Office OSTIA analysis](https://doi.org/10.5067/GHOST-4RM02)
-provides daily foundation sea-surface temperature. AfrOCE supplied a
-complete series for a grid footprint centred on 33.025 degrees south and
-16.975 degrees east. We use 1991 to 2020 for the climatology and retain
-the subsequent year for comparison. The separate simulation `sst_grid`
-in the package tests event detection across a chunk boundary.
+provides daily foundation sea-surface temperature. We obtained a
+complete series from AfrOCE for a grid cell centred on 33.025 degrees
+south and 16.975 degrees east. We use 1991 to 2020 for the climatology
+and retain the subsequent year for comparison. The separate simulation
+`sst_grid` in the package tests event detection across a chunk boundary.
 
 \
 `baseline`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"1991-01-01"``, ``"2020-12-31"``)`\
@@ -187,9 +187,10 @@ definitions and output conventions to the installed heatwave3 version.
 interface already accepts time-first arrays. A corresponding
 full-analysis function could accept a temperature array, dates,
 longitude, latitude and baseline dates, then call the existing
-climatology and event routines. rzarr could supply each tile from Zarr.
-This would remove the temporary NetCDF input and allow full event
-metrics to use the same method as file-based detection.
+climatology and event routines. rzarr could read each tile from Zarr and
+pass the values to heatwave3. This would remove the temporary NetCDF
+input and allow full event metrics to use the same method as file-based
+detection.
 
 **Match climatology to dates and grid coordinates in one public
 function.** The current daily array interface requires seasonal means

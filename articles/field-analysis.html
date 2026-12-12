@@ -87,8 +87,8 @@
 <p>The largest wave height recorded at a site and its average over a day
 answer different questions. To compare exposed locations we retain the
 highest three-hourly significant wave height on each day. The WAVERYS
-reanalysis supplied by AfrOCE covers six locations off western South
-Africa from 15 February to 16 March 2020.</p>
+reanalysis from AfrOCE covers six locations off western South Africa
+from 15 February to 16 March 2020.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>

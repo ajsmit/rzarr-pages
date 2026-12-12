@@ -205,7 +205,7 @@ between successive days limit the comparison to the sampled month.
 
 ## Find a grid cell near a station
 
-Supply a position in degrees and check the distance to the nearest
+Give a position in degrees and check the distance to the nearest
 available centre. The file contains a small selection of cells. A closer
 cell may exist in the full archive.
 

@@ -70,7 +70,7 @@ zarr_select() with the same arguments to check the selected values."></head><bod
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
@@ -87,7 +87,7 @@ applies when a position occurs more than once.</p></dd>
 <dd><p>A list in storage order, with one entry per dimension. Use
 positive integer positions, a logical vector of the axis length, or
 <code>NULL</code> for all positions. Each combination of positions is selected.
-A named list may supply axes in any order and omit unrestricted axes.</p></dd>
+In a named list, give axes in any order and omit unrestricted axes.</p></dd>
 
 
 <dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
@@ -109,7 +109,7 @@ Values are returned in R column-major order. Masks must be complete.</p></dd>
     <p>The selection uses one-based indices and stored units. rzarr
 stages affected chunks together before publication. The list of selected
 positions must fit in memory. For a large rectangular edit use
-<code><a href="zarr_write.html">zarr_write()</a></code>. To edit a packed measurement, supply its integer code.</p>
+<code><a href="zarr_write.html">zarr_write()</a></code>. To edit a packed measurement, write its integer code.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

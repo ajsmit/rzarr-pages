@@ -127,12 +127,12 @@ The website provides the documentation and example files. The package
 source is in a private repository. If you have the source archive,
 install GDAL 3.11 or later with the Zarr driver and development headers.
 Sharded arrays require GDAL 3.13 or later. Install the R dependencies
-and use the local source archive supplied by the maintainer.
+and use the local source archive from the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.1.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
-the available compression libraries. The first tutorial uses the
-supplied data and works offline.
+the available compression libraries. The first tutorial uses the bundled
+data and works offline.

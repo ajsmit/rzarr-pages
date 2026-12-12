@@ -124,7 +124,7 @@ of the selected fields. Transfer blocks can be smaller than the chunks.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Supply a flat file with numeric variables. Import copies stored
+    <p>Use a flat file with numeric variables. Import copies stored
 values and retains scale factors, offsets, explicit fill codes, calendar
 attributes and global metadata. Coordinates use double precision.
 Byte, short, integer, float and double measurements retain their types.
@@ -133,6 +133,11 @@ Dimensions have their current lengths, including unlimited dimensions.
 Add auxiliary coordinates and bounds variables to <code>variables</code> by name.
 In R, ncdf4 lists dimensions in reverse file order. rzarr follows file
 order, so an R array obtained with ncdf4 may require <code><a href="https://rdrr.io/r/base/aperm.html" class="external-link">aperm()</a></code>.</p>
+<p>In a local format 3 store, each variable has a directory. For
+<code>wave_height</code>, the file <code>wave_height/zarr.json</code> describes the array
+and <code>wave_height/c/</code> contains the chunks. See
+<code><a href="../articles/terminology.html">vignette("terminology", package = "rzarr")</a></code> for an illustrated
+example using <code>waves.nc</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

@@ -5,11 +5,11 @@ arrive from storms far from the sampling site. How closely does the
 height of each wave component vary with local wind speed off western
 South Africa?
 
-The two NetCDF files supplied with rzarr contain six common locations at
-32 and 33 degrees south between 15 and 17 degrees east. We compare daily
-ERA5 wind speed at 10 m with WAVERYS wind sea and primary swell from 15
-February to 16 March 2020. The NetCDF guide describes the reanalyses and
-how AfrOCE sampled each grid.
+The two NetCDF files in rzarr contain six common locations at 32 and 33
+degrees south between 15 and 17 degrees east. We compare daily ERA5 wind
+speed at 10 m with WAVERYS wind sea and primary swell from 15 February
+to 16 March 2020. The NetCDF guide describes the reanalyses and how
+AfrOCE sampled each grid.
 
 ## Inspect a day at one location
 

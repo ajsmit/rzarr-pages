@@ -81,7 +81,7 @@ a spatial tile or daily event classification with heatwave3.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-variable">variable<a class="anchor" aria-label="anchor" href="#arg-variable"></a></dt>
@@ -101,7 +101,7 @@ of the same name. Spatial coordinates must be in geographic degrees.</p></dd>
 <dt id="arg-lon-range-lat-range">lon_range, lat_range<a class="anchor" aria-label="anchor" href="#arg-lon-range-lat-range"></a></dt>
 <dd><p>Optional inclusive coordinate bounds in the
 source longitude convention and degrees of latitude, respectively.
-Supply a lower and upper bound, even when the source latitude decreases.
+Give both bounds in ascending order, even when the source latitude decreases.
 Equal bounds select an exact coordinate. Omit a range to retain the full
 axis. Bounds that contain no grid centres raise an error.</p></dd>
 

@@ -94,7 +94,7 @@ on one machine. Network transfer between machines remains unmeasured.
 
 Completed tiles can be reused after an interruption. Keep the input
 stores unchanged and rerun the same tile numbers. To save a new
-multidimensional field, use `action = "compute"`, supply the variable
+multidimensional field, use `action = "compute"`, specify the variable
 name and units, then give
 [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
 a new destination. For events that can span a time boundary, divide the
@@ -174,7 +174,7 @@ NumPy arithmetic could also reduce that peak.
 measurements](https://ajsmit.github.io/rzarr-pages/data/matched-workers.zip).
 The files include the map data used above. Repeating the timings
 requires access to the AfrOCE regional OSTIA source. The monthly
-climatology supplied with the package cannot replace the daily records.
+climatology in the package cannot replace the daily records.
 
 ``` sh
 python prepare.py /path/to/regional/ostia/sst.zarr data

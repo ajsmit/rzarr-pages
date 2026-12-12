@@ -77,13 +77,13 @@ you collect, summarise or save a field.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-variables">variables<a class="anchor" aria-label="anchor" href="#arg-variables"></a></dt>
 <dd><p>Distinct numeric measurement names. By default include
-all variables except one-dimensional coordinates. Supply names when
-the group includes text or other unsupported data types.</p></dd>
+all variables except one-dimensional coordinates. Name the variables
+explicitly if the group includes text or other unsupported types.</p></dd>
 
 
 <dt id="arg-group">group<a class="anchor" aria-label="anchor" href="#arg-group"></a></dt>
@@ -97,13 +97,13 @@ labelled variable from <code><a href="zarr_read_variable.html">zarr_read_variabl
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Named selections such as <code>time = c("2020-03-01", "2020-03-07")</code>
-and <code>lat = -32</code>. For <code>zarr_isel()</code> supply positive one-based positions
+and <code>lat = -32</code>. For <code>zarr_isel()</code> give positive one-based positions
 or a logical vector of the current axis length.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
 <dd><p>With <code>"range"</code>, give one label or two inclusive bounds
-in ascending order. With <code>"exact"</code>, supply any distinct labels in the
+in ascending order. With <code>"exact"</code>, list distinct labels in the
 desired order. With <code>"nearest"</code>, match each position to the closest
 numeric coordinate or date, including endpoints outside the range.
 Ties use the first stored match in the current selection.</p></dd>

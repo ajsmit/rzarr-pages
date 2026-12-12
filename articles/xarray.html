@@ -227,8 +227,8 @@ delayed field must contain all dimensions of the other operand.</p>
 <div class="section level2">
 <h2 id="open-an-r-store-in-python">Open an R store in Python<a class="anchor" aria-label="anchor" href="#open-an-r-store-in-python"></a>
 </h2>
-<p>Import the supplied wave heights in R. Consolidate the metadata after
-creating all arrays. For a shared session, replace
+<p>Import the wave heights from <code>waves.nc</code> in R. Consolidate
+the metadata after creating all arrays. For a shared session, replace
 <code><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile()</a></code> with a new path visible to both processes, such
 as <code>"waves.zarr"</code>. Use the same path in Python.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
@@ -282,7 +282,7 @@ longitude and time makes the row order explicit in each language.</p>
 <p>R positions start at one and Python positions at zero. Coordinate
 bounds in rzarr are inclusive and specified from low to high even for
 descending latitude. In xarray, a label slice follows the order of the
-coordinate vector. For the supplied file use
+coordinate vector. For <code>waves.nc</code>, use
 <code>slice(-32, -33)</code> for latitude.</p>
 <p>Format 2 stores dimension names in <code>_ARRAY_DIMENSIONS</code>. A
 format 2 fill value may mask valid zeros. Use a null fill for a fully

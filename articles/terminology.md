@@ -37,8 +37,8 @@ distinguish places with no warm days from places with no observations.
 
 Consider the wave heights off western South Africa. The Global Ocean
 Waves Reanalysis (WAVERYS) combines observations with a model to
-estimate sea conditions. The example supplied with rzarr covers six
-locations at three-hour intervals from 15 February to 16 March 2020.
+estimate sea conditions. The example in rzarr covers six locations at
+three-hour intervals from 15 February to 16 March 2020.
 
 An **array** arranges values along one or more axes called
 **dimensions**. Here the axes are time, latitude and longitude.
@@ -97,7 +97,7 @@ In rzarr a **store** is a directory of arrays and their descriptions. A
 **group** organises related arrays within the store. The top level is
 the **root group**.
 
-Open the supplied file and write a temporary Zarr store. The `chunks`
+Open the example file and write a temporary Zarr store. The `chunks`
 argument gives the number of values along each dimension in the order
 time, latitude and longitude.
 
@@ -107,10 +107,81 @@ If you already have a Zarr store, use its path as `p` and start with
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `file`` ``<-`` `[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"waves"``)`\
+`folder`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)`\
+[`dir.create`](https://rdrr.io/r/base/files2.html)`(``folder``)`\
 `p`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`\
-`  ``file``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``,`\
-`  chunks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``time ``=`` ``8``, lat ``=`` ``2``, lon ``=`` ``3``)`\
+`  ``file``, `[`file.path`](https://rdrr.io/r/base/file.path.html)`(``folder``, ``"waves.zarr"``)``,`\
+`  format ``=`` ``3``, chunks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``time ``=`` ``8``, lat ``=`` ``2``, lon ``=`` ``3``)`\
 `)`
+
+### What does the store look like on disk?
+
+Open `waves.zarr` and you will see six folders and a file called
+`zarr.json`. Three contain the coordinates (`time`, `lat` and `lon`).
+Each of the other three contains one wave variable. In the diagram, a
+slash at the end of a name marks a folder. We have expanded
+`wave_height/` to show the files inside.
+
+![The title and source in waves.nc go into waves.zarr/zarr.json. Each
+coordinate and wave variable has a folder. Under wave_height, c/0/0/0
+contains 15 February and c/1/0/0 contains 16 February.
+](figures/terminology-directory.png)
+
+Contents of waves.nc and the corresponding Zarr format 3 directory.
+Selected paths show the first two days and the last day of the WAVERYS
+record in 2020.
+
+**`zarr.json`** is a text file. At the top level it records the dataset
+title and source. In `wave_height/` it gives the array dimensions, chunk
+sizes and units (metres).
+
+Where are the wave heights for 15 February? Start in `wave_height/` and
+open the `c/` folder. In this store, each file under `c/` contains one
+chunk. The three numbers in `c/0/0/0` give the chunk position along
+time, latitude and longitude, in that order. Zarr counts chunks from
+zero, so the first day is in `c/0/0/0`.
+
+The next day is in `c/1/0/0`. Only the first number changes because each
+chunk covers the whole grid. With one file per day, the 31 days of wave
+heights occupy 31 files.
+
+Use [`list.files()`](https://rdrr.io/r/base/list.files.html) to inspect
+the store from R. Set `recursive = TRUE` to include files in all the
+folders below `c/`.
+
+\
+[`list.files`](https://rdrr.io/r/base/list.files.html)`(``p``)`
+
+    ## [1] "lat"              "lon"              "swell_height"     "time"            
+    ## [5] "wave_height"      "wind_wave_height" "zarr.json"
+
+\
+[`list.files`](https://rdrr.io/r/base/list.files.html)`(`[`file.path`](https://rdrr.io/r/base/file.path.html)`(``p``, ``"wave_height"``)``)`
+
+    ## [1] "c"         "zarr.json"
+
+\
+`days`` ``<-`` `[`list.files`](https://rdrr.io/r/base/list.files.html)`(`[`file.path`](https://rdrr.io/r/base/file.path.html)`(``p``, ``"wave_height"``, ``"c"``)``, recursive ``=`` ``TRUE``)`\
+[`length`](https://rdrr.io/r/base/length.html)`(``days``)`
+
+    ## [1] 31
+
+We can now retrieve the wave height marked in orange on the map. R
+counts from one. The observation at 09:00 UTC on 15 February was the
+fourth in time, at the first latitude and second longitude. Give these
+positions to `start` and request one value along each dimension with
+`count`.
+
+\
+[`zarr_read`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)`(``p``, ``"wave_height"``, start ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4``, ``1``, ``2``)``, count ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``1``, ``1``)``)`
+
+    ## , , 1
+    ## 
+    ##      [,1]
+    ## [1,] 2.31
+
+The result is 2.31 m. Although we requested a single value, rzarr reads
+the chunk for 15 February to extract that measurement.
 
 ## Count the times when local waves were higher
 
@@ -347,7 +418,7 @@ and Zarr-Python follow the stored axis order for this array.
     ## [1] 2.31
 
 The R package **ncdf4** reads NetCDF files directly. Check the order
-before supplying positions to
+before passing positions to
 [`ncdf4::ncvar_get()`](https://rdrr.io/pkg/ncdf4/man/ncvar_get.html).
 For this file, `ncdf4` presents longitude first and time last. The
 `count` vector requests a single value along each dimension.
@@ -451,9 +522,9 @@ to inspect the stored numbers. Use
 [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md)
 for physical quantities such as metres or degrees Celsius.
 
-A **fill value** supplies a value for an unwritten position. A **missing
-value** marks an unavailable observation. A zero can also be a real
-measurement.
+A **fill value** is the value returned for an unwritten position. A
+**missing value** marks an unavailable observation. A zero can also be a
+real measurement.
 
 The Climate and Forecast (CF) conventions describe how to convert stored
 codes to measurements. Identify missing codes before multiplying by

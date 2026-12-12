@@ -91,7 +91,7 @@ that overlap the requested block.</p>
 <div class="section level2">
 <h2 id="inspect-the-gdal-backend">Inspect the GDAL backend<a class="anchor" aria-label="anchor" href="#inspect-the-gdal-backend"></a>
 </h2>
-<p>The linked GDAL library supplies the Zarr driver. Check its version
+<p>The linked GDAL library provides the Zarr driver. Check its version
 and compression methods before opening a store from another system.
 AfrOCE’s OSTIA data use Blosc with LZ4. NetCDF export also uses the R
 package ncdf4.</p>
@@ -221,7 +221,7 @@ rzarr uses the xarray convention for dimension names.</p>
 <span><span class="co">## [1,]  NaN  NaN  NaN</span></span>
 <span><span class="co">## [2,]   16   17   18</span></span></code></pre>
 <p>The first row retains the fill value. The second contains the three
-supplied temperatures. Axis positions have the same meaning in R and
+temperatures we wrote. Axis positions have the same meaning in R and
 Python even though the two languages typically store arrays in different
 memory orders.</p>
 </div>

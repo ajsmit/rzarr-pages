@@ -42,7 +42,7 @@ do estimates with a missing contributor. An exact match uses only the
 matching value. Linear interpolation across several dimensions proceeds
 one axis at a time. Choose intervals with adequate sampling since the
 calculation can span gaps between recorded dates. For model calendars,
-supply numeric coordinates in the original units.
+use numeric coordinates in the original units.
 
 ## See also
 

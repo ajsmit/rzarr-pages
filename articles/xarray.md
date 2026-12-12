@@ -48,8 +48,8 @@ contain all dimensions of the other operand.
 
 ## Open an R store in Python
 
-Import the supplied wave heights in R. Consolidate the metadata after
-creating all arrays. For a shared session, replace
+Import the wave heights from `waves.nc` in R. Consolidate the metadata
+after creating all arrays. For a shared session, replace
 [`tempfile()`](https://rdrr.io/r/base/tempfile.html) with a new path
 visible to both processes, such as `"waves.zarr"`. Use the same path in
 Python.
@@ -109,8 +109,7 @@ longitude and time makes the row order explicit in each language.
 R positions start at one and Python positions at zero. Coordinate bounds
 in rzarr are inclusive and specified from low to high even for
 descending latitude. In xarray, a label slice follows the order of the
-coordinate vector. For the supplied file use `slice(-32, -33)` for
-latitude.
+coordinate vector. For `waves.nc`, use `slice(-32, -33)` for latitude.
 
 Format 2 stores dimension names in `_ARRAY_DIMENSIONS`. A format 2 fill
 value may mask valid zeros. Use a null fill for a fully populated

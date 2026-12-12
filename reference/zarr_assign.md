@@ -14,7 +14,7 @@ zarr_assign(store, name, value, index = NULL, points = NULL, mask = NULL)
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:
@@ -31,8 +31,8 @@ zarr_assign(store, name, value, index = NULL, points = NULL, mask = NULL)
 
   A list in storage order, with one entry per dimension. Use positive
   integer positions, a logical vector of the axis length, or `NULL` for
-  all positions. Each combination of positions is selected. A named list
-  may supply axes in any order and omit unrestricted axes.
+  all positions. Each combination of positions is selected. In a named
+  list, give axes in any order and omit unrestricted axes.
 
 - points:
 
@@ -54,7 +54,7 @@ The selection uses one-based indices and stored units. rzarr stages
 affected chunks together before publication. The list of selected
 positions must fit in memory. For a large rectangular edit use
 [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md).
-To edit a packed measurement, supply its integer code.
+To edit a packed measurement, write its integer code.
 
 ## See also
 

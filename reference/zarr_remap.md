@@ -48,7 +48,7 @@ zarr_remap(
 
   Coordinate reference systems recognised by GDAL, such as `"EPSG:4326"`
   for degrees and `"EPSG:32733"` for metres in WGS 84 / UTM zone 33S.
-  Supply horizontal coordinates in x, y order.
+  Give horizontal coordinates in x, y order.
 
 - out_axes:
 

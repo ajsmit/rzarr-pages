@@ -1,6 +1,6 @@
 # Resize the dimensions of a stored array
 
-Reserve new positions along one or more axes without supplying
+Reserve new positions along one or more axes without writing
 observations. To populate a new region, use
 [`zarr_write()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_write.md)
 with its one-based starting position. Inspect the new extent with
@@ -16,7 +16,7 @@ zarr_resize(store, name, shape, shrink = FALSE)
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:

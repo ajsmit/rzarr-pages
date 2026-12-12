@@ -15,7 +15,7 @@ zarr_rechunk(store, name, destination, chunks, block_cells = 1000000L)
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - destination:

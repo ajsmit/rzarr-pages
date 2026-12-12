@@ -25,7 +25,7 @@ An object of class `list` of length 3.
 
 ## Source
 
-Deterministic simulation supplied with rzarr.
+Deterministic simulation included in rzarr.
 
 ## See also
 

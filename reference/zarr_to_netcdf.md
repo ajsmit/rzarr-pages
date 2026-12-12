@@ -1,6 +1,6 @@
 # Export Zarr variables or a daily heatwave3 grid to NetCDF
 
-Supply `variables` for a general export in storage order. To run several
+Set `variables` for a general export in storage order. To run several
 heatwave analyses, use `variable` for a daily grid in degrees Celsius.
 The output path becomes visible after the export finishes.
 
@@ -25,7 +25,7 @@ zarr_to_netcdf(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - file:
@@ -49,8 +49,8 @@ zarr_to_netcdf(
 - lon_range, lat_range:
 
   Optional inclusive coordinate bounds in the source longitude
-  convention and degrees of latitude, respectively. Supply a lower and
-  upper bound, even when the source latitude decreases. Equal bounds
+  convention and degrees of latitude, respectively. Give both bounds in
+  ascending order, even when the source latitude decreases. Equal bounds
   select an exact coordinate. Omit a range to retain the full axis.
   Bounds that contain no grid centres raise an error.
 

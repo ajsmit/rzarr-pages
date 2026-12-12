@@ -84,7 +84,7 @@ calculation updates a running statistic for each output position.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>A store path, open store or <code><a href="zarr_lazy.html">zarr_lazy()</a></code> expression.
-For an expression, omit <code>variable</code> and supply <code>along</code> by name.
+For an expression, omit <code>variable</code> and pass <code>along</code> by name.
 The calculation applies the operations to each value in memory.</p></dd>
 
 
@@ -111,7 +111,7 @@ measurement makes the result missing. Counts always exclude missing data.</p></d
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
-<dd><p>Optional <code>"day"</code>, <code>"month"</code> or <code>"year"</code>. Supply a single
+<dd><p>Optional <code>"day"</code>, <code>"month"</code> or <code>"year"</code>. Specify a single
 time dimension in <code>along</code>. Groups start at midnight UTC on the first
 date of the period. Only periods present in the record are returned.</p></dd>
 

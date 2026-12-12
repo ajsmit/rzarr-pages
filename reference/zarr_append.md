@@ -14,7 +14,7 @@ zarr_append(store, name, value, along, expected_length = NULL)
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:
@@ -24,7 +24,7 @@ zarr_append(store, name, value, along, expected_length = NULL)
 - value:
 
   Values in storage order with the same shape on the other axes. For
-  several arrays, supply a list in the same order as `name`.
+  several arrays, pass a list in the same order as `name`.
 
 - along:
 
@@ -32,8 +32,8 @@ zarr_append(store, name, value, along, expected_length = NULL)
 
 - expected_length:
 
-  Optional length of the axis before appending. Supply the original
-  length when retrying a request to prevent a duplicate append.
+  Optional length of the axis before appending. Give the original length
+  when retrying a request to prevent a duplicate append.
 
 ## Value
 
@@ -41,7 +41,7 @@ The store path, invisibly.
 
 ## Details
 
-Supply all arrays that should grow together, including any coordinate
+Include all arrays that should grow together, including any coordinate
 array. Each must have the same initial length and grow by the same
 number of positions. Only the specified arrays grow. rzarr stages
 affected chunks and metadata and refreshes consolidated indices. After

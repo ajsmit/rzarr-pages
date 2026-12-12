@@ -83,7 +83,7 @@ positions marked <code>TRUE</code>.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
@@ -94,7 +94,7 @@ store, supply a new path in an existing parent directory.</p></dd>
 <dd><p>A list in storage order, with one entry per dimension. Use
 positive integer positions, a logical vector of the axis length, or
 <code>NULL</code> for all positions. Each combination of positions is selected.
-A named list may supply axes in any order and omit unrestricted axes.</p></dd>
+In a named list, give axes in any order and omit unrestricted axes.</p></dd>
 
 
 <dt id="arg-points">points<a class="anchor" aria-label="anchor" href="#arg-points"></a></dt>
@@ -123,7 +123,7 @@ equal the numbers of selected positions. For <code>points</code>, result element
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Supply exactly one selection. Positions start at one. Reads are
+    <p>Choose one selection method. Positions start at one. Reads are
 grouped by source chunk and retain the requested order. For regularly
 spaced samples, <code><a href="zarr_read.html">zarr_read()</a></code> also accepts a step along each axis.</p>
     </div>

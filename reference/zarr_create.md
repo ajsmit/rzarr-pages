@@ -13,7 +13,7 @@ zarr_create(store, format = 3L, attributes = list())
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - format:
@@ -37,8 +37,8 @@ to add an array.
 
 ## Details
 
-New nodes cannot replace existing nodes. Supply attributes at creation
-or edit the attributes later with
+New nodes cannot replace existing nodes. Set attributes at creation or
+edit the attributes later with
 [`zarr_set_attrs()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_set_attrs.md).
 Create all child nodes before calling
 [`zarr_consolidate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md).

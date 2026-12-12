@@ -29,12 +29,12 @@ zarr_heatwaves(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - baseline:
 
-  Two inclusive dates as `Date` objects or ISO strings. Supply complete
+  Two inclusive dates as `Date` objects or ISO strings. Choose complete
   calendar years within the selected record. A minimum of three years is
   required. Use a long reference period when available.
 
@@ -55,8 +55,8 @@ zarr_heatwaves(
 - lon_range, lat_range:
 
   Optional inclusive coordinate bounds in the source longitude
-  convention and degrees of latitude, respectively. Supply a lower and
-  upper bound, even when the source latitude decreases. Equal bounds
+  convention and degrees of latitude, respectively. Give both bounds in
+  ascending order, even when the source latitude decreases. Equal bounds
   select an exact coordinate. Omit a range to retain the full axis.
   Bounds that contain no grid centres raise an error.
 

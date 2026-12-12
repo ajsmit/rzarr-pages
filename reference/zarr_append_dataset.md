@@ -30,12 +30,12 @@ zarr_append_variable(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - values:
 
-  Named list of new numeric arrays. Supply unpacked values in each
+  Named list of new numeric arrays. Pass unpacked values in each
   variable's units and storage order. Retain every singleton axis.
 
 - along:

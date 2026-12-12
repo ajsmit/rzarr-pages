@@ -13,21 +13,21 @@ zarr_cell_area(lon, lat)
 
 - lon, lat:
 
-  Numeric longitude and latitude centres in degrees. Supply at least two
+  Numeric longitude and latitude centres in degrees. Give at least two
   centres in strictly increasing or decreasing order along each
   dimension. Unwrap longitudes across the date line first.
 
 ## Value
 
 A matrix of square kilometres, with latitudes in rows and longitudes in
-columns in the supplied order.
+columns in the original order.
 
 ## Details
 
 Cell boundaries lie midway between adjacent centres. The first and last
 cells extend half a spacing beyond their centres, up to the poles. Areas
 refer to a sphere of radius 6371.0088 km. For measured cell boundaries
-or irregular meshes use the areas supplied with the data.
+or irregular meshes, use the original cell areas.
 
 ## See also
 

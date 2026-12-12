@@ -18,14 +18,14 @@ zarr_isel(x, ...)
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - variables:
 
   Distinct numeric measurement names. By default include all variables
-  except one-dimensional coordinates. Supply names when the group
-  includes text or other unsupported data types.
+  except one-dimensional coordinates. Name the variables explicitly if
+  the group includes text or other unsupported types.
 
 - group:
 
@@ -41,16 +41,16 @@ zarr_isel(x, ...)
 - ...:
 
   Named selections such as `time = c("2020-03-01", "2020-03-07")` and
-  `lat = -32`. For `zarr_isel()` supply positive one-based positions or
-  a logical vector of the current axis length.
+  `lat = -32`. For `zarr_isel()` give positive one-based positions or a
+  logical vector of the current axis length.
 
 - method:
 
   With `"range"`, give one label or two inclusive bounds in ascending
-  order. With `"exact"`, supply any distinct labels in the desired
-  order. With `"nearest"`, match each position to the closest numeric
-  coordinate or date, including endpoints outside the range. Ties use
-  the first stored match in the current selection.
+  order. With `"exact"`, list distinct labels in the desired order. With
+  `"nearest"`, match each position to the closest numeric coordinate or
+  date, including endpoints outside the range. Ties use the first stored
+  match in the current selection.
 
 ## Value
 

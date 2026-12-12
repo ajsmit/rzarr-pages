@@ -83,7 +83,7 @@
     
 <p>Use <code><a href="../reference/zarr_heatwaves.html">zarr_heatwaves()</a></code> for a table of events directly from
 daily Zarr temperatures. The heatwave3 package provides two additional
-workflows. To estimate a climatology and report complete events, supply
+workflows. To estimate a climatology and report complete events, pass
 the temperature record and baseline dates to <code><a href="../reference/zarr_detect.html">zarr_detect()</a></code>.
 For daily classification with an existing climatology, read a spatial
 subset into memory and pass the aligned arrays to
@@ -118,8 +118,8 @@ interface below.</p>
 <h2 id="calculate-a-climatology-and-detect-events">Calculate a climatology and detect events<a class="anchor" aria-label="anchor" href="#calculate-a-climatology-and-detect-events"></a>
 </h2>
 <p>The <a href="https://doi.org/10.5067/GHOST-4RM02" class="external-link">UK Met Office OSTIA
-analysis</a> provides daily foundation sea-surface temperature. AfrOCE
-supplied a complete series for a grid footprint centred on 33.025
+analysis</a> provides daily foundation sea-surface temperature. We
+obtained a complete series from AfrOCE for a grid cell centred on 33.025
 degrees south and 16.975 degrees east. We use 1991 to 2020 for the
 climatology and retain the subsequent year for comparison. The separate
 simulation <code>sst_grid</code> in the package tests event detection
@@ -269,9 +269,10 @@ version.</p>
 The daily array interface already accepts time-first arrays. A
 corresponding full-analysis function could accept a temperature array,
 dates, longitude, latitude and baseline dates, then call the existing
-climatology and event routines. rzarr could supply each tile from Zarr.
-This would remove the temporary NetCDF input and allow full event
-metrics to use the same method as file-based detection.</p>
+climatology and event routines. rzarr could read each tile from Zarr and
+pass the values to heatwave3. This would remove the temporary NetCDF
+input and allow full event metrics to use the same method as file-based
+detection.</p>
 <p><strong>Match climatology to dates and grid coordinates in one public
 function.</strong> The current daily array interface requires seasonal
 means and thresholds that have already been matched to each day. A

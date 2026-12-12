@@ -1,6 +1,6 @@
 # Append daily temperature fields and their dates
 
-Add observations to an existing daily archive. Supply physical
+Add observations to an existing daily archive. Pass physical
 temperatures in degrees Celsius even when the source uses kelvin or
 packed integers. Obtain the required coordinate vectors from
 [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md).
@@ -25,7 +25,7 @@ zarr_append_temperature(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - dates:
@@ -59,7 +59,7 @@ zarr_append_temperature(
 - extra:
 
   Named list of additional arrays in the group that share the time
-  dimension. Supply their stored values in their original axis order.
+  dimension. Pass their stored values in their original axis order.
 
 ## Value
 

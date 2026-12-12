@@ -27,7 +27,7 @@ zarr_reduce(
 
   A store path, open store or
   [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
-  expression. For an expression, omit `variable` and supply `along` by
+  expression. For an expression, omit `variable` and pass `along` by
   name. The calculation applies the operations to each value in memory.
 
 - variable:
@@ -55,7 +55,7 @@ zarr_reduce(
 
 - by:
 
-  Optional `"day"`, `"month"` or `"year"`. Supply a single time
+  Optional `"day"`, `"month"` or `"year"`. Specify a single time
   dimension in `along`. Groups start at midnight UTC on the first date
   of the period. Only periods present in the record are returned.
 

@@ -13,7 +13,7 @@ zarr_set_attrs(store, name = "", attributes = list(), remove = character())
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:
@@ -35,10 +35,10 @@ The store path, invisibly. Inspect the result with
 
 ## Details
 
-Supply a named list such as `list(units = "kelvin")`. Each entry
-replaces the full value at that key, including a nested object. Use
+Pass a named list such as `list(units = "kelvin")`. Each entry replaces
+the full value at that key, including a nested object. Use
 [`I()`](https://rdrr.io/r/base/AsIs.html) for a length-one JSON array.
-Supply different names to `attributes` and `remove`. Changing units or
+Use different names to `attributes` and `remove`. Changing units or
 packing attributes alters how software interprets existing values. The
 stored numbers stay the same.
 

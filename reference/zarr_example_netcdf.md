@@ -1,6 +1,6 @@
 # Locate the AfrOCE example NetCDF files
 
-Use the supplied ocean analyses and reanalyses for offline practice with
+Use the ocean analyses and reanalyses in rzarr for offline practice with
 [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
 These are estimates for grid cells off western South Africa. A point
 request selects a cell in each source grid.

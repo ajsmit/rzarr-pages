@@ -73,7 +73,7 @@ different arrays. A coordinate vector can be one of the appended arrays.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
@@ -82,7 +82,7 @@ store, supply a new path in an existing parent directory.</p></dd>
 
 <dt id="arg-value">value<a class="anchor" aria-label="anchor" href="#arg-value"></a></dt>
 <dd><p>Values in storage order with the same shape on the other axes.
-For several arrays, supply a list in the same order as <code>name</code>.</p></dd>
+For several arrays, pass a list in the same order as <code>name</code>.</p></dd>
 
 
 <dt id="arg-along">along<a class="anchor" aria-label="anchor" href="#arg-along"></a></dt>
@@ -90,7 +90,7 @@ For several arrays, supply a list in the same order as <code>name</code>.</p></d
 
 
 <dt id="arg-expected-length">expected_length<a class="anchor" aria-label="anchor" href="#arg-expected-length"></a></dt>
-<dd><p>Optional length of the axis before appending. Supply
+<dd><p>Optional length of the axis before appending. Give
 the original length when retrying a request to prevent a duplicate append.</p></dd>
 
 </dl></div>
@@ -100,7 +100,7 @@ the original length when retrying a request to prevent a duplicate append.</p></
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Supply all arrays that should grow together, including any
+    <p>Include all arrays that should grow together, including any
 coordinate array. Each must have the same initial length and grow by the
 same number of positions. Only the specified arrays grow.
 rzarr stages affected chunks and metadata and refreshes consolidated

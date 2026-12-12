@@ -87,12 +87,12 @@ For the full set of heatwave3 file products use <code><a href="zarr_detect.html"
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-baseline">baseline<a class="anchor" aria-label="anchor" href="#arg-baseline"></a></dt>
 <dd><p>Two inclusive dates as <code>Date</code> objects or ISO strings.
-Supply complete calendar years within the selected record. A minimum
+Choose complete calendar years within the selected record. A minimum
 of three years is required. Use a long reference period when available.</p></dd>
 
 
@@ -113,7 +113,7 @@ of the same name. Spatial coordinates must be in geographic degrees.</p></dd>
 <dt id="arg-lon-range-lat-range">lon_range, lat_range<a class="anchor" aria-label="anchor" href="#arg-lon-range-lat-range"></a></dt>
 <dd><p>Optional inclusive coordinate bounds in the
 source longitude convention and degrees of latitude, respectively.
-Supply a lower and upper bound, even when the source latitude decreases.
+Give both bounds in ascending order, even when the source latitude decreases.
 Equal bounds select an exact coordinate. Omit a range to retain the full
 axis. Bounds that contain no grid centres raise an error.</p></dd>
 

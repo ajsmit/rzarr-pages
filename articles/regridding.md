@@ -4,13 +4,12 @@ How does the difference between summer and winter sea-surface
 temperature vary across the ocean west of the Cape? Does a coarser grid
 preserve the regional mean and the range of local contrasts?
 
-The monthly [OSTIA analysis](https://doi.org/10.5067/GHOST-4RM02)
-supplied with rzarr covers 14 to 17.2 degrees east and 37 to 33.8
-degrees south. Each cell contains the mean of all daily foundation
-temperatures for the same calendar month from 1991 to 2020. We compare
-February with August. The difference describes two months of the
-seasonal cycle. It excludes variability between years and within each
-month.
+The monthly [OSTIA analysis](https://doi.org/10.5067/GHOST-4RM02) in
+rzarr covers 14 to 17.2 degrees east and 37 to 33.8 degrees south. Each
+cell contains the mean of all daily foundation temperatures for the same
+calendar month from 1991 to 2020. We compare February with August. The
+difference describes two months of the seasonal cycle. It excludes
+variability between years and within each month.
 
 ## Compare the same area at two resolutions
 
@@ -162,10 +161,10 @@ Distance to each OSTIA centre and February minus August temperature at a
 northing of 6,100,000 m. {.table}
 
 On a curvilinear ocean model grid, longitude and latitude can both vary
-along a row. Supply the model’s two matrices as `source_x` and
-`source_y` and identify the row and column dimensions with
-`axes = c("j", "i")`. A nearby centre can lie across a peninsula. Check
-the grid geometry and the land mask before comparing coastal stations.
+along a row. Pass the model’s two matrices as `source_x` and `source_y`
+and identify the row and column dimensions with `axes = c("j", "i")`. A
+nearby centre can lie across a peninsula. Check the grid geometry and
+the land mask before comparing coastal stations.
 
 ## Process one map at a time
 

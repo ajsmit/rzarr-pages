@@ -3,8 +3,7 @@
 Calculate the unweighted arithmetic mean of an entire numeric variable
 without constructing an R array. Use
 [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md)
-for separate series or for statistics that need a user-supplied
-function.
+for separate series or for statistics that need a custom function.
 
 ## Usage
 
@@ -23,7 +22,7 @@ zarr_mean(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:

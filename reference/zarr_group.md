@@ -2,10 +2,10 @@
 
 Use
 [`zarr_create()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md)
-to create the store first. Supply a path such as `"ocean/surface"` to
+to create the store first. Choose a path such as `"ocean/surface"` to
 create nested groups. Missing parents are created as empty groups. The
-supplied attributes apply to the final group. A group path must use
-relative names separated by forward slashes.
+attributes apply to the final group. A group path must use relative
+names separated by forward slashes.
 
 ## Usage
 
@@ -17,7 +17,7 @@ zarr_group(store, name, attributes = list())
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:

@@ -70,7 +70,7 @@ to the arrays and groups created beneath the root.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-format">format<a class="anchor" aria-label="anchor" href="#arg-format"></a></dt>
@@ -90,7 +90,7 @@ length-one vector in <code><a href="https://rdrr.io/r/base/AsIs.html" class="ext
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>New nodes cannot replace existing nodes. Supply attributes at
+    <p>New nodes cannot replace existing nodes. Set attributes at
 creation or edit the attributes later with <code><a href="zarr_set_attrs.html">zarr_set_attrs()</a></code>. Create
 all child nodes before calling <code><a href="zarr_consolidate.html">zarr_consolidate()</a></code>. Within a consolidated
 group you can still write values, grow arrays and edit attributes.

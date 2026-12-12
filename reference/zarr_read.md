@@ -1,7 +1,7 @@
 # Read a rectangular block from a Zarr array
 
-Read the whole array or regularly spaced positions along each axis.
-Supply vectors in the order returned by
+Read the whole array or regularly spaced positions along each axis. Pass
+vectors in the order returned by
 [`zarr_info()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_info.md).
 For a set of stations or irregularly spaced indices, use
 [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md).
@@ -23,7 +23,7 @@ zarr_read(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:

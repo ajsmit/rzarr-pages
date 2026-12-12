@@ -1,6 +1,6 @@
 # Extract station series from a gridded variable
 
-Extract paired grid positions over a common date interval. Supply cell
+Extract paired grid positions over a common date interval. Give cell
 indices from the source coordinate arrays. To extract every cell in a
 geographic rectangle, use
 [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md).
@@ -25,7 +25,7 @@ zarr_read_stations(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - cells:
@@ -54,7 +54,7 @@ zarr_read_stations(
 - stations:
 
   Data frame with `lat` and `lon` in degrees and an optional `station`
-  column. Supply either `stations` or `cells`.
+  column. Specify either `stations` or `cells`.
 
 - method:
 

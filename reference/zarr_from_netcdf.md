@@ -69,16 +69,22 @@ The new store path, invisibly. Export with
 
 ## Details
 
-Supply a flat file with numeric variables. Import copies stored values
-and retains scale factors, offsets, explicit fill codes, calendar
-attributes and global metadata. Coordinates use double precision. Byte,
-short, integer, float and double measurements retain their types. Select
+Use a flat file with numeric variables. Import copies stored values and
+retains scale factors, offsets, explicit fill codes, calendar attributes
+and global metadata. Coordinates use double precision. Byte, short,
+integer, float and double measurements retain their types. Select
 variables explicitly to exclude text or unsupported types. Dimensions
 have their current lengths, including unlimited dimensions. Add
 auxiliary coordinates and bounds variables to `variables` by name. In R,
 ncdf4 lists dimensions in reverse file order. rzarr follows file order,
 so an R array obtained with ncdf4 may require
 [`aperm()`](https://rdrr.io/r/base/aperm.html).
+
+In a local format 3 store, each variable has a directory. For
+`wave_height`, the file `wave_height/zarr.json` describes the array and
+`wave_height/c/` contains the chunks. See
+[`vignette("terminology", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
+for an illustrated example using `waves.nc`.
 
 ## See also
 

@@ -163,7 +163,7 @@ on one machine. Network transfer between machines remains
 unmeasured.</p>
 <p>Completed tiles can be reused after an interruption. Keep the input
 stores unchanged and rerun the same tile numbers. To save a new
-multidimensional field, use <code>action = "compute"</code>, supply the
+multidimensional field, use <code>action = "compute"</code>, specify the
 variable name and units, then give <code><a href="../reference/zarr_plan.html">zarr_finish()</a></code> a new
 destination. For events that can span a time boundary, divide the region
 spatially and retain the complete time axis at each location.</p>
@@ -397,8 +397,8 @@ NumPy arithmetic could also reduce that peak.</p>
 <p><a href="../data/matched-workers.zip">Download the scripts, map
 counts and individual measurements</a>. The files include the map data
 used above. Repeating the timings requires access to the AfrOCE regional
-OSTIA source. The monthly climatology supplied with the package cannot
-replace the daily records.</p>
+OSTIA source. The monthly climatology in the package cannot replace the
+daily records.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="ex">python</span> prepare.py /path/to/regional/ostia/sst.zarr data</span>
 <span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="ex">python</span> compare.py data /path/to/lib-2.0.0 /path/to/lib-2.1.0 <span class="op">&gt;</span> rerun.csv</span>
 <span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="ex">Rscript</span> coast.R data/coast.zarr rerun-map.csv</span></code></pre></div>

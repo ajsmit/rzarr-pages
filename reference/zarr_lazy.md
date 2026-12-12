@@ -28,7 +28,7 @@ zarr_compute(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - variable:
@@ -59,7 +59,7 @@ zarr_compute(
 
 - destination:
 
-  New format 3 store. Supply a path in an existing directory.
+  New format 3 store. Choose a path in an existing directory.
 
 - name:
 

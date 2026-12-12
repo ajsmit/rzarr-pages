@@ -57,7 +57,7 @@ time series.
 ## Compare the same data and computations
 
 The [UK Met Office OSTIA analysis](https://doi.org/10.5067/GHOST-4RM02)
-from AfrOCE supplied 11,323 consecutive daily fields from 1 January 1991
+from AfrOCE covers 11,323 consecutive daily fields from 1 January 1991
 to 31 December 2021. We selected 64 by 64 centres between 37 and 33.8
 degrees south and 14 and 17.2 degrees east. The grid spacing is 0.05
 degrees. All 46,379,008 sea-surface temperatures were finite. A complete
@@ -164,7 +164,7 @@ different result.
 
 ## Run a smaller comparison on your computer
 
-The supplied single-cell time series covers the same dates. The small
+The single-cell time series in rzarr covers the same dates. The small
 example illustrates the calls and includes opening the files. Its
 timings will differ from the larger grid. Use several repetitions for a
 local comparison.
@@ -237,7 +237,7 @@ The compiled
 in rzarr 1.3.0 retains single precision during transfer and sums the
 values in double precision. For ordinary Zstandard chunks in format 3,
 GDAL can decompress directly into the calculation buffer. The same codec
-can supply a three-dimensional tile within a single chunk. Each worker
+can decode a three-dimensional tile from a single chunk. Each worker
 uses an independent GDAL dataset. A second layout reduces the spatial
 size of each chunk to 4 by 4 cells. Both layouts contain the full 11,323
 days per chunk.

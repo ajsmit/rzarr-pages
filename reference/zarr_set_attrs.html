@@ -70,7 +70,7 @@ the empty path for attributes that describe the entire archive.</p>
 
 <dl><dt id="arg-store">store<a class="anchor" aria-label="anchor" href="#arg-store"></a></dt>
 <dd><p>Local directory containing a Zarr store. When creating a
-store, supply a new path in an existing parent directory.</p></dd>
+store, choose a new path in an existing parent directory.</p></dd>
 
 
 <dt id="arg-name">name<a class="anchor" aria-label="anchor" href="#arg-name"></a></dt>
@@ -91,9 +91,9 @@ store, supply a new path in an existing parent directory.</p></dd>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Supply a named list such as <code>list(units = "kelvin")</code>. Each
+    <p>Pass a named list such as <code>list(units = "kelvin")</code>. Each
 entry replaces the full value at that key, including a nested object.
-Use <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> for a length-one JSON array. Supply different names to
+Use <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> for a length-one JSON array. Use different names to
 <code>attributes</code> and <code>remove</code>. Changing units or packing attributes alters
 how software interprets existing values. The stored numbers stay the same.</p>
     </div>

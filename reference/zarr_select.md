@@ -22,7 +22,7 @@ zarr_select(
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, supply
+  Local directory containing a Zarr store. When creating a store, choose
   a new path in an existing parent directory.
 
 - name:
@@ -33,8 +33,8 @@ zarr_select(
 
   A list in storage order, with one entry per dimension. Use positive
   integer positions, a logical vector of the axis length, or `NULL` for
-  all positions. Each combination of positions is selected. A named list
-  may supply axes in any order and omit unrestricted axes.
+  all positions. Each combination of positions is selected. In a named
+  list, give axes in any order and omit unrestricted axes.
 
 - points:
 
@@ -63,7 +63,7 @@ corresponds to row `i`. A mask follows the order of
 
 ## Details
 
-Supply exactly one selection. Positions start at one. Reads are grouped
+Choose one selection method. Positions start at one. Reads are grouped
 by source chunk and retain the requested order. For regularly spaced
 samples,
 [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)

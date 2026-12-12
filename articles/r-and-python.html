@@ -116,7 +116,7 @@ once and then provides methods on that object.</p>
 </tr>
 <tr class="even">
 <td align="left">Open an existing group for inspection</td>
-<td align="left">Supply <code>p</code> to <code><a href="../reference/zarr_info.html">zarr_info()</a></code> or
+<td align="left">Pass <code>p</code> to <code><a href="../reference/zarr_info.html">zarr_info()</a></code> or
 <code><a href="../reference/zarr_list.html">zarr_list()</a></code>
 </td>
 <td align="left"><code>g = zarr.open_group(p, mode="r")</code></td>
@@ -173,7 +173,7 @@ and <code>attributes</code>
 the same shape and chunk lengths in both languages. In format 3,
 dimension names belong to the array metadata. In format 2, rzarr writes
 the xarray attribute <code>_ARRAY_DIMENSIONS</code>. A Python
-application creating a format 2 array can supply that attribute
+application creating a format 2 array can set that attribute
 explicitly.</p>
 <p>The examples create four days of measurements from three stations.
 Row two contains 4, 5 and 6. Filling the R matrix by row gives both
@@ -273,7 +273,7 @@ array</td>
 </table>
 <p>Choose independent indices to obtain a rectangular array, even when
 positions are irregular. Choose pairs to obtain one value per
-observation, in the supplied order. Both methods retain repeated
+observation, in the original order. Both methods retain repeated
 positions. With a full-array mask, R traverses the first axis fastest
 and NumPy traverses the last axis fastest. Specify pairs when the order
 of a cross-language result is important. Use <code><a href="../reference/zarr_assign.html">zarr_assign()</a></code>
@@ -429,8 +429,8 @@ and third-party codecs. <a href="https://gdal.org/en/stable/drivers/raster/zarr.
 driver</a></p>
 <p>The daily-temperature functions apply Climate and Forecast (CF)
 metadata and check the grid before analysis. These operations are above
-the array interface in either language. In Python, xarray supplies
-labelled coordinates and CF decoding.</p>
+the array interface in either language. In Python, xarray associates
+values with labelled coordinates and decodes CF metadata.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -457,7 +457,7 @@ followed by coordinate selection, axis ordering and unit checks</td>
 <tr class="even">
 <td align="left">Extract time series for paired cells</td>
 <td align="left"><code>zarr_read_stations(store, cells, date_range = dates)</code></td>
-<td align="left">Supply latitude and longitude indexers with a shared
+<td align="left">Pass latitude and longitude indexers with a shared
 station dimension to xarray’s <code>isel()</code>
 </td>
 </tr>

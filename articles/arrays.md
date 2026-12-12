@@ -11,7 +11,7 @@ that overlap the requested block.
 
 ## Inspect the GDAL backend
 
-The linked GDAL library supplies the Zarr driver. Check its version and
+The linked GDAL library provides the Zarr driver. Check its version and
 compression methods before opening a store from another system. AfrOCE’s
 OSTIA data use Blosc with LZ4. NetCDF export also uses the R package
 ncdf4.
@@ -150,7 +150,7 @@ uses the xarray convention for dimension names.
     ## [2,]   16   17   18
 
 The first row retains the fill value. The second contains the three
-supplied temperatures. Axis positions have the same meaning in R and
+temperatures we wrote. Axis positions have the same meaning in R and
 Python even though the two languages typically store arrays in different
 memory orders.
 
