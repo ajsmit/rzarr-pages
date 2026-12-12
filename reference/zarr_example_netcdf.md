@@ -8,17 +8,21 @@ request selects a cell in each source grid.
 ## Usage
 
 ``` r
-zarr_example_netcdf(example = c("waves", "wind", "daily-sst", "sst-series"))
+zarr_example_netcdf(
+  example = c("waves", "wind", "daily-sst", "sst-series", "climatology")
+)
 ```
 
 ## Source
 
 Retrieved from [AfrOCE](https://afroce.uwc.ac.za/) on 12 December 2026.
-E.U. Copernicus Marine Service Information, [Global Ocean Waves
-Reanalysis](https://doi.org/10.48670/moi-00022).
-[ERA5](https://doi.org/10.24381/cds.adbb2d47) from the Copernicus
-Climate Change Service. UK Met Office (2023), [OSTIA reprocessed
-analysis](https://doi.org/10.5067/GHOST-4RM02). See
+E.U. Copernicus Marine Service Information, Global Ocean Waves
+Reanalysis [doi:10.48670/moi-00022](https://doi.org/10.48670/moi-00022)
+. ERA5
+[doi:10.24381/cds.adbb2d47](https://doi.org/10.24381/cds.adbb2d47) from
+the Copernicus Climate Change Service. UK Met Office (2023), OSTIA
+reprocessed analysis
+[doi:10.5067/GHOST-4RM02](https://doi.org/10.5067/GHOST-4RM02) . See
 [`vignette("netcdf", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md)
 for attribution and processing.
 
@@ -26,7 +30,8 @@ for attribution and processing.
 
 - example:
 
-  Choose `"waves"`, `"wind"`, `"daily-sst"` or `"sst-series"`.
+  Choose `"waves"`, `"wind"`, `"daily-sst"`, `"sst-series"` or
+  `"climatology"`.
 
 ## Value
 
@@ -52,6 +57,10 @@ south. The file stores hundredths of a degree. Use
 for physical values and
 [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md)
 for heatwave analysis.
+
+The climatology contains twelve monthly means on a 0.05 degree grid.
+Each mean includes all daily OSTIA values for that month between January
+1991 and December 2020. Month 1 denotes January.
 
 ## See also
 
@@ -128,6 +137,20 @@ for heatwave analysis.
 
 - **Import**
   [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+- **Polygon extraction**
+  [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md).
+
+- **New grids**
+  [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md),
+  [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md),
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md).
+
+- **Calendar summaries**
+  [`zarr_aggregate_time()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_aggregate_time.md).
+
+- **Whole-array mean**
+  [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
 
 ## Examples
 

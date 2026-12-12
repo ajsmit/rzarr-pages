@@ -6,7 +6,7 @@ example below each column is a station and each row represents one
 sampling time.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `p`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)`\
 [`zarr_create`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md)`(``p``)`\
 [`zarr_group`](https://ajsmit.github.io/rzarr-pages/reference/zarr_group.md)`(``p``, ``"survey"``, `[`list`](https://rdrr.io/r/base/list.html)`(``project ``=`` ``"Simulated measurements"``)``)`\

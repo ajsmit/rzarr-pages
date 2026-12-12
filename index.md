@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 1.0.0
+R package · Version 1.3.0
 
 ## Work with scientific arrays in R
 
@@ -19,7 +19,7 @@ height with primary swell height at three-hour intervals using the
 WAVERYS reanalysis.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `p`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"waves"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
 `waves`` ``<-`` `[`zarr_read_dataset`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md)`(`\
 `  ``p``, `[`c`](https://rdrr.io/r/base/c.html)`(``"wave_height"``, ``"swell_height"``)``,`\
@@ -30,7 +30,7 @@ WAVERYS reanalysis.
 
 ## Download the examples
 
-The four files contain subsets from [AfrOCE](https://afroce.uwc.ac.za/).
+The five files contain subsets from [AfrOCE](https://afroce.uwc.ac.za/).
 The [NetCDF
 guide](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md)
 describes the source grids, attribution and processing. You can open the
@@ -43,6 +43,7 @@ in R.
 | [waves.nc](https://ajsmit.github.io/rzarr-pages/data/waves.nc) | WAVERYS total sea, primary swell and wind sea | Three-hourly, 15 February to 16 March 2020 |
 | [wind.nc](https://ajsmit.github.io/rzarr-pages/data/wind.nc) | ERA5 wind speed at 10 m | Daily, 15 February to 16 March 2020 |
 | [daily-sst.nc](https://ajsmit.github.io/rzarr-pages/data/daily-sst.nc) | OSTIA sea-surface temperature at six locations | Daily, 15 February to 16 March 2020 |
+| [climatology.nc](https://ajsmit.github.io/rzarr-pages/data/climatology.nc) | OSTIA temperature over 64 by 64 cells | Monthly means, 1991 to 2020 |
 | [sst-series.nc](https://ajsmit.github.io/rzarr-pages/data/sst-series.nc) | OSTIA sea-surface temperature for one cell | Daily, 1991 to 2021 |
 
 E.U. Copernicus Marine Service Information, [Global Ocean Waves
@@ -51,6 +52,28 @@ Reanalysis](https://doi.org/10.48670/moi-00022). Contains modified
 information](https://doi.org/10.24381/cds.adbb2d47) 2026.
 [OSTIA](https://doi.org/10.5067/GHOST-4RM02) from the UK Met Office via
 PO.DAAC.
+
+## Extract an irregular region
+
+[Download the example
+shapefile](https://ajsmit.github.io/rzarr-pages/data/shelf.zip) and
+follow the [polygon
+tutorial](https://ajsmit.github.io/rzarr-pages/articles/polygons.md).
+Use
+[`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md)
+with either a Zarr store or a NetCDF file. Choose an array with a
+spatial mask or a table of selected grid cells.
+
+## Compare seasonal temperatures
+
+[Map the February and August temperature
+difference](https://ajsmit.github.io/rzarr-pages/articles/regridding.md)
+at two resolutions. On a long record, use
+[`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+to create maps in blocks and
+[`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md)
+to calculate an unweighted mean without loading the entire record into
+R.
 
 ## Choose a guide
 
@@ -66,6 +89,11 @@ PO.DAAC.
   xarray](https://ajsmit.github.io/rzarr-pages/articles/xarray.md).
 - [Compare R and Zarr-Python
   calls](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md).
+- [Compare NetCDF and Zarr
+  timings](https://ajsmit.github.io/rzarr-pages/articles/performance.md)
+  for arrays, tables and heatwave analyses. [Download the benchmark
+  scripts and
+  measurements](https://ajsmit.github.io/rzarr-pages/data/benchmarks.zip).
 - [Analyse daily temperatures with
   heatwave3](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md).
 
@@ -82,7 +110,7 @@ and use the local source archive supplied by the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_1.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_1.3.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the

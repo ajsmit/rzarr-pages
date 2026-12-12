@@ -5,7 +5,7 @@ Both interfaces address arrays by their path within a group and preserve
 the meaning of the stored axes. The main differences concern how to
 specify positions, how the two languages represent values in memory, and
 how to keep several arrays aligned when an archive grows. The examples
-below use rzarr 1.0.0 and Zarr-Python 3.4.2 on local directories. The R
+below use rzarr 1.3.0 and Zarr-Python 3.4.2 on local directories. The R
 examples require GDAL. You can run the Python examples separately with
 Zarr-Python and NumPy.
 
@@ -40,7 +40,7 @@ two contains 4, 5 and 6. Filling the R matrix by row gives both examples
 the same values at the same coordinates.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `p`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``"stations-"``)`\
 [`zarr_create`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md)`(``p``, format ``=`` ``3``)`\
 [`zarr_create_array`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md)`(``p``, ``"sst"``, shape ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4``, ``3``)``, chunks ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``3``, ``2``)``,`\

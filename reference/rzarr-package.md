@@ -40,9 +40,13 @@ extends arrays together and
 [`zarr_append_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_append_temperature.md)
 checks dates and packs daily temperatures.
 
-Open the comparison guide with
-[`vignette("r-and-python", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md)
-for corresponding R and Python calls, arguments and worked examples.
+Use
+[`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md)
+to calculate a mean over a large array or
+[`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+to change the geographic grid in blocks. Compare R and Python calls in
+the guide
+[`vignette("r-and-python", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md).
 
 ## See also
 
@@ -118,6 +122,24 @@ for corresponding R and Python calls, arguments and worked examples.
 
 - **Import**
   [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
+
+- **Polygon extraction**
+  [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md).
+
+- **New grids**
+  [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md),
+  [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md),
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md).
+
+- **Calendar summaries**
+  [`zarr_aggregate_time()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_aggregate_time.md).
+
+- **Whole-array mean**
+  [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
+
+Useful links:
+
+- <https://ajsmit.github.io/rzarr-pages/>
 
 ## Author
 

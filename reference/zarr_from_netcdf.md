@@ -16,7 +16,8 @@ zarr_from_netcdf(
   variables = NULL,
   format = 3L,
   block_cells = 1000000L,
-  compression = c("default", "zstd", "blosc", "none", "gzip", "zlib")
+  compression = c("default", "zstd", "blosc", "none", "gzip", "zlib"),
+  chunks = NULL
 )
 ```
 
@@ -43,15 +44,23 @@ zarr_from_netcdf(
 
 - block_cells:
 
-  Maximum number of elements per transfer. The chosen block shape also
-  defines the Zarr chunks. Codecs can buffer additional data while
-  decompressing a source chunk.
+  Maximum number of elements per transfer. By default the transfer block
+  shape also defines the Zarr chunks. Codecs can buffer additional data
+  while decompressing a source chunk.
 
 - compression:
 
   Use `"default"` or `"zstd"` for Zstandard, `"blosc"` for Blosc,
   `"gzip"` for gzip, `"zlib"` for zlib (format 2), or `"none"` for
   uncompressed chunks. Availability depends on the linked GDAL build.
+
+- chunks:
+
+  Optional named integer vector of chunk lengths, e.g.
+  `c(time = 365, lat = 8, lon = 8)`. The default shares the transfer
+  block shape. Shorter axes use their full length. Specify all
+  dimensions of the selected fields. Transfer blocks can be smaller than
+  the chunks.
 
 ## Value
 
@@ -145,6 +154,20 @@ so an R array obtained with ncdf4 may require
   [`zarr_rechunk()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.md).
 
 - **Import** `zarr_from_netcdf()`.
+
+- **Polygon extraction**
+  [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md).
+
+- **New grids**
+  [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md),
+  [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md),
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md).
+
+- **Calendar summaries**
+  [`zarr_aggregate_time()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_aggregate_time.md).
+
+- **Whole-array mean**
+  [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
 
 ## Examples
 

@@ -8,13 +8,13 @@ cell.
 
 We use three-hourly values from [AfrOCE](https://afroce.uwc.ac.za/) from
 15 February to 16 March 2020. The examples work offline with rzarr, GDAL
-and the R package ncdf4. The NetCDF guide describes all four files and
+and the R package ncdf4. The NetCDF guide describes all five files and
 their sources.
 
 ## Import the wave record
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 [`zarr_backend`](https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.md)`(``netcdf ``=`` ``TRUE``)`
 
     ## $blosc_codecs
@@ -137,6 +137,66 @@ common centre.
 
 Daily averaging removes variation within a day. Use the original
 three-hourly record when the timing of a wave maximum is the question.
+
+## Did the largest waves coincide with the strongest local wind?
+
+The wind sea and primary swell can differ in their association with
+local wind. Compare both components over the same 31 daily intervals.
+
+\
+`old`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mfrow ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``2``)``, mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4``, ``4``, ``2``, ``0.7``)``, mgp ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2.3``, ``0.7``, ``0``)``)`\
+`heights`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"wind_wave_height"``, ``"swell_height"``)`\
+`for`` ``(``i`` ``in`` ``1``:``2``)`` ``{`\
+`  `[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``paired``$``wind_speed``, ``paired``[[``heights``[``i``]``]``]``, pch ``=`` ``19``,`\
+`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#006B71"``, ``"#AF522D"``)``[``i``]``, ylim ``=`` `[`range`](https://rdrr.io/r/base/range.html)`(``paired``[``heights``]``)``,`\
+`       main ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Wind sea"``, ``"Primary swell"``)``[``i``]``,`\
+`       xlab ``=`` ``"Wind speed (m/s)"``, ylab ``=`` ``"Height (m)"``)`\
+`}`
+
+![Daily mean wind sea and primary swell heights against daily mean wind
+speed at 32 degrees south and 16 degrees east, 15 February to 16 March
+2020. Each point represents one
+day.](rzarr_files/figure-html/sea-wind-1.png)
+
+Daily mean wind sea and primary swell heights against daily mean wind
+speed at 32 degrees south and 16 degrees east, 15 February to 16 March
+2020. Each point represents one day.
+
+\
+[`par`](https://rdrr.io/r/graphics/par.html)`(``old``)`
+
+\
+`fields`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"wave_height"``, ``heights``)`\
+`rho`` ``<-`` `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``paired``[``fields``]``, ``function``(``x``)`` ``{`\
+`  `[`cor`](https://rdrr.io/r/stats/cor.html)`(``x``, ``paired``$``wind_speed``, method ``=`` ``"spearman"``)`\
+`}``, `[`numeric`](https://rdrr.io/r/base/numeric.html)`(``1``)``)`\
+`comparison`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(`\
+`  Component ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"Total sea"``, ``"Wind sea"``, ``"Primary swell"``)``,`\
+`  Peak ``=`` `[`vapply`](https://rdrr.io/r/base/lapply.html)`(``paired``[``fields``]``, ``max``, `[`numeric`](https://rdrr.io/r/base/numeric.html)`(``1``)``)``,`\
+`  Date ``=`` ``paired``$``day``[`[`vapply`](https://rdrr.io/r/base/lapply.html)`(``paired``[``fields``]``, ``which.max``, `[`integer`](https://rdrr.io/r/base/integer.html)`(``1``)``)``]``,`\
+`  Correlation ``=`` ``rho`\
+`)`\
+`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``comparison``, digits ``=`` ``2``, row.names ``=`` ``FALSE``,`\
+`             caption ``=`` ``"Highest daily mean height (m), date of that maximum and Spearman rank correlation with daily wind speed."``)`
+
+| Component     | Peak | Date       | Correlation |
+|:--------------|-----:|:-----------|------------:|
+| Total sea     | 3.78 | 2020-02-28 |        0.80 |
+| Wind sea      | 2.74 | 2020-02-28 |        0.99 |
+| Primary swell | 2.65 | 2020-02-29 |        0.37 |
+
+Highest daily mean height (m), date of that maximum and Spearman rank
+correlation with daily wind speed. {.table}
+
+\
+`paired``$``day``[`[`which.max`](https://rdrr.io/r/base/which.min.html)`(``paired``$``wind_speed``)``]`
+
+    ## [1] "2020-03-15"
+
+The rank correlation with local wind speed was 0.99 for wind sea and
+0.37 for primary swell. Waves generated some distance away can reach the
+site after the local wind has changed. The short record and dependence
+between successive days limit the comparison to the sampled month.
 
 ## Find a grid cell near a station
 

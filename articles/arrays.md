@@ -6,7 +6,7 @@ Reads can cover part of an array. The backend decompresses the chunks
 that overlap the requested block.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `available`` ``<-`` `[`zarr_available`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md)`(``)`
 
 ## Inspect the GDAL backend

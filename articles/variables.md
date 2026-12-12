@@ -7,7 +7,7 @@ oxygen and salinity at three depths. We store the axes in opposite
 orders to show how to align both variables in R.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `path`` ``<-`` `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)`\
 [`zarr_create`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create.md)`(``path``)`\
 `p`` ``<-`` `[`zarr_open`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open.md)`(``path``)`\

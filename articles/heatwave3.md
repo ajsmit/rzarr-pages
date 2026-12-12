@@ -9,7 +9,7 @@ subset into memory and pass the aligned arrays to
 `detect_event_array3()`.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `ready`` ``<-`` `[`zarr_available`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md)`(``netcdf ``=`` ``TRUE``)`\
 `hw`` ``<-`` `[`requireNamespace`](https://rdrr.io/r/base/ns-load.html)`(``"heatwave3"``, quietly ``=`` ``TRUE``)`\
 `arrays`` ``<-`` ``hw`` ``&&`` ``"detect_event_array3"`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`getNamespaceExports`](https://rdrr.io/r/base/ns-reflect.html)`(``"heatwave3"``)`\
@@ -93,7 +93,65 @@ latitude and longitude order.
     ## [6] "1992-01-31"
 
 \
+`threshold`` ``<-`` ``aligned``(``"thresh"``)``[``, ``1``, ``1``]`\
+`season`` ``<-`` ``aligned``(``"seas"``)``[``, ``1``, ``1``]`\
 [`unlink`](https://rdrr.io/r/base/unlink.html)`(``cal``, recursive ``=`` ``TRUE``)`
+
+## When did heatwave days occur in 2021?
+
+The seasonal threshold varies through the year. A temperature above the
+seasonal mean can still fall below the heatwave threshold. A day above
+the threshold can also belong to a warm spell that is too short to
+qualify as an event. Conversely, a brief interval below the threshold
+can fall within an event when heatwave3 joins warm spells.
+
+\
+`year`` ``<-`` `[`which`](https://rdrr.io/r/base/which.html)`(`[`format`](https://rdrr.io/r/base/format.html)`(``tile``$``time``, ``"%Y"``)`` ``==`` ``"2021"``)`\
+`date`` ``<-`` ``tile``$``time``[``year``]`\
+`temp`` ``<-`` ``tile``$``temp``[``year``, ``1``, ``1``]`\
+`flag`` ``<-`` `[`as.logical`](https://rdrr.io/r/base/logical.html)`(``daily``[``year``, ``1``, ``1``]``)`\
+`curves`` ``<-`` `[`cbind`](https://rdrr.io/r/base/cbind.html)`(``temp``, ``season``[``year``]``, ``threshold``[``year``]``)`\
+`old`` ``<-`` `[`par`](https://rdrr.io/r/graphics/par.html)`(``mar ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``4``, ``4``, ``1``, ``1``)``, mgp ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``2.4``, ``0.6``, ``0``)``)`\
+`colours`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"#144561"``, ``"#318679"``, ``"#BA5222"``)`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``date``, ``temp``, type ``=`` ``"l"``, col ``=`` ``colours``[``1``]``, ylim ``=`` `[`range`](https://rdrr.io/r/base/range.html)`(``curves``)``,`\
+`     xlab ``=`` ``"Month in 2021"``, ylab ``=`` ``"Temperature (degrees Celsius)"``)`\
+[`lines`](https://rdrr.io/r/graphics/lines.html)`(``date``, ``season``[``year``]``, col ``=`` ``colours``[``2``]``, lwd ``=`` ``2``)`\
+[`lines`](https://rdrr.io/r/graphics/lines.html)`(``date``, ``threshold``[``year``]``, col ``=`` ``colours``[``3``]``, lty ``=`` ``2``, lwd ``=`` ``2``)`\
+[`points`](https://rdrr.io/r/graphics/points.html)`(``date``[``flag``]``, ``temp``[``flag``]``, pch ``=`` ``16``, cex ``=`` ``0.7``, col ``=`` ``"#982147"``)`\
+[`legend`](https://rdrr.io/r/graphics/legend.html)`(``"topright"``, `[`c`](https://rdrr.io/r/base/c.html)`(``"Daily"``, ``"Seasonal"``, ``"Threshold"``, ``"Event day"``)``,`\
+`       col ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``colours``, ``"#982147"``)``, lty ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``1``, ``2``, ``NA``)``, ncol ``=`` ``2``,`\
+`       pch ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``NA``, ``NA``, ``NA``, ``16``)``, cex ``=`` ``0.75``, bg ``=`` ``"white"``)`
+
+![Daily OSTIA foundation temperature at 33.025 degrees south and 16.975
+degrees east in 2021. Lines show the temperature, seasonal mean and
+threshold. Points indicate days classified by
+heatwave3.](heatwave3_files/figure-html/event-curve-1.png)
+
+Daily OSTIA foundation temperature at 33.025 degrees south and 16.975
+degrees east in 2021. Lines show the temperature, seasonal mean and
+threshold. Points indicate days classified by heatwave3.
+
+\
+[`par`](https://rdrr.io/r/graphics/par.html)`(``old``)`
+
+\
+`counts`` ``<-`` `[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``Quarter ``=`` `[`paste0`](https://rdrr.io/r/base/paste.html)`(``"Q"``, ``(`[`as.integer`](https://rdrr.io/r/base/integer.html)`(`[`format`](https://rdrr.io/r/base/format.html)`(``date``, ``"%m"``)``)`` ``-`` ``1``)`` `[`%/%`](https://rdrr.io/r/base/Arithmetic.html)` ``3`` ``+`` ``1``)``,`\
+`                     Above ``=`` ``temp`` ``>`` ``threshold``[``year``]``, Event ``=`` ``flag``)`\
+`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(`[`aggregate`](https://rdrr.io/r/stats/aggregate.html)`(`[`cbind`](https://rdrr.io/r/base/cbind.html)`(``Above``, ``Event``)`` ``~`` ``Quarter``, ``counts``, ``sum``)``,`\
+`             caption ``=`` ``"Days above the threshold and days in heatwave events by calendar quarter in 2021."``)`
+
+| Quarter | Above | Event |
+|:--------|------:|------:|
+| Q1      |    14 |    11 |
+| Q2      |    28 |    29 |
+| Q3      |     0 |     0 |
+| Q4      |    35 |    31 |
+
+Days above the threshold and days in heatwave events by calendar quarter
+in 2021. {.table}
+
+The calculation uses the entire record before selecting 2021. The first
+quarter can therefore include days from an event that began in December.
 
 An event may span the boundary between two time blocks. For complete
 event durations and cumulative intensities, process the full time series

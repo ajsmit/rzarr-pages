@@ -146,6 +146,20 @@ for decoded temperatures in degrees Celsius.
 - **Import**
   [`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md).
 
+- **Polygon extraction**
+  [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md).
+
+- **New grids**
+  [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md),
+  [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md),
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md).
+
+- **Calendar summaries**
+  [`zarr_aggregate_time()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_aggregate_time.md).
+
+- **Whole-array mean**
+  [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md).
+
 ## Examples
 
 ``` r

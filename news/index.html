@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -23,9 +23,12 @@
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
+    <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/performance.html">Timing NetCDF, Zarr and heatwave3</a></li>
     <li><a class="dropdown-item" href="../articles/heatwave3.html">Marine heatwaves</a></li>
   </ul></li>
 <li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
@@ -43,6 +46,23 @@
 
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.3.0" id="rzarr-130">rzarr 1.3.0<a class="anchor" aria-label="anchor" href="#rzarr-130"></a></h2>
+<ul><li>Calculate an unweighted mean with <code><a href="../reference/zarr_mean.html">zarr_mean()</a></code> in C++ using one or more workers. Compare elapsed time and peak memory against Zarr-Python in the performance guide.</li>
+<li>Interpolate labelled measurements with <code><a href="../reference/zarr_interpolate.html">zarr_interpolate()</a></code> and calculate calendar summaries with <code><a href="../reference/zarr_aggregate_time.html">zarr_aggregate_time()</a></code>.</li>
+<li>Change geographic grid spacing with <code><a href="../reference/zarr_regrid.html">zarr_regrid()</a></code> or process long archives in blocks with <code><a href="../reference/zarr_regrid.html">zarr_regrid_store()</a></code>.</li>
+<li>Map monthly OSTIA temperatures from 1991 to 2020 and compare wave components with wind speed. The heatwave guide shows temperatures, seasonal thresholds and event days for 2021.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.2.0" id="rzarr-120">rzarr 1.2.0<a class="anchor" aria-label="anchor" href="#rzarr-120"></a></h2>
+<ul><li>Choose the chunk shape for imported variables with the named <code>chunks</code> argument to <code><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf()</a></code>.</li>
+<li>Compare NetCDF and Zarr reads, full heatwave3 event detection and daily classification using OSTIA temperatures. The performance guide includes conversion costs, memory limits and the results of five timing rounds.</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="rzarr-110">rzarr 1.1.0<a class="anchor" aria-label="anchor" href="#rzarr-110"></a></h2>
+<ul><li>Use <code><a href="../reference/zarr_extract.html">zarr_extract()</a></code> to select cells in a polygon from Zarr or NetCDF. The cropped array retains a spatial mask. The table includes selected cells even where a measurement is missing.</li>
+<li>Use the supplied projected shapefile with the wave reanalysis in the polygon tutorial. GDAL transforms the region to geographic coordinates.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.0.0" id="rzarr-100">rzarr 1.0.0<a class="anchor" aria-label="anchor" href="#rzarr-100"></a></h2>
 <ul><li>Import the four AfrOCE NetCDF examples with <code><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf()</a></code>. The files include waves, swell, wind speed and sea-surface temperature. Use <code><a href="https://rdrr.io/r/base/array.html" class="external-link">as.array()</a></code> or <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> with individual labelled variables.</li>

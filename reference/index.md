@@ -38,6 +38,8 @@
   : Read a rectangular block from a Zarr array
 - [`zarr_select()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_select.md)
   : Select independent indices, paired cells or a mask
+- [`zarr_extract()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_extract.md)
+  : Extract a polygon from a Zarr or NetCDF grid
 - [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md)
   : Read a labelled scientific variable
 - [`zarr_read_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_dataset.md)
@@ -51,6 +53,18 @@
   : Extract station series from a gridded variable
 - [`zarr_apply()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_apply.md)
   : Summarise a stored array in blocks
+- [`zarr_mean()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_mean.md)
+  : Calculate a mean directly from a stored array
+
+## Change the spatial or temporal grid
+
+- [`zarr_regrid()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+  [`zarr_regrid_store()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_regrid.md)
+  : Estimate a field on another longitude and latitude grid
+- [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md)
+  : Interpolate a labelled variable along one or more dimensions
+- [`zarr_aggregate_time()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_aggregate_time.md)
+  : Summarise a labelled time series over calendar periods
 
 ## Create and update an archive
 

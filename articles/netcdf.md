@@ -1,10 +1,11 @@
 # Exchange AfrOCE data between NetCDF and Zarr
 
-The four NetCDF files supplied with rzarr contain analyses and
+The five NetCDF files supplied with rzarr contain analyses and
 reanalyses off the west coast of South Africa. The data came from
 [AfrOCE](https://afroce.uwc.ac.za/) on 12 December 2026. All examples
-run locally. The script `data-raw/netcdf.R` records the requests and
-checks every value against the corresponding API response.
+run locally. The script `data-raw/netcdf.R` records four point
+selections and checks the values against the corresponding API
+responses. The monthly maps use the daily fields in the AfrOCE archive.
 
 ## Retain the sampling grid
 
@@ -14,7 +15,7 @@ in spatial resolution and time interval. A common request position can
 select different centres. Compare the coordinates before joining data.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `wind`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"wind"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
 `sst`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"daily-sst"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
 [`zarr_coords`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md)`(``wind``, ``"wind_speed"``)``$``lat`
@@ -169,4 +170,9 @@ the new output.
   2.0](https://doi.org/10.5067/GHOST-4RM02), PO.DAAC. The short series
   uses six cells from the 0.05 degree grid. The longer series represents
   a single grid footprint. AfrOCE supplied degrees Celsius for both
-  selections.
+  selections. The file `climatology.nc` contains the monthly means of
+  all daily values from January 1991 to December 2020 on a 64 by 64
+  grid. The script `data-raw/climatology.R` uses the input file prepared
+  for the timing comparison. It restores the nominal cell centres to
+  three decimal places before calculating cell areas in the regridding
+  guide.

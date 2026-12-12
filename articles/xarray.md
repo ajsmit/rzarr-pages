@@ -39,7 +39,7 @@ visible to both processes, such as `"waves.zarr"`. Use the same path in
 Python.
 
 \
-[`library`](https://rdrr.io/r/base/library.html)`(``rzarr``)`\
+[`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `p`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
 [`zarr_consolidate`](https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.md)`(``p``)`\
 `window`` ``<-`` `[`list`](https://rdrr.io/r/base/list.html)`(``lon ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``15``, ``16``)``, lat ``=`` ``-``32``)`\

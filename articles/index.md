@@ -8,6 +8,10 @@
   arrays](https://ajsmit.github.io/rzarr-pages/articles/arrays.md):
 - [Coordinates, scientific variables and tidy
   tables](https://ajsmit.github.io/rzarr-pages/articles/variables.md):
+- [Extract a polygon from NetCDF or
+  Zarr](https://ajsmit.github.io/rzarr-pages/articles/polygons.md):
+- [How much seasonal variation remains on a coarser
+  grid?](https://ajsmit.github.io/rzarr-pages/articles/regridding.md):
 - [Edit an archive and summarise long
   series](https://ajsmit.github.io/rzarr-pages/articles/updates.md):
 
@@ -21,3 +25,5 @@
   side](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md):
 - [From a daily Zarr cube to
   heatwave3](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md):
+- [Timing NetCDF, Zarr and heatwave3 on 31 years of daily
+  data](https://ajsmit.github.io/rzarr-pages/articles/performance.md):

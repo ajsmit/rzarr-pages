@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.0.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">1.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -39,9 +39,12 @@
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
+    <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="../articles/updates.html">Archive updates</a></li>
     <li><a class="dropdown-item" href="../articles/r-and-python.html">Zarr-Python comparison</a></li>
     <li><a class="dropdown-item" href="../articles/xarray.html">Sharing data with xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/performance.html">Timing NetCDF, Zarr and heatwave3</a></li>
     <li><a class="dropdown-item" href="../articles/heatwave3.html">Marine heatwaves</a></li>
   </ul>
 </li>
@@ -80,12 +83,12 @@ locally generated wind waves. Each estimate describes conditions over a
 grid cell.</p>
 <p>We use three-hourly values from <a href="https://afroce.uwc.ac.za/" class="external-link">AfrOCE</a> from 15 February to 16 March
 2020. The examples work offline with rzarr, GDAL and the R package
-ncdf4. The NetCDF guide describes all four files and their sources.</p>
+ncdf4. The NetCDF guide describes all five files and their sources.</p>
 <div class="section level2">
 <h2 id="import-the-wave-record">Import the wave record<a class="anchor" aria-label="anchor" href="#import-the-wave-record"></a>
 </h2>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">rzarr</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/zarr_backend.html">zarr_backend</a></span><span class="op">(</span>netcdf <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">## $blosc_codecs</span></span>
 <span><span class="co">## [1] "blosclz" "lz4"     "lz4hc"   "snappy"  "zlib"    "zstd"   </span></span>
@@ -194,12 +197,87 @@ three-hourly record when the timing of a wave maximum is the
 question.</p>
 </div>
 <div class="section level2">
+<h2 id="did-the-largest-waves-coincide-with-the-strongest-local-wind">Did the largest waves coincide with the strongest local wind?<a class="anchor" aria-label="anchor" href="#did-the-largest-waves-coincide-with-the-strongest-local-wind"></a>
+</h2>
+<p>The wind sea and primary swell can differ in their association with
+local wind. Compare both components over the same 31 daily
+intervals.</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">0.7</span><span class="op">)</span>, mgp <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.3</span>, <span class="fl">0.7</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">heights</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wind_wave_height"</span>, <span class="st">"swell_height"</span><span class="op">)</span></span>
+<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">paired</span><span class="op">$</span><span class="va">wind_speed</span>, <span class="va">paired</span><span class="op">[[</span><span class="va">heights</span><span class="op">[</span><span class="va">i</span><span class="op">]</span><span class="op">]</span><span class="op">]</span>, pch <span class="op">=</span> <span class="fl">19</span>,</span>
+<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#006B71"</span>, <span class="st">"#AF522D"</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">paired</span><span class="op">[</span><span class="va">heights</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>       main <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Wind sea"</span>, <span class="st">"Primary swell"</span><span class="op">)</span><span class="op">[</span><span class="va">i</span><span class="op">]</span>,</span>
+<span>       xlab <span class="op">=</span> <span class="st">"Wind speed (m/s)"</span>, ylab <span class="op">=</span> <span class="st">"Height (m)"</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<div class="figure">
+<img src="rzarr_files/figure-html/sea-wind-1.png" class="r-plt" alt="Daily mean wind sea and primary swell heights against daily mean wind speed at 32 degrees south and 16 degrees east, 15 February to 16 March 2020. Each point represents one day." width="672"><p class="caption">
+Daily mean wind sea and primary swell heights against daily mean wind
+speed at 32 degrees south and 16 degrees east, 15 February to 16 March
+2020. Each point represents one day.
+</p>
+</div>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fields</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wave_height"</span>, <span class="va">heights</span><span class="op">)</span></span>
+<span><span class="va">rho</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">paired</span><span class="op">[</span><span class="va">fields</span><span class="op">]</span>, <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/stats/cor.html" class="external-link">cor</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">paired</span><span class="op">$</span><span class="va">wind_speed</span>, method <span class="op">=</span> <span class="st">"spearman"</span><span class="op">)</span></span>
+<span><span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">comparison</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  Component <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Total sea"</span>, <span class="st">"Wind sea"</span>, <span class="st">"Primary swell"</span><span class="op">)</span>,</span>
+<span>  Peak <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">paired</span><span class="op">[</span><span class="va">fields</span><span class="op">]</span>, <span class="va">max</span>, <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">numeric</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  Date <span class="op">=</span> <span class="va">paired</span><span class="op">$</span><span class="va">day</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">paired</span><span class="op">[</span><span class="va">fields</span><span class="op">]</span>, <span class="va">which.max</span>, <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">]</span>,</span>
+<span>  Correlation <span class="op">=</span> <span class="va">rho</span></span>
+<span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">comparison</span>, digits <span class="op">=</span> <span class="fl">2</span>, row.names <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>             caption <span class="op">=</span> <span class="st">"Highest daily mean height (m), date of that maximum and Spearman rank correlation with daily wind speed."</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<caption>Highest daily mean height (m), date of that maximum and
+Spearman rank correlation with daily wind speed.</caption>
+<thead><tr class="header">
+<th align="left">Component</th>
+<th align="right">Peak</th>
+<th align="left">Date</th>
+<th align="right">Correlation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Total sea</td>
+<td align="right">3.78</td>
+<td align="left">2020-02-28</td>
+<td align="right">0.80</td>
+</tr>
+<tr class="even">
+<td align="left">Wind sea</td>
+<td align="right">2.74</td>
+<td align="left">2020-02-28</td>
+<td align="right">0.99</td>
+</tr>
+<tr class="odd">
+<td align="left">Primary swell</td>
+<td align="right">2.65</td>
+<td align="left">2020-02-29</td>
+<td align="right">0.37</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">paired</span><span class="op">$</span><span class="va">day</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/which.min.html" class="external-link">which.max</a></span><span class="op">(</span><span class="va">paired</span><span class="op">$</span><span class="va">wind_speed</span><span class="op">)</span><span class="op">]</span></span></code></pre></div>
+<pre><code><span><span class="co">## [1] "2020-03-15"</span></span></code></pre>
+<p>The rank correlation with local wind speed was 0.99 for wind sea and
+0.37 for primary swell. Waves generated some distance away can reach the
+site after the local wind has changed. The short record and dependence
+between successive days limit the comparison to the sampled month.</p>
+</div>
+<div class="section level2">
 <h2 id="find-a-grid-cell-near-a-station">Find a grid cell near a station<a class="anchor" aria-label="anchor" href="#find-a-grid-cell-near-a-station"></a>
 </h2>
 <p>Supply a position in degrees and check the distance to the nearest
 available centre. The file contains a small selection of cells. A closer
 cell may exist in the full archive.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sites</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>station <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, lat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">32.1</span>, <span class="op">-</span><span class="fl">32.8</span><span class="op">)</span>,</span>
 <span>                    lon <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16.2</span>, <span class="fl">16.9</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">series</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_read_stations.html">zarr_read_stations</a></span><span class="op">(</span><span class="va">wind_path</span>, variable <span class="op">=</span> <span class="st">"wind_speed"</span>, stations <span class="op">=</span> <span class="va">sites</span><span class="op">)</span></span>
@@ -207,7 +285,7 @@ cell may exist in the full archive.</p>
 <pre><code><span><span class="co">##   station lat_index lon_index lat lon requested_lat requested_lon distance_km</span></span>
 <span><span class="co">## 1       A         1         2 -32  16         -32.1          16.2    21.88479</span></span>
 <span><span class="co">## 2       B         2         3 -33  17         -32.8          16.9    24.11920</span></span></code></pre>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">series</span><span class="op">$</span><span class="va">time</span>, <span class="va">series</span><span class="op">$</span><span class="va">data</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <pre><code><span><span class="co">##         time     A     B</span></span>
 <span><span class="co">## 1 2020-02-15 7.897 9.676</span></span>
@@ -216,7 +294,7 @@ cell may exist in the full archive.</p>
 <span><span class="co">## 4 2020-02-18 9.340 9.551</span></span>
 <span><span class="co">## 5 2020-02-19 9.400 9.475</span></span>
 <span><span class="co">## 6 2020-02-20 8.974 9.526</span></span></code></pre>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/zarr_open.html">zarr_close</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">path</span>, <span class="va">wind_path</span><span class="op">)</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Try the analysis at the second station. Compare the times of the
