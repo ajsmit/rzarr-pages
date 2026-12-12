@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,11 +38,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/water-column.html">Temperature through the water column</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
@@ -300,6 +302,90 @@ Zarr documentation</a> describes the Python options for chunking and
 decoding.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">p</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="from-monthly-maps-to-a-seasonal-cycle">From monthly maps to a seasonal cycle<a class="anchor" aria-label="anchor" href="#from-monthly-maps-to-a-seasonal-cycle"></a>
+</h2>
+<p>For a delayed temperature field <code>x</code>, the following
+calculations use named axes. A monthly climatology pools the same month
+across years. Monthly resampling keeps a time series with one value for
+each month.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Question</th>
+<th align="left">rzarr</th>
+<th align="left">xarray</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">How can I open a collection?</td>
+<td align="left"><code>zarr_open_many("ocean/*.nc")</code></td>
+<td align="left"><code>xr.open_mfdataset("ocean/*.nc")</code></td>
+</tr>
+<tr class="even">
+<td align="left">What fraction of samples are available?</td>
+<td align="left"><code>zarr_coverage(x)</code></td>
+<td align="left"><code>x.notnull().mean("time")</code></td>
+</tr>
+<tr class="odd">
+<td align="left">What is the monthly time series?</td>
+<td align="left"><code>zarr_resample(x, "month")</code></td>
+<td align="left"><code>x.resample(time="MS").mean()</code></td>
+</tr>
+<tr class="even">
+<td align="left">What is typical for each month?</td>
+<td align="left"><code>ref &lt;- zarr_climatology(x)</code></td>
+<td align="left"><code>ref = x.groupby("time.month").mean("time")</code></td>
+</tr>
+<tr class="odd">
+<td align="left">What is the departure from that mean?</td>
+<td align="left"><code>zarr_anomaly(x, ref)</code></td>
+<td align="left"><code>x.groupby("time.month") - ref</code></td>
+</tr>
+<tr class="even">
+<td align="left">What is the centred seven-sample mean?</td>
+<td align="left"><code>zarr_rolling(x, time = 7)</code></td>
+<td align="left"><code>x.rolling(time=7, center=True).mean()</code></td>
+</tr>
+<tr class="odd">
+<td align="left">What is the 90th percentile?</td>
+<td align="left"><code>zarr_quantile(x, probs = 0.9)</code></td>
+<td align="left"><code>x.quantile([0.9], dim="time")</code></td>
+</tr>
+<tr class="even">
+<td align="left">On which date did the maximum occur?</td>
+<td align="left"><code>zarr_idxmax(x)</code></td>
+<td align="left"><code>x.idxmax("time")</code></td>
+</tr>
+<tr class="odd">
+<td align="left">How strongly are fields associated?</td>
+<td align="left"><code>zarr_cor(x, y)</code></td>
+<td align="left"><code>xr.corr(x, y, dim="time")</code></td>
+</tr>
+<tr class="even">
+<td align="left">How do we omit observations below a threshold?</td>
+<td align="left"><code>zarr_where(x &gt;= 10, x)</code></td>
+<td align="left"><code>x.where(x &gt;= 10)</code></td>
+</tr>
+<tr class="odd">
+<td align="left">How can we combine spatial axes?</td>
+<td align="left"><code>zarr_stack(x, c("lat", "lon"))</code></td>
+<td align="left"><code>x.stack(site=("lon", "lat"))</code></td>
+</tr>
+</tbody>
+</table>
+<p>In the last row, latitude varies fastest in both results. R varies
+the first named axis fastest and xarray varies the last. Use the labels
+when comparing values. An xarray calculation on Dask arrays can itself
+remain delayed after a reduction. In rzarr, a summary returns labelled
+values to R. The summary must fit in memory. Save a large derived field
+with <code><a href="../reference/zarr_lazy.html">zarr_compute()</a></code> before continuing an analysis in
+another session.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

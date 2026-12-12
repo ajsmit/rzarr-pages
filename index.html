@@ -23,7 +23,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -40,11 +40,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="articles/water-column.html">Temperature through the water column</a></li>
     <li><a class="dropdown-item" href="articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="articles/field-analysis.html">Field analyses and release benchmarks</a></li>
@@ -73,7 +75,7 @@
 </h1></div>
 <div class="welcome">
 <p class="eyebrow">
-R package · Version 2.1.0
+R package · Version 3.0.0
 </p>
 <h2>
 Work with scientific arrays in R
@@ -85,6 +87,11 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 </div>
 <p>Scientists can express an analysis in straightforward R while compiled code manages computation and memory. <a href="articles/field-analysis.html">Compare elapsed time and peak memory</a> for R and Python calculations on daily ocean temperatures.</p>
 <p><a href="articles/working-memory.html">See how two R processes counted warm days under a shared memory limit</a>.</p>
+<div class="section level2">
+<h2 id="explore-the-ocean-at-different-depths">Explore the ocean at different depths<a class="anchor" aria-label="anchor" href="#explore-the-ocean-at-different-depths"></a>
+</h2>
+<p><a href="articles/water-column.html">Compare summer and winter temperature profiles</a> off western South Africa. The example includes a transect from offshore waters towards the coast. For a larger calculation, <a href="articles/four-dimensions.html">compare the time and memory needed in R and Python</a> to process all 40 depths in the original ocean record.</p>
+</div>
 <div class="section level2">
 <h2 id="explore-sea-conditions-off-south-africa">Explore sea conditions off South Africa<a class="anchor" aria-label="anchor" href="#explore-sea-conditions-off-south-africa"></a>
 </h2>
@@ -103,7 +110,7 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 <div class="section level2">
 <h2 id="download-the-examples">Download the examples<a class="anchor" aria-label="anchor" href="#download-the-examples"></a>
 </h2>
-<p>The five files contain subsets from <a href="https://afroce.uwc.ac.za/" class="external-link">AfrOCE</a>. The <a href="articles/netcdf.html">NetCDF guide</a> describes the source grids, attribution and processing. You can open the files directly in NetCDF software or use <code><a href="reference/zarr_example_netcdf.html">zarr_example_netcdf()</a></code> in R.</p>
+<p>The <a href="articles/water-column.html">water column guide</a> uses NOAA GODAS temperatures at 25 depths. The other five files contain subsets from <a href="https://afroce.uwc.ac.za/" class="external-link">AfrOCE</a>. The <a href="articles/netcdf.html">NetCDF guide</a> describes the source grids, attribution and processing. You can open the files directly in NetCDF software or use <code><a href="reference/zarr_example_netcdf.html">zarr_example_netcdf()</a></code> in R.</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -135,6 +142,11 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 <td align="left"><a href="data/climatology.nc">climatology.nc</a></td>
 <td align="left">OSTIA temperature over 64 by 64 cells</td>
 <td align="left">Monthly means, 1991 to 2020</td>
+</tr>
+<tr>
+<td align="left"><a href="data/profiles.nc">profiles.nc</a></td>
+<td align="left">NOAA GODAS potential temperature at 25 depths</td>
+<td align="left">Monthly, 2020</td>
 </tr>
 <tr>
 <td align="left"><a href="data/sst-series.nc">sst-series.nc</a></td>
@@ -186,7 +198,7 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 <p>The website provides the documentation and example files. The package source is in a private repository. If you have the source archive, install GDAL 3.11 or later with the Zarr driver and development headers. Sharded arrays require GDAL 3.13 or later. Install the R dependencies and use the local source archive from the maintainer.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rcpp"</span>, <span class="st">"jsonlite"</span>, <span class="st">"filelock"</span>, <span class="st">"ncdf4"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_2.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_3.0.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>Run <code>zarr_backend(netcdf = TRUE)</code> to check your GDAL installation and the available compression libraries. The first tutorial uses the bundled data and works offline.</p>
 </div>
 </div>

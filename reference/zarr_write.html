@@ -9,7 +9,7 @@ value determines the extent of the block from start."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,11 +24,13 @@ value determines the extent of the block from start."></head><body>
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/water-column.html">Temperature through the water column</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
@@ -141,6 +143,29 @@ Schedule other readers and writers separately.</p>
 <li><p><strong>Spatial sampling</strong> <code><a href="zarr_remap.html">zarr_remap()</a></code>, <code><a href="zarr_cell_area.html">zarr_cell_area()</a></code>.</p></li>
 <li><p><strong>Labelled datasets</strong> <code><a href="zarr_dataset.html">zarr_dataset()</a></code>, <code><a href="zarr_dataset.html">zarr_sel()</a></code>, <code><a href="zarr_dataset.html">zarr_isel()</a></code>, <code><a href="zarr_align.html">zarr_align()</a></code>, <code><a href="zarr_align.html">zarr_transpose()</a></code>.</p></li>
 <li><p><strong>Distributed calculations</strong> <code><a href="zarr_plan.html">zarr_plan()</a></code>, <code><a href="zarr_plan.html">zarr_run_tile()</a></code>, <code><a href="zarr_plan.html">zarr_finish()</a></code>.</p></li>
+<li><p><strong>Data quality</strong> <code><a href="zarr_where.html">zarr_where()</a></code>, <code><a href="zarr_where.html">zarr_coverage()</a></code>, <code><a href="zarr_reindex.html">zarr_reindex()</a></code>.</p></li>
+<li><p><strong>Area and depth</strong> <code><a href="zarr_weighted.html">zarr_weighted()</a></code>.</p></li>
+<li><p><strong>Seasonal variation</strong> <code><a href="zarr_seasons.html">zarr_seasons()</a></code>, <code><a href="zarr_seasons.html">zarr_climatology()</a></code>, <code><a href="zarr_seasons.html">zarr_anomaly()</a></code>.</p></li>
+<li><p><strong>Seasonal variation</strong> <code><a href="zarr_seasons.html">zarr_group_by()</a></code>, <code><a href="zarr_seasons.html">zarr_resample()</a></code>, <code><a href="zarr_seasons.html">zarr_standardise()</a></code>.</p></li>
+<li><p><strong>Seasonal variation</strong> <code><a href="zarr_seasons.html">zarr_deseason()</a></code>.</p></li>
+<li><p><strong>Moving windows</strong> <code><a href="zarr_rolling.html">zarr_rolling()</a></code>, <code><a href="zarr_rolling.html">zarr_diff()</a></code>, <code><a href="zarr_rolling.html">zarr_shift()</a></code>.</p></li>
+<li><p><strong>Moving windows</strong> <code><a href="zarr_rolling.html">zarr_cumsum()</a></code>, <code><a href="zarr_rolling.html">zarr_cummax()</a></code>, <code><a href="zarr_fill_na.html">zarr_fill_na()</a></code>.</p></li>
+<li><p><strong>Moving windows</strong> <code><a href="zarr_fill_na.html">zarr_coarsen()</a></code>, <code><a href="zarr_fill_na.html">zarr_smooth()</a></code>.</p></li>
+<li><p><strong>Extremes and events</strong> <code><a href="zarr_quantile.html">zarr_quantile()</a></code>, <code><a href="zarr_quantile.html">zarr_idxmax()</a></code>, <code><a href="zarr_quantile.html">zarr_idxmin()</a></code>.</p></li>
+<li><p><strong>Extremes and events</strong> <code><a href="zarr_events.html">zarr_events()</a></code>.</p></li>
+<li><p><strong>File collections</strong> <code><a href="zarr_open_many.html">zarr_open_many()</a></code>, <code><a href="zarr_open_many.html">zarr_concat()</a></code>, <code><a href="zarr_open_many.html">zarr_combine()</a></code>.</p></li>
+<li><p><strong>File collections</strong> <code><a href="zarr_open_many.html">zarr_merge()</a></code>, <code><a href="zarr_rename.html">zarr_rename()</a></code>, <code><a href="zarr_rename.html">zarr_assign_coords()</a></code>.</p></li>
+<li><p><strong>File collections</strong> <code><a href="zarr_rename.html">zarr_sort()</a></code>, <code><a href="zarr_rename.html">zarr_mutate()</a></code>, <code><a href="zarr_rename.html">zarr_drop()</a></code>.</p></li>
+<li><p><strong>Trends and associations</strong> <code><a href="zarr_trend.html">zarr_trend()</a></code>, <code><a href="zarr_trend.html">zarr_cor()</a></code>, <code><a href="zarr_trend.html">zarr_crosscor()</a></code>.</p></li>
+<li><p><strong>Trends and associations</strong> <code><a href="zarr_trend.html">zarr_apply_dim()</a></code>.</p></li>
+<li><p><strong>Water columns and regions</strong> <code><a href="zarr_profile.html">zarr_profile()</a></code>, <code><a href="zarr_profile.html">zarr_volume()</a></code>, <code><a href="zarr_profile.html">zarr_integrate()</a></code>.</p></li>
+<li><p><strong>Water columns and regions</strong> <code><a href="zarr_profile.html">zarr_vertical_interp()</a></code>, <code><a href="zarr_profile.html">zarr_isosurface()</a></code>, <code><a href="zarr_profile.html">zarr_differentiate()</a></code>.</p></li>
+<li><p><strong>Water columns and regions</strong> <code><a href="zarr_gradient.html">zarr_gradient()</a></code>, <code><a href="zarr_sample.html">zarr_sample()</a></code>, <code><a href="zarr_sample.html">zarr_transect()</a></code>.</p></li>
+<li><p><strong>Water columns and regions</strong> <code><a href="zarr_region_weights.html">zarr_region_weights()</a></code>, <code><a href="zarr_region_weights.html">zarr_zonal()</a></code>.</p></li>
+<li><p><strong>Display and memory</strong> <code><a href="zarr_overview.html">zarr_overview()</a></code>, <code><a href="zarr_overview.html">zarr_explain()</a></code>, <code><a href="zarr_overview.html">zarr_cache()</a></code>.</p></li>
+<li><p><strong>Display and memory</strong> <code><a href="zarr_plot.html">zarr_plot()</a></code>, <code><a href="zarr_stack.html">zarr_stack()</a></code>, <code><a href="zarr_stack.html">zarr_unstack()</a></code>.</p></li>
+<li><p><strong>Display and memory</strong> <code><a href="zarr_stack.html">zarr_expand_dims()</a></code>, <code><a href="zarr_stack.html">zarr_squeeze()</a></code>, <code><a href="zarr_stack.html">zarr_broadcast()</a></code>.</p></li>
+<li><p><strong>Display and memory</strong> <code><a href="zarr_stack.html">zarr_clip()</a></code>.</p></li>
 </ul></div>
     </div>
 

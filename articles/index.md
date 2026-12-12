@@ -15,6 +15,8 @@
   arrays](https://ajsmit.github.io/rzarr-pages/articles/arrays.md):
 - [Coordinates, scientific variables and tidy
   tables](https://ajsmit.github.io/rzarr-pages/articles/variables.md):
+- [How does temperature vary with depth off western South
+  Africa?](https://ajsmit.github.io/rzarr-pages/articles/water-column.md):
 - [Extract a polygon from NetCDF or
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/polygons.md):
 - [How much seasonal variation remains on a coarser
@@ -38,3 +40,5 @@
   data](https://ajsmit.github.io/rzarr-pages/articles/performance.md):
 - [How much memory does a coastal temperature analysis
   need?](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md):
+- [How much memory does a four-dimensional ocean record
+  need?](https://ajsmit.github.io/rzarr-pages/articles/four-dimensions.md):

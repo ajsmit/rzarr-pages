@@ -8,8 +8,8 @@ cell.
 
 We use three-hourly values from [AfrOCE](https://afroce.uwc.ac.za/) from
 15 February to 16 March 2020. The examples work offline with rzarr, GDAL
-and the R package ncdf4. The NetCDF guide describes all five files and
-their sources.
+and the R package ncdf4. The NetCDF guide describes the five AfrOCE
+files and their sources.
 
 If you are new to Zarr, start with [Why use
 rzarr?](https://ajsmit.github.io/rzarr-pages/articles/terminology.md) to

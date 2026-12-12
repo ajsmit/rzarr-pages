@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 2.1.0
+R package · Version 3.0.0
 
 ## Work with scientific arrays in R
 
@@ -22,6 +22,16 @@ for R and Python calculations on daily ocean temperatures.
 
 [See how two R processes counted warm days under a shared memory
 limit](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
+
+## Explore the ocean at different depths
+
+[Compare summer and winter temperature
+profiles](https://ajsmit.github.io/rzarr-pages/articles/water-column.md)
+off western South Africa. The example includes a transect from offshore
+waters towards the coast. For a larger calculation, [compare the time
+and memory needed in R and
+Python](https://ajsmit.github.io/rzarr-pages/articles/four-dimensions.md)
+to process all 40 depths in the original ocean record.
 
 ## Explore sea conditions off South Africa
 
@@ -45,8 +55,10 @@ WAVERYS reanalysis.
 
 ## Download the examples
 
-The five files contain subsets from [AfrOCE](https://afroce.uwc.ac.za/).
-The [NetCDF
+The [water column
+guide](https://ajsmit.github.io/rzarr-pages/articles/water-column.md)
+uses NOAA GODAS temperatures at 25 depths. The other five files contain
+subsets from [AfrOCE](https://afroce.uwc.ac.za/). The [NetCDF
 guide](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md)
 describes the source grids, attribution and processing. You can open the
 files directly in NetCDF software or use
@@ -59,6 +71,7 @@ in R.
 | [wind.nc](https://ajsmit.github.io/rzarr-pages/data/wind.nc) | ERA5 wind speed at 10 m | Daily, 15 February to 16 March 2020 |
 | [daily-sst.nc](https://ajsmit.github.io/rzarr-pages/data/daily-sst.nc) | OSTIA sea-surface temperature at six locations | Daily, 15 February to 16 March 2020 |
 | [climatology.nc](https://ajsmit.github.io/rzarr-pages/data/climatology.nc) | OSTIA temperature over 64 by 64 cells | Monthly means, 1991 to 2020 |
+| [profiles.nc](https://ajsmit.github.io/rzarr-pages/data/profiles.nc) | NOAA GODAS potential temperature at 25 depths | Monthly, 2020 |
 | [sst-series.nc](https://ajsmit.github.io/rzarr-pages/data/sst-series.nc) | OSTIA sea-surface temperature for one cell | Daily, 1991 to 2021 |
 
 E.U. Copernicus Marine Service Information, [Global Ocean Waves
@@ -131,7 +144,7 @@ and use the local source archive from the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.1.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_3.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the bundled
@@ -149,7 +162,7 @@ data and works offline.
 - [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md)
   : Check whether the Zarr backend is available
 - [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)
-  : Locate the AfrOCE example NetCDF files
+  : Locate the example NetCDF files
 - [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md)
   : Unpack the example temperature store
 - [`sst_grid`](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md)
@@ -272,6 +285,94 @@ data and works offline.
 - [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
   : Detect marine heatwaves or cold spells directly from Zarr
 
+## Data quality and statistics
+
+- [`zarr_where()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_where.md)
+  [`zarr_coverage()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_where.md)
+  : Select observations according to a quality flag or measurement
+- [`zarr_reindex()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reindex.md)
+  : Make gaps in a coordinate sequence explicit
+- [`zarr_weighted()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_weighted.md)
+  : Average measurements over uneven areas or layers
+- [`zarr_seasons()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_group_by()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_resample()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_anomaly()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_deseason()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_standardise()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  : Compare observations with the seasonal cycle
+- [`zarr_rolling()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_shift()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_diff()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_cumsum()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_cummax()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  : Summarise moving windows and compare successive samples
+- [`zarr_fill_na()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_fill_na.md)
+  [`zarr_smooth()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_fill_na.md)
+  [`zarr_coarsen()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_fill_na.md)
+  : Fill short gaps or smooth a series in observation order
+- [`zarr_quantile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md)
+  [`zarr_idxmax()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md)
+  [`zarr_idxmin()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md)
+  : Estimate percentiles and locate extremes
+- [`zarr_events()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_events.md)
+  : Find consecutive observations above or below a threshold
+- [`zarr_trend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  [`zarr_cor()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  [`zarr_crosscor()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  [`zarr_apply_dim()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  : Estimate trends and associations on a grid
+
+## Collections and dimensions
+
+- [`zarr_open_many()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  [`zarr_concat()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  [`zarr_combine()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  [`zarr_merge()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  : Analyse a collection of local files without copying measurements
+- [`zarr_rename()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_assign_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_sort()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_mutate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_drop()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  : Edit names and coordinate labels on a delayed view
+- [`zarr_stack()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_unstack()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_broadcast()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_expand_dims()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_squeeze()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_clip()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  : Arrange the dimensions of a field
+
+## Water columns and regions
+
+- [`zarr_profile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_vertical_interp()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_isosurface()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_integrate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_differentiate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_volume()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  : Extract profiles and estimate conditions between measured levels
+- [`zarr_gradient()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_gradient.md)
+  : Calculate northward or eastward gradients per kilometre
+- [`zarr_sample()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_sample.md)
+  [`zarr_transect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_sample.md)
+  : Match environmental conditions to paired positions and dates
+- [`zarr_region_weights()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)
+  [`zarr_zonal()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)
+  : Estimate regional means using the fraction of each cell inside a
+  polygon
+
+## Display and memory
+
+- [`zarr_overview()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  [`zarr_explain()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  [`zarr_cache()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  : Inspect a dataset and estimate the memory needed for a calculation
+- [`zarr_plot()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plot.md)
+  : Plot a map or series from a delayed field
+
 # Articles
 
 ### Start here
@@ -289,6 +390,8 @@ data and works offline.
   arrays](https://ajsmit.github.io/rzarr-pages/articles/arrays.md):
 - [Coordinates, scientific variables and tidy
   tables](https://ajsmit.github.io/rzarr-pages/articles/variables.md):
+- [How does temperature vary with depth off western South
+  Africa?](https://ajsmit.github.io/rzarr-pages/articles/water-column.md):
 - [Extract a polygon from NetCDF or
   Zarr](https://ajsmit.github.io/rzarr-pages/articles/polygons.md):
 - [How much seasonal variation remains on a coarser
@@ -312,3 +415,5 @@ data and works offline.
   data](https://ajsmit.github.io/rzarr-pages/articles/performance.md):
 - [How much memory does a coastal temperature analysis
   need?](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md):
+- [How much memory does a four-dimensional ocean record
+  need?](https://ajsmit.github.io/rzarr-pages/articles/four-dimensions.md):

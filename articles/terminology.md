@@ -699,6 +699,17 @@ Zarr-Python](https://ajsmit.github.io/rzarr-pages/articles/r-and-python.md)
 and [sharing labelled data with
 xarray](https://ajsmit.github.io/rzarr-pages/articles/xarray.md).
 
+## What changes when we add depth?
+
+A measurement at the sea surface needs a time and a location. A
+measurement below the surface also needs a depth. Together, time, depth,
+latitude and longitude give four dimensions. Fix the first two
+coordinates for a map, or fix time and location for a vertical profile.
+The [water column
+guide](https://ajsmit.github.io/rzarr-pages/articles/water-column.md)
+compares temperature profiles and follows a line from offshore towards
+the coast.
+
 ## Try the wave analysis
 
 [Compare waves, swell and wind off western South

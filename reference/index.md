@@ -10,7 +10,7 @@
 - [`zarr_available()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md)
   : Check whether the Zarr backend is available
 - [`zarr_example_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)
-  : Locate the AfrOCE example NetCDF files
+  : Locate the example NetCDF files
 - [`zarr_example()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example.md)
   : Unpack the example temperature store
 - [`sst_grid`](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md)
@@ -132,3 +132,91 @@
   : Detect marine heatwaves or cold spells from a Zarr store
 - [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
   : Detect marine heatwaves or cold spells directly from Zarr
+
+## Data quality and statistics
+
+- [`zarr_where()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_where.md)
+  [`zarr_coverage()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_where.md)
+  : Select observations according to a quality flag or measurement
+- [`zarr_reindex()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reindex.md)
+  : Make gaps in a coordinate sequence explicit
+- [`zarr_weighted()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_weighted.md)
+  : Average measurements over uneven areas or layers
+- [`zarr_seasons()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_group_by()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_resample()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_anomaly()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_deseason()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_standardise()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  : Compare observations with the seasonal cycle
+- [`zarr_rolling()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_shift()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_diff()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_cumsum()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  [`zarr_cummax()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
+  : Summarise moving windows and compare successive samples
+- [`zarr_fill_na()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_fill_na.md)
+  [`zarr_smooth()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_fill_na.md)
+  [`zarr_coarsen()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_fill_na.md)
+  : Fill short gaps or smooth a series in observation order
+- [`zarr_quantile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md)
+  [`zarr_idxmax()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md)
+  [`zarr_idxmin()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md)
+  : Estimate percentiles and locate extremes
+- [`zarr_events()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_events.md)
+  : Find consecutive observations above or below a threshold
+- [`zarr_trend()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  [`zarr_cor()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  [`zarr_crosscor()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  [`zarr_apply_dim()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)
+  : Estimate trends and associations on a grid
+
+## Collections and dimensions
+
+- [`zarr_open_many()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  [`zarr_concat()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  [`zarr_combine()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  [`zarr_merge()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)
+  : Analyse a collection of local files without copying measurements
+- [`zarr_rename()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_assign_coords()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_sort()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_mutate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  [`zarr_drop()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rename.md)
+  : Edit names and coordinate labels on a delayed view
+- [`zarr_stack()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_unstack()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_broadcast()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_expand_dims()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_squeeze()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  [`zarr_clip()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_stack.md)
+  : Arrange the dimensions of a field
+
+## Water columns and regions
+
+- [`zarr_profile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_vertical_interp()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_isosurface()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_integrate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_differentiate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  [`zarr_volume()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_profile.md)
+  : Extract profiles and estimate conditions between measured levels
+- [`zarr_gradient()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_gradient.md)
+  : Calculate northward or eastward gradients per kilometre
+- [`zarr_sample()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_sample.md)
+  [`zarr_transect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_sample.md)
+  : Match environmental conditions to paired positions and dates
+- [`zarr_region_weights()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)
+  [`zarr_zonal()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)
+  : Estimate regional means using the fraction of each cell inside a
+  polygon
+
+## Display and memory
+
+- [`zarr_overview()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  [`zarr_explain()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  [`zarr_cache()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  : Inspect a dataset and estimate the memory needed for a calculation
+- [`zarr_plot()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plot.md)
+  : Plot a map or series from a delayed field

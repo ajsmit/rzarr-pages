@@ -332,3 +332,74 @@ measurements.
 
 For a daily wind and wave analysis with these summaries, see
 [`vignette("wind-and-waves", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/wind-and-waves.md).
+
+## How unusual was each month in 2021?
+
+The OSTIA record at a single location includes the 30 years from 1991 to
+2020 and a further year for comparison. Compare each day in 2021 with
+the long-term mean for its month. Averaging the departures within each
+month gives the difference between the 2021 monthly mean and the
+baseline mean of all daily values for that calendar month.
+
+\
+`archive`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"sst-series"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
+`series`` ``<-`` `[`zarr_dataset`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``archive``)``$``sea_surface_temperature`\
+`reference`` ``<-`` `[`zarr_climatology`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)`(`\
+`  ``series``, by ``=`` ``"month"``,`\
+`  baseline ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"1991-01-01"``, ``"2020-12-31"``)`\
+`)`\
+`departure`` ``<-`` `[`zarr_anomaly`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)`(``series``, ``reference``)`\
+`year`` ``<-`` `[`zarr_sel`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``departure``, time ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``"2021-01-01"``, ``"2021-12-31"``)``)`\
+[`as.data.frame`](https://rdrr.io/r/base/as.data.frame.html)`(`[`zarr_resample`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)`(``year``, by ``=`` ``"month"``)``)`
+
+    ##          time     lat    lon sea_surface_temperature_mean
+    ## 1  2021-01-01 -33.025 16.975                   0.09319355
+    ## 2  2021-02-01 -33.025 16.975                   1.73947271
+    ## 3  2021-03-01 -33.025 16.975                  -0.37520430
+    ## 4  2021-04-01 -33.025 16.975                   1.63718889
+    ## 5  2021-05-01 -33.025 16.975                   0.30388172
+    ## 6  2021-06-01 -33.025 16.975                   0.82995556
+    ## 7  2021-07-01 -33.025 16.975                   0.20917204
+    ## 8  2021-08-01 -33.025 16.975                   0.01465591
+    ## 9  2021-09-01 -33.025 16.975                  -0.52548889
+    ## 10 2021-10-01 -33.025 16.975                   0.78050538
+    ## 11 2021-11-01 -33.025 16.975                   0.41638889
+    ## 12 2021-12-01 -33.025 16.975                  -1.13002151
+
+\
+[`unlink`](https://rdrr.io/r/base/unlink.html)`(``archive``, recursive ``=`` ``TRUE``)`
+
+A positive departure indicates warmer conditions than the reference
+mean. A monthly mean can obscure short warm intervals. For an analysis
+of individual events, use the [marine heatwave
+guide](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md).
+
+## Has the local temperature changed over the full record?
+
+We can estimate a linear rate of change for the same OSTIA series from
+1991 through 2021. Removing the monthly cycle first allows us to compare
+the fitted trend with the variability among annual anomalies.
+
+\
+`daily`` ``<-`` `[`zarr_open_many`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"sst-series"``)``)`\
+`anomaly`` ``<-`` `[`zarr_anomaly`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)`(``daily``$``sea_surface_temperature``)`\
+`fit`` ``<-`` `[`zarr_trend`](https://ajsmit.github.io/rzarr-pages/reference/zarr_trend.md)`(``anomaly``, per ``=`` ``"decade"``)`\
+`annual`` ``<-`` `[`zarr_resample`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)`(``anomaly``, by ``=`` ``"year"``)`\
+`date`` ``<-`` ``annual``$``coords``$``time`\
+[`plot`](https://rdrr.io/r/graphics/plot.default.html)`(``date`` ``+`` ``182``, `[`c`](https://rdrr.io/r/base/c.html)`(``annual``$``data``)``, type ``=`` ``"b"``, pch ``=`` ``16``, col ``=`` ``"#006D71"``,`\
+`     xlab ``=`` ``"Year"``, ylab ``=`` ``"SST anomaly (degrees Celsius)"``)`\
+`elapsed`` ``<-`` `[`as.numeric`](https://rdrr.io/r/base/numeric.html)`(``date`` ``-`` ``date``[``1``]``)`` ``/`` ``3652.425`\
+[`lines`](https://rdrr.io/r/graphics/lines.html)`(``date``, `[`c`](https://rdrr.io/r/base/c.html)`(``fit``$``intercept``$``data``)`` ``+`` ``elapsed`` ``*`` `[`c`](https://rdrr.io/r/base/c.html)`(``fit``$``slope``$``data``)``,`\
+`      col ``=`` ``"#A44116"``, lwd ``=`` ``2``)`
+
+![Annual mean temperature departures and a fitted linear trend from the
+daily record.](field-analysis_files/figure-html/rates-1.png)
+
+Annual mean SST anomalies and the linear fit to daily anomalies at the
+OSTIA site, 1991 to 2021.
+
+The slope was 0.089 degrees Celsius per decade at this location. The
+annual points summarise the daily anomalies for display. The fit uses
+the daily values, so successive residuals may be correlated. We would
+need to account for that dependence before drawing conclusions about
+statistical significance.

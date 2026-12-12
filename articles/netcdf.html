@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,11 +38,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/water-column.html">Temperature through the water column</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
@@ -81,12 +83,14 @@
 
     
     
-<p>The five NetCDF files in rzarr contain analyses and reanalyses off
-the west coast of South Africa. The data came from <a href="https://afroce.uwc.ac.za/" class="external-link">AfrOCE</a> on 12 December 2026. All
-examples run locally. The script <code>data-raw/netcdf.R</code> records
-four point selections and checks the values against the corresponding
-API responses. The monthly maps use the daily fields in the AfrOCE
-archive.</p>
+<p>The <a href="water-column.html">water column guide</a> illustrates a
+four-dimensional NOAA reanalysis. The five AfrOCE NetCDF files contain
+analyses and reanalyses off the west coast of South Africa. The data
+came from <a href="https://afroce.uwc.ac.za/" class="external-link">AfrOCE</a> on 12 December
+2026. All examples run locally. The script
+<code>data-raw/netcdf.R</code> records four point selections and checks
+the values against the corresponding API responses. The monthly maps use
+the daily fields in the AfrOCE archive.</p>
 <p>The <a href="terminology.html#what-does-the-store-look-like-on-disk">illustrated
 guide to the Zarr directory</a> shows where the coordinates and wave
 heights in <code>waves.nc</code> appear on disk after conversion.</p>
@@ -245,6 +249,29 @@ values from January 1991 to December 2020 on a 64 by 64 grid. The script
 timing comparison. It restores the nominal cell centres to three decimal
 places before calculating cell areas in the regridding guide.</li>
 </ul>
+</div>
+<div class="section level2">
+<h2 id="read-only-the-required-dates-from-a-collection">Read only the required dates from a collection<a class="anchor" aria-label="anchor" href="#read-only-the-required-dates-from-a-collection"></a>
+</h2>
+<p>For a quick comparison, the observations can remain in NetCDF files.
+The following calculation uses the first and last months of the GODAS
+record at a depth of 5 m. Only the selected measurements need to pass
+from disk into memory.</p>
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">water</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_open_many.html">zarr_open_many</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"profiles"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">surface</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_dataset.html">zarr_isel</a></span><span class="op">(</span><span class="va">water</span><span class="op">$</span><span class="va">temperature</span>, depth <span class="op">=</span> <span class="fl">1</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">12</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_weighted.html">zarr_weighted</a></span><span class="op">(</span><span class="va">surface</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<pre><code><span><span class="co">##         time depth temperature_mean</span></span>
+<span><span class="co">## 1 2020-01-01     5         293.0801</span></span>
+<span><span class="co">## 2 2020-12-01     5         291.8796</span></span></code></pre>
+<p>With separate annual files in a directory called <code>ocean</code>,
+use
+<code>zarr_open_many("ocean/*.nc", variables = "temperature")</code>.
+The dates determine the order. Overlapping dates require a choice of
+which record to retain. Check the original files before removing an
+overlap. To keep the combined record, use
+<code>zarr_compute(water, "ocean.zarr")</code> with a new directory
+name.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

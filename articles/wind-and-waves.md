@@ -201,3 +201,37 @@ Only the selected day is collected. For a longer record,
 `zarr_compute(departure, destination, name = "wind_departure")` writes
 all daily departures in blocks to a new store. Choose a new directory
 path for `destination` before removing the source files.
+
+## How long did high waves persist?
+
+A three-hourly record distinguishes a brief peak from an episode of
+rough seas lasting several days. Here we define an episode as at least
+four consecutive intervals with significant wave height above 3 m. The
+threshold illustrates a calculation. A threshold for fieldwork would
+depend on the vessel, site and activity.
+
+\
+`p`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"waves"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
+`height`` ``<-`` `[`zarr_dataset`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``p``)``$``wave_height`\
+`episodes`` ``<-`` `[`zarr_events`](https://ajsmit.github.io/rzarr-pages/reference/zarr_events.md)`(`\
+`  ``height``, threshold ``=`` ``3``, min_duration ``=`` ``12``, duration_units ``=`` ``"hours"`\
+`)`\
+`offshore`` ``<-`` `[`subset`](https://rdrr.io/r/base/subset.html)`(``episodes``, ``lat`` ``==`` ``-``32`` ``&`` ``lon`` ``==`` ``15``)`\
+`knitr``::`[`kable`](https://rdrr.io/pkg/knitr/man/kable.html)`(``offshore``, digits ``=`` ``2``)`
+
+| lat | lon | start               | end                 | duration | peak | cumulative |
+|----:|----:|:--------------------|:--------------------|---------:|-----:|-----------:|
+| -32 |  15 | 2020-02-18 06:00:00 | 2020-02-19 12:00:00 |       33 | 3.56 |       7.62 |
+| -32 |  15 | 2020-02-23 00:00:00 | 2020-02-24 18:00:00 |       45 | 4.10 |      30.54 |
+| -32 |  15 | 2020-02-27 12:00:00 | 2020-02-29 18:00:00 |       57 | 4.48 |      54.27 |
+| -32 |  15 | 2020-03-08 12:00:00 | 2020-03-10 06:00:00 |       45 | 3.44 |      11.10 |
+| -32 |  15 | 2020-03-10 18:00:00 | 2020-03-11 12:00:00 |       21 | 3.30 |       3.81 |
+| -32 |  15 | 2020-03-15 15:00:00 | 2020-03-16 21:00:00 |       33 | 4.58 |      29.73 |
+
+\
+[`unlink`](https://rdrr.io/r/base/unlink.html)`(``p``, recursive ``=`` ``TRUE``)`
+
+Duration includes the final three-hour interval. The cumulative column
+gives the sum of the excess heights multiplied by the sampling interval
+in hours. An episode that continues beyond the last observation has an
+incomplete duration.

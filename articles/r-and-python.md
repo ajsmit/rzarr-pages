@@ -5,7 +5,7 @@ Both interfaces address arrays by their path within a group and preserve
 the meaning of the stored axes. The main differences concern how to
 specify positions, how the two languages represent values in memory, and
 how to keep several arrays aligned when an archive grows. The examples
-below use rzarr 2.1.0 and Zarr-Python 3.4.2 on local directories. The R
+below use rzarr 3.0.0 and Zarr-Python 3.4.2 on local directories. The R
 examples require GDAL. You can run the Python examples separately with
 Zarr-Python and NumPy.
 

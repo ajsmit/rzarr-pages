@@ -1,5 +1,51 @@
 # Changelog
 
+## rzarr 3.0.0
+
+- Inspect, rearrange and plot labelled fields. Plan working memory and
+  reuse complete NetCDF map layers during reductions.
+
+## rzarr 2.9.0
+
+- Sample tracks, interpolate depth profiles, follow transects and reuse
+  fractional polygon areas across fields.
+
+## rzarr 2.8.0
+
+- Fit trends in C++, calculate paired and lagged correlations and apply
+  custom R functions to whole series.
+
+## rzarr 2.7.0
+
+- Read matching NetCDF and Zarr collections in blocks, merge fields and
+  define calculated variables before writing a dataset.
+
+## rzarr 2.6.0
+
+- Calculate exact percentiles and identify the dates and durations of
+  extreme conditions on a grid.
+
+## rzarr 2.5.0
+
+- Smooth fields, compare neighbouring dates, accumulate exposure and
+  interpolate short gaps. Reuse the count output in C++ to reduce memory
+  use.
+
+## rzarr 2.4.0
+
+- Calculate recurring climatologies and delayed anomalies, define
+  seasons across December and group observations by label.
+
+## rzarr 2.3.0
+
+- Calculate weighted means, sums, standard deviations and valid areas in
+  C++. Explore monthly GODAS temperatures at 25 depths.
+
+## rzarr 2.2.0
+
+- Mask measurements, make missing dates explicit and calculate the
+  fraction of valid observations on labelled grids of any rank.
+
 ## rzarr 2.1.0
 
 - Combine delayed fields and labelled reference maps in arithmetic and

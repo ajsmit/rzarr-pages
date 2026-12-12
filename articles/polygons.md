@@ -120,3 +120,34 @@ coordinates. Split a polygon at the antimeridian before extraction. For
 distant polygons, separate calls can reduce memory use because each call
 reads the enclosing rectangle. Use a shorter time interval when the
 rectangle covers many cells.
+
+## How much does each boundary cell contribute?
+
+A small intersection with a survey area should contribute less to a
+regional mean than an entire grid cell. The optional sf package lets us
+calculate those intersection areas once for both the primary swell and
+the wind sea. We can retain the original survey boundary.
+
+\
+`if`` ``(`[`requireNamespace`](https://rdrr.io/r/base/ns-load.html)`(``"sf"``, quietly ``=`` ``TRUE``)``)`` ``{`\
+`  ``sea`` ``<-`` `[`zarr_open_many`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"waves"``)``)`\
+`  ``boundary`` ``<-`` `[`system.file`](https://rdrr.io/r/base/system.file.html)`(``"extdata"``, ``"region"``, ``"shelf.shp"``, package ``=`` ``"rzarr"``)`\
+`  ``weights`` ``<-`` `[`zarr_region_weights`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)`(``sea``$``wave_height``, ``boundary``, id ``=`` ``"name"``)`\
+`  ``swell`` ``<-`` `[`zarr_zonal`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)`(``sea``$``swell_height``, ``weights``)`\
+`  ``local`` ``<-`` `[`zarr_zonal`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)`(``sea``$``wind_wave_height``, ``weights``)`\
+`  `[`head`](https://rdrr.io/r/utils/head.html)`(`[`data.frame`](https://rdrr.io/r/base/data.frame.html)`(``time ``=`` ``swell``$``time``, swell_m ``=`` ``swell``$``mean``,`\
+`                  wind_sea_m ``=`` ``local``$``mean``, valid_km2 ``=`` ``swell``$``area_km2``)``)`\
+`}`
+
+    ##                  time  swell_m wind_sea_m valid_km2
+    ## 1 2020-02-15 00:00:00 2.041038   1.064705  28686.95
+    ## 2 2020-02-15 03:00:00 1.907277   1.269067  28686.95
+    ## 3 2020-02-15 06:00:00 1.760376   1.361406  28686.95
+    ## 4 2020-02-15 09:00:00 1.652814   1.391520  28686.95
+    ## 5 2020-02-15 12:00:00 1.573391   1.235791  28686.95
+    ## 6 2020-02-15 15:00:00 1.506829   1.377658  28686.95
+
+The weights describe the survey area within the sampled grid. A coverage
+of one means that every intersecting part of the grid contributed to the
+mean. A region extending outside the grid would need a separate
+comparison with its full area.

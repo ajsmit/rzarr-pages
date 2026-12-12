@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 2.1.0
+R package · Version 3.0.0
 
 ## Work with scientific arrays in R
 
@@ -22,6 +22,16 @@ for R and Python calculations on daily ocean temperatures.
 
 [See how two R processes counted warm days under a shared memory
 limit](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
+
+## Explore the ocean at different depths
+
+[Compare summer and winter temperature
+profiles](https://ajsmit.github.io/rzarr-pages/articles/water-column.md)
+off western South Africa. The example includes a transect from offshore
+waters towards the coast. For a larger calculation, [compare the time
+and memory needed in R and
+Python](https://ajsmit.github.io/rzarr-pages/articles/four-dimensions.md)
+to process all 40 depths in the original ocean record.
 
 ## Explore sea conditions off South Africa
 
@@ -45,8 +55,10 @@ WAVERYS reanalysis.
 
 ## Download the examples
 
-The five files contain subsets from [AfrOCE](https://afroce.uwc.ac.za/).
-The [NetCDF
+The [water column
+guide](https://ajsmit.github.io/rzarr-pages/articles/water-column.md)
+uses NOAA GODAS temperatures at 25 depths. The other five files contain
+subsets from [AfrOCE](https://afroce.uwc.ac.za/). The [NetCDF
 guide](https://ajsmit.github.io/rzarr-pages/articles/netcdf.md)
 describes the source grids, attribution and processing. You can open the
 files directly in NetCDF software or use
@@ -59,6 +71,7 @@ in R.
 | [wind.nc](https://ajsmit.github.io/rzarr-pages/data/wind.nc) | ERA5 wind speed at 10 m | Daily, 15 February to 16 March 2020 |
 | [daily-sst.nc](https://ajsmit.github.io/rzarr-pages/data/daily-sst.nc) | OSTIA sea-surface temperature at six locations | Daily, 15 February to 16 March 2020 |
 | [climatology.nc](https://ajsmit.github.io/rzarr-pages/data/climatology.nc) | OSTIA temperature over 64 by 64 cells | Monthly means, 1991 to 2020 |
+| [profiles.nc](https://ajsmit.github.io/rzarr-pages/data/profiles.nc) | NOAA GODAS potential temperature at 25 depths | Monthly, 2020 |
 | [sst-series.nc](https://ajsmit.github.io/rzarr-pages/data/sst-series.nc) | OSTIA sea-surface temperature for one cell | Daily, 1991 to 2021 |
 
 E.U. Copernicus Marine Service Information, [Global Ocean Waves
@@ -131,7 +144,7 @@ and use the local source archive from the maintainer.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_2.1.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_3.0.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the bundled

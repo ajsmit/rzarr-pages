@@ -1,11 +1,14 @@
 # Exchange AfrOCE data between NetCDF and Zarr
 
-The five NetCDF files in rzarr contain analyses and reanalyses off the
-west coast of South Africa. The data came from
-[AfrOCE](https://afroce.uwc.ac.za/) on 12 December 2026. All examples
-run locally. The script `data-raw/netcdf.R` records four point
-selections and checks the values against the corresponding API
-responses. The monthly maps use the daily fields in the AfrOCE archive.
+The [water column
+guide](https://ajsmit.github.io/rzarr-pages/articles/water-column.md)
+illustrates a four-dimensional NOAA reanalysis. The five AfrOCE NetCDF
+files contain analyses and reanalyses off the west coast of South
+Africa. The data came from [AfrOCE](https://afroce.uwc.ac.za/) on 12
+December 2026. All examples run locally. The script `data-raw/netcdf.R`
+records four point selections and checks the values against the
+corresponding API responses. The monthly maps use the daily fields in
+the AfrOCE archive.
 
 The [illustrated guide to the Zarr
 directory](https://ajsmit.github.io/rzarr-pages/articles/terminology.html#what-does-the-store-look-like-on-disk)
@@ -180,3 +183,26 @@ the new output.
   The script `data-raw/climatology.R` uses the input file prepared for
   the timing comparison. It restores the nominal cell centres to three
   decimal places before calculating cell areas in the regridding guide.
+
+## Read only the required dates from a collection
+
+For a quick comparison, the observations can remain in NetCDF files. The
+following calculation uses the first and last months of the GODAS record
+at a depth of 5 m. Only the selected measurements need to pass from disk
+into memory.
+
+\
+`water`` ``<-`` `[`zarr_open_many`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"profiles"``)``)`\
+`surface`` ``<-`` `[`zarr_isel`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)`(``water``$``temperature``, depth ``=`` ``1``, time ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``1``, ``12``)``)`\
+[`as.data.frame`](https://rdrr.io/r/base/as.data.frame.html)`(`[`zarr_weighted`](https://ajsmit.github.io/rzarr-pages/reference/zarr_weighted.md)`(``surface``, na.rm ``=`` ``TRUE``)``)`
+
+    ##         time depth temperature_mean
+    ## 1 2020-01-01     5         293.0801
+    ## 2 2020-12-01     5         291.8796
+
+With separate annual files in a directory called `ocean`, use
+`zarr_open_many("ocean/*.nc", variables = "temperature")`. The dates
+determine the order. Overlapping dates require a choice of which record
+to retain. Check the original files before removing an overlap. To keep
+the combined record, use `zarr_compute(water, "ocean.zarr")` with a new
+directory name.

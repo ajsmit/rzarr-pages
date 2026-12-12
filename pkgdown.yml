@@ -4,6 +4,7 @@ pkgdown_sha: ~
 articles:
   arrays: arrays.html
   field-analysis: field-analysis.html
+  articles/four-dimensions: four-dimensions.html
   heatwave3: heatwave3.html
   netcdf: netcdf.html
   performance: performance.html
@@ -14,10 +15,11 @@ articles:
   terminology: terminology.html
   updates: updates.html
   variables: variables.html
+  water-column: water-column.html
   wind-and-waves: wind-and-waves.html
   articles/working-memory: working-memory.html
   xarray: xarray.html
-last_built: 2026-12-12T08:56Z
+last_built: 2026-12-12T09:45Z
 urls:
   reference: https://ajsmit.github.io/rzarr-pages/reference
   article: https://ajsmit.github.io/rzarr-pages/articles

@@ -130,3 +130,31 @@ describes the Python options for chunking and decoding.
 
 \
 [`unlink`](https://rdrr.io/r/base/unlink.html)`(``p``, recursive ``=`` ``TRUE``)`
+
+## From monthly maps to a seasonal cycle
+
+For a delayed temperature field `x`, the following calculations use
+named axes. A monthly climatology pools the same month across years.
+Monthly resampling keeps a time series with one value for each month.
+
+| Question | rzarr | xarray |
+|:---|:---|:---|
+| How can I open a collection? | `zarr_open_many("ocean/*.nc")` | `xr.open_mfdataset("ocean/*.nc")` |
+| What fraction of samples are available? | `zarr_coverage(x)` | `x.notnull().mean("time")` |
+| What is the monthly time series? | `zarr_resample(x, "month")` | `x.resample(time="MS").mean()` |
+| What is typical for each month? | `ref <- zarr_climatology(x)` | `ref = x.groupby("time.month").mean("time")` |
+| What is the departure from that mean? | `zarr_anomaly(x, ref)` | `x.groupby("time.month") - ref` |
+| What is the centred seven-sample mean? | `zarr_rolling(x, time = 7)` | `x.rolling(time=7, center=True).mean()` |
+| What is the 90th percentile? | `zarr_quantile(x, probs = 0.9)` | `x.quantile([0.9], dim="time")` |
+| On which date did the maximum occur? | `zarr_idxmax(x)` | `x.idxmax("time")` |
+| How strongly are fields associated? | `zarr_cor(x, y)` | `xr.corr(x, y, dim="time")` |
+| How do we omit observations below a threshold? | `zarr_where(x >= 10, x)` | `x.where(x >= 10)` |
+| How can we combine spatial axes? | `zarr_stack(x, c("lat", "lon"))` | `x.stack(site=("lon", "lat"))` |
+
+In the last row, latitude varies fastest in both results. R varies the
+first named axis fastest and xarray varies the last. Use the labels when
+comparing values. An xarray calculation on Dask arrays can itself remain
+delayed after a reduction. In rzarr, a summary returns labelled values
+to R. The summary must fit in memory. Save a large derived field with
+[`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+before continuing an analysis in another session.

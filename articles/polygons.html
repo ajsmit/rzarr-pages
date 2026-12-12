@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -38,11 +38,13 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
     <li><a class="dropdown-item" href="../articles/arrays.html">Arrays and chunks</a></li>
     <li><a class="dropdown-item" href="../articles/variables.html">Coordinates and tables</a></li>
     <li><a class="dropdown-item" href="../articles/netcdf.html">NetCDF exchange</a></li>
+    <li><a class="dropdown-item" href="../articles/water-column.html">Temperature through the water column</a></li>
     <li><a class="dropdown-item" href="../articles/polygons.html">Polygon extraction</a></li>
     <li><a class="dropdown-item" href="../articles/regridding.html">Seasonal maps and regridding</a></li>
     <li><a class="dropdown-item" href="../articles/field-analysis.html">Field analyses and release benchmarks</a></li>
@@ -184,6 +186,35 @@ latitude coordinates. Split a polygon at the antimeridian before
 extraction. For distant polygons, separate calls can reduce memory use
 because each call reads the enclosing rectangle. Use a shorter time
 interval when the rectangle covers many cells.</p>
+</div>
+<div class="section level2">
+<h2 id="how-much-does-each-boundary-cell-contribute">How much does each boundary cell contribute?<a class="anchor" aria-label="anchor" href="#how-much-does-each-boundary-cell-contribute"></a>
+</h2>
+<p>A small intersection with a survey area should contribute less to a
+regional mean than an entire grid cell. The optional sf package lets us
+calculate those intersection areas once for both the primary swell and
+the wind sea. We can retain the original survey boundary.</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"sf"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">sea</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_open_many.html">zarr_open_many</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">boundary</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"extdata"</span>, <span class="st">"region"</span>, <span class="st">"shelf.shp"</span>, package <span class="op">=</span> <span class="st">"rzarr"</span><span class="op">)</span></span>
+<span>  <span class="va">weights</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_region_weights.html">zarr_region_weights</a></span><span class="op">(</span><span class="va">sea</span><span class="op">$</span><span class="va">wave_height</span>, <span class="va">boundary</span>, id <span class="op">=</span> <span class="st">"name"</span><span class="op">)</span></span>
+<span>  <span class="va">swell</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_region_weights.html">zarr_zonal</a></span><span class="op">(</span><span class="va">sea</span><span class="op">$</span><span class="va">swell_height</span>, <span class="va">weights</span><span class="op">)</span></span>
+<span>  <span class="va">local</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_region_weights.html">zarr_zonal</a></span><span class="op">(</span><span class="va">sea</span><span class="op">$</span><span class="va">wind_wave_height</span>, <span class="va">weights</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">swell</span><span class="op">$</span><span class="va">time</span>, swell_m <span class="op">=</span> <span class="va">swell</span><span class="op">$</span><span class="va">mean</span>,</span>
+<span>                  wind_sea_m <span class="op">=</span> <span class="va">local</span><span class="op">$</span><span class="va">mean</span>, valid_km2 <span class="op">=</span> <span class="va">swell</span><span class="op">$</span><span class="va">area_km2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<pre><code><span><span class="co">##                  time  swell_m wind_sea_m valid_km2</span></span>
+<span><span class="co">## 1 2020-02-15 00:00:00 2.041038   1.064705  28686.95</span></span>
+<span><span class="co">## 2 2020-02-15 03:00:00 1.907277   1.269067  28686.95</span></span>
+<span><span class="co">## 3 2020-02-15 06:00:00 1.760376   1.361406  28686.95</span></span>
+<span><span class="co">## 4 2020-02-15 09:00:00 1.652814   1.391520  28686.95</span></span>
+<span><span class="co">## 5 2020-02-15 12:00:00 1.573391   1.235791  28686.95</span></span>
+<span><span class="co">## 6 2020-02-15 15:00:00 1.506829   1.377658  28686.95</span></span></code></pre>
+<p>The weights describe the survey area within the sampled grid. A
+coverage of one means that every intersecting part of the grid
+contributed to the mean. A region extending outside the grid would need
+a separate comparison with its full area.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
