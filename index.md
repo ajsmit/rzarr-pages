@@ -15,6 +15,8 @@ rzarr?](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
 swell](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md) [Browse
 functions](https://ajsmit.github.io/rzarr-pages/reference/index.md)
 
+[rzarr + heatwave3 tracker](https://ajsmit.github.io/rzarr-pages/tracker.html)
+
 Scientists can express an analysis in straightforward R while compiled
 code manages computation and memory. [Compare elapsed time and peak
 memory](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md)

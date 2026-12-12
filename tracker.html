@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>rzarr + heatwave3 · Development tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142f3b;background:#f4f6f5;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main,header>div{max-width:1160px;margin:auto;padding:0 32px}header{background:#0c3040;color:white;position:relative;overflow:hidden}header>div{padding-block:30px 34px;position:relative}header svg{position:absolute;right:0;height:100%;opacity:.45}nav,section,.row,.top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}nav{justify-content:space-between;margin-bottom:28px}nav small,.label{font-size:11px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}nav small{color:#9ee6d7}a{color:#096c69;text-underline-offset:3px}nav a{color:#dfefee;font-size:13px;margin-left:14px}h1,h2,p{margin:0}h1{letter-spacing:-1.7px;font-size:clamp(32px,5vw,49px);line-height:1.2}h1 span{color:#7cdbca;font-weight:400}h2{font-size:21px;letter-spacing:-.5px}header p{color:#c4dbdf;margin-top:7px}.top{margin:25px 0 13px;justify-content:space-between}.label,.muted,footer{color:#536a74}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;align-items:stretch}article,details{background:white;border:1px solid #d8e2e0;border-radius:12px}article{padding:18px;display:flex;flex-direction:column;gap:9px;border-top:4px solid #11867b}article:nth-child(2){border-top-color:#3966ab}article:last-child{border-top-color:#bb7930}article p{font-size:14px;flex:1}article b{font-size:17px}.tag,code{font:12px ui-monospace,Menlo,monospace}code{color:#18716a}.bar{background:#dbe4e4;width:175px;border-radius:8px;height:7px;overflow:hidden}.bar i{display:block;height:100%;background:#0a8376}.filters{margin:15px 0;gap:8px}button,select,input{font:inherit;font-size:14px;border:1px solid #c8d6d6;border-radius:8px;background:white;color:#163541;padding:9px 12px;max-width:100%}button,select,summary{cursor:pointer}button:hover,summary:hover{background:#edf7f4}button[aria-pressed=true]{background:#104858;color:white}input{flex:1;min-width:140px}details{margin-bottom:7px;overflow:hidden}summary{display:grid;grid-template-columns:46px minmax(0,1fr) 108px 16px;align-items:center;gap:12px;padding:13px 17px}summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:20px;color:#48707e}details[open] summary:after{content:"−"}summary small{display:block;font-size:12px;color:#546f78;margin-top:3px}summary b{font-weight:600}.tag{border-radius:6px;padding:5px 9px;text-align:center;font:600 12px -apple-system,BlinkMacSystemFont,sans-serif;background:#edf1f4;color:#4a606c}.Done{background:#def3ea;color:#146349}.Active{background:#dbeafa;color:#1554a3}.Ready{background:#d5f3f3;color:#096465}.External,.Blocked{background:#fff0d7;color:#935417}.info{border-top:1px solid #e6eeeb;padding:13px 18px 16px 75px;overflow-wrap:anywhere}.info p{margin:4px 0 10px}.info button{padding:3px 7px;font-size:12px;margin:2px}footer{font-size:13px;margin:24px 0 40px}#count{font-size:13px}.row{font-size:14px}button:focus-visible,summary:focus-visible{outline:3px solid #308888;outline-offset:-3px}
+@media(max-width:740px){main,header>div{padding-inline:16px}.cards{grid-template-columns:1fr;gap:8px}article{gap:4px;padding:13px}summary{grid-template-columns:35px 1fr 14px;gap:7px;padding:11px}.tag{grid-row:2;grid-column:2;justify-self:start}summary:after{grid-area:1/3}.info{padding:13px}.filters>*{flex:auto}nav a{margin:0 10px 0 0}.bar{width:120px}header svg{opacity:.14}}
+@media print{nav,svg,.filters,footer{display:none}header{color:black;background:white}header p{color:#234}details,article{break-inside:avoid}}
+.panel{background:white;border:1px solid #d8e2e0;border-radius:12px;padding:20px;overflow-wrap:anywhere}
+.panel p{max-width:94ch;margin:0 0 12px}.panel h3{font-size:17px;margin:18px 0 8px}
+.flow{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:16px 0}
+.flow div{position:relative;padding:13px 14px;background:#edf7f4;border-radius:8px;font-size:14px}
+.flow div:nth-child(2){background:#eef4fb}.flow div+div:before{content:"→";position:absolute;left:-18px;top:42%;color:#416572}
+.flow b{display:block;margin:3px 0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{color:#02665f;font-weight:600}
+.actions button[aria-expanded=true]{background:#dff3ef}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;gap:8px;padding:8px 0;border-top:1px solid #e3ebe9;font-size:14px}
+.stage button{padding:4px 7px;margin:2px;border:0}.stage div:last-child{text-align:right}
+table{width:100%;border-collapse:collapse;max-width:740px;font-size:14px;margin:14px 0;font-variant-numeric:tabular-nums}
+caption{text-align:left;padding-bottom:6px;color:#536a74}
+th,td{padding:7px;text-align:right;border-bottom:1px solid #d9e5e2}th:first-child{text-align:left}thead{background:#edf7f4}
+.info a{float:right;font-size:13px}.panel a{margin-right:8px}
+@media(max-width:740px){.panel{padding:13px}.flow,.stage{grid-template-columns:1fr}.stage div:last-child{text-align:left}.flow div+div:before{content:"↓";top:-20px;left:24px}.stage{gap:2px}.actions button{width:100%}th,td{padding:5px}.panel{font-size:14px}}
+</style>
+<header><svg viewBox="0 0 420 230" aria-hidden="true" fill="none" stroke="#51a8a6"><defs><path id="coast" d="M-30 235 Q160 167 130 85 T290 -40"/></defs><g id="lines"></g></svg>
+<div><nav><small>Development tracker</small>
+<div><a href="index.html">rzarr home</a><a href="#readiness">ECOE_tracker</a><a href="#results">Results</a></div>
+</nav>
+<h1>rzarr <span>+</span> heatwave3</h1><p id="date"></p></div></header>
+<main><div class="top"><h2>Parallel development</h2><div class="row"><span id="progress"></span><div class="bar"><i></i></div></div></div>
+<section class="cards">
+<article><div class="label">Storage and selection</div><b>rzarr 3.1.1 → 3.2</b><p>The category correction and direct transfer of temperature histories are under test. Linux checks remain open.</p><code>heatwave3-rzarr</code></article>
+<article><div class="label">Array calculations</div><b>heatwave3 1.7.1</b><p>Array results agree with NetCDF under the 1.6.5 rules. Repeat the comparison after integrating 1.7.0.</p><code>heatwave3-rzarr</code></article>
+<article><div class="label">Upstream · Rob Schlegel</div><b>heatwave3 1.7.0</b><p>Rob leads the work on severity, ties and event direction. Task H06 requires his published revision.</p><span class="muted">Upstream release pending</span>
+</article>
+</section>
+<div class="top"><h2>Which calculations still overlap?</h2></div>
+<div class="panel">
+<p><strong>rzarr manages Zarr storage and selection.</strong> The joint calculation passes complete daily temperature histories to heatwave3. Independent rzarr still uses an adapted copy of the scientific code. A change to a threshold or category can therefore give different answers for the same observations.</p>
+<div class="flow">
+<div><span class="label">rzarr · Input</span><b>Select a region and dates</b>Decode temperatures and divide the grid into blocks. Keep each cell’s full history.</div>
+<div><span class="label">heatwave3 · Analysis</span><b>Calculate events</b>Estimate seasonal thresholds, identify heatwaves or cold spells and calculate intensity.</div>
+<div><span class="label">rzarr · Output</span><b>Assemble the event table</b>Return coordinates and event statistics. Direct Zarr output for daily fields is planned.</div>
+</div>
+<div id="stages"></div>
+<div id="readiness">
+<h3>When could R replace Zarr-Python in ECOE_tracker?</h3>
+<p>In isolated R sessions, heatwave3 ran without rzarr and rzarr ran without heatwave3. With both development builds installed, rzarr can call heatwave3 on complete temperature histories. Calling rzarr directly from heatwave3 for selected fields and Zarr output is still planned.</p>
+<p><b>Read-only trials can start now.</b> Four non-consecutive time positions across a chunk boundary matched Zarr-Python 3.4.2 on a 100 × 100 grid for sea surface temperature, heatwave categories and cold-spell categories. The category stores use NumPy dates that GDAL cannot read. On copies, integer days since 1970 reproduced all 16,388 day counts in each category store.</p>
+<p>Before replacing any production operation, compare the same requests and archive updates in both systems. The decision depends on agreement for each product and safe recovery after an interrupted update. No package version alone establishes readiness.</p>
+<div id="migration"></div></div>
+<div class="actions"><button aria-controls="routes" aria-expanded="false">Compare the three Zarr routes</button><button aria-controls="results" aria-expanded="false">View timings and checks</button></div>
+<div id="routes" hidden>
+<h3>From a Zarr store to heatwave results</h3>
+<p><b>Independent rzarr.</b> <code>zarr_heatwaves()</code> reads successive spatial blocks and calculates events with its own C++ code. The result is an R table. This route works without heatwave3.</p>
+<p><b>Direct arrays in development.</b> <code>zarr_heatwaves(engine = "heatwave3")</code> passes each block to <code>heatwave3::detect_array3()</code>. The event table requires no intermediate NetCDF file. Both development builds are needed.</p>
+<p><b>Full NetCDF products.</b> <code>zarr_detect()</code> writes a temporary NetCDF input for <code>heatwave3::detect3()</code>. This route retains the advanced settings and file outputs. Direct access to a selected field and daily Zarr output remain planned.</p>
+<p>Both packages can select dates and regions and work with NetCDF. Keep independent NetCDF and R array analysis in heatwave3. General statistics, coordinate alignment, polygon selection, regridding and memory management belong in rzarr.</p>
+</div>
+<div id="results" hidden>
+<h3>Development comparison · 12 December 2026</h3>
+<p>We compared daily OSTIA sea surface temperatures at 64 ocean cells off Angola and Namibia from 1982 to 2023. The reference period was 1991–2020. All four workflows returned the same locations and dates for 6,667 heatwaves.</p>
+<table><caption>Medians of seven paired trials in random order with ten workers</caption>
+<thead><tr><th scope="col">Workflow</th><th scope="col">Time (ms)</th><th scope="col">Peak (MiB)</th></tr></thead>
+<tbody>
+<tr><th scope="row">rzarr 3.1.0</th><td>18.89</td><td>131.73</td></tr>
+<tr><th scope="row">rzarr 3.1.1 candidate</th><td>18.83</td><td>131.62</td></tr>
+<tr><th scope="row">rzarr + heatwave3 arrays</th><td>19.75</td><td>136.19</td></tr>
+<tr><th scope="row">heatwave3 NetCDF</th><td>24.53</td><td>149.05</td></tr>
+</tbody></table>
+<p>Each trial used prepared local inputs on an Apple M5 Max. Timing excludes conversion and the warm-up call. Peak resident memory includes the full process and warm-up. We compared longitude, latitude and both event dates. The NetCDF workflow also wrote climatology and event files, so the timing difference includes extra output work.</p>
+<p>In a separate check, independent rzarr and the joint calculation matched across all 11 event columns for 6,667 heatwaves and 7,450 cold spells. The NetCDF results agreed within storage precision. The comparison with Python remains open.</p>
+<h3>Package checks on macOS</h3>
+<p>With both development builds installed, rzarr passed 292 tests without skips. The heatwave3 build passed 1,566 tests and skipped two because Arrow and the regional test data were unavailable. CRAN-style checks recorded one incoming submission note per development package and no errors or warnings.</p>
+</div>
+</div>
+<div class="top"><h2>Work by task</h2><span id="count" aria-live="polite"></span></div>
+<section class="filters" aria-label="Filters"><button id="all" aria-pressed="true">All tasks</button><button id="next" aria-pressed="false">Active &amp; ready</button><select id="lead" aria-label="Lead"><option value="">All leads</option></select><select id="state" aria-label="Status"><option value="">All statuses</option></select><input id="find" type="search" aria-label="Search tasks" placeholder="Search ID, release or evidence"><button id="reset">Reset</button></section>
+<div id="list"></div>
+<footer>Open a task for its acceptance criteria, dependencies and evidence. Use the task link to share a specific item. Done refers to the individual task. Releases have separate checks.
+</footer></main>
+<script id="source" type="application/json">
+[{"ID":"B01","Target":"Baseline","Lead":"Both","Task":"Record the 64-cell comparison","Depends":"","State":"Done","Acceptance":"Match coordinates and both dates at 1, 6 and 10 workers","Updated":"2026-12-12","Evidence":"Compared 64 daily temperature histories from 1982 to 2023 with a 1991–2020 reference period."},{"ID":"B02","Target":"Baseline","Lead":"heatwave3","Task":"Check the effect of 1.6.5 on those intervals","Depends":"B01","State":"Done","Acceptance":"Compare daily fields and repeat the common-threshold check on six sites","Updated":"2026-12-12","Evidence":"The 1.6.5 correction changes classification on gap days. Event intervals matched 1.6.4 in the 64-cell comparison."},{"ID":"B03","Target":"Reference","Lead":"Both","Task":"Repeat the 64-cell comparison with heatwaveR 1.0.0","Depends":"B02","State":"Done","Acceptance":"Match start and end dates and coordinates. Retain the older comparison.","Updated":"2026-12-12","Evidence":"All 6,667 intervals matched by location and both dates. The earlier comparison used heatwaveR 0.5.5."},{"ID":"R01","Target":"heatwave3 1.7.0","Lead":"Rob","Task":"Define severity for reversed or coincident levels","Depends":"","State":"External","Acceptance":"Agree how undefined days and gaps affect daily values and event percentages.","Updated":"2026-12-12","Evidence":""},{"ID":"R02","Target":"heatwave3 1.7.0","Lead":"Rob","Task":"Reconcile category boundaries and ties","Depends":"","State":"External","Acceptance":"Document the daily and event rules for heatwaves and cold spells.","Updated":"2026-12-12","Evidence":""},{"ID":"R03","Target":"heatwave3 1.7.0","Lead":"Rob","Task":"Use the recorded direction when recalculating categories","Depends":"","State":"External","Acceptance":"Test neighbouring cells and files without direction metadata.","Updated":"2026-12-12","Evidence":""},{"ID":"R04","Target":"heatwave3 1.7.0","Lead":"Rob","Task":"Release the scientific revision and document departures from heatwaveR 1.0.0","Depends":"R01 R02 R03","State":"External","Acceptance":"Identify the upstream release and its R and Python examples.","Updated":"2026-12-12","Evidence":""},{"ID":"Z01","Target":"rzarr 3.1.1","Lead":"rzarr","Task":"Correct categories on days between joined events","Depends":"B02","State":"Done","Acceptance":"Match heatwave3 1.6.5 for warm and cold cases including ties. Preserve dates and intensities.","Updated":"2026-12-12","Evidence":"Warm, cold and tie cases passed under the 1.6.5 rules. The patch remains unreleased."},{"ID":"Z02","Target":"rzarr 3.1.1","Lead":"rzarr","Task":"Release and document the category correction","Depends":"Z01","State":"Active","Acceptance":"State when to regenerate categories. Record comparison timings and the release checks. Repeat the standalone and compatibility checks.","Updated":"2026-12-12","Evidence":"The candidate passed 290 tests on macOS. Linux checks and release remain outstanding."},{"ID":"H01","Target":"heatwave3 1.7.1","Lead":"heatwave3","Task":"Verify New Year windows and missing days against heatwaveR 1.0.0","Depends":"B03","State":"Done","Acceptance":"Check the six sites and December and January windows. Preserve Rob’s severity decisions.","Updated":"2026-12-12","Evidence":"Tested 31 December and 1 January with a missing observation. Daily thresholds matched heatwaveR 1.0.0 at six sites."},{"ID":"H02","Target":"heatwave3 1.7.1","Lead":"heatwave3","Task":"Define the complete array interface","Depends":"B03","State":"Done","Acceptance":"Agree on arguments and returned columns for a series and a named grid. Preserve detect_event_array3().","Updated":"2026-12-12","Evidence":"The development function detect_array3() takes complete daily histories, dates and named coordinates."},{"ID":"H03","Target":"heatwave3 1.7.1","Lead":"heatwave3","Task":"Implement array climatology and event summaries","Depends":"H02","State":"Done","Acceptance":"Match detect3() on daily values and event records with one and several threads. Run without rzarr.","Updated":"2026-12-12","Evidence":"The array and NetCDF tests passed on the bundled OSTIA grid for both directions. The development build uses the 1.6.5 rules."},{"ID":"H06","Target":"heatwave3 1.7.1","Lead":"Both","Task":"Integrate the published 1.7.0 scientific rules","Depends":"H01 H03 R04","State":"Waiting","Acceptance":"Merge Rob’s release. Compare categories, dates and intensities across the independent, direct array and NetCDF routes. Update the independent calculation with verified rules or document a versioned compatibility mode before release.","Updated":"2026-12-12","Evidence":"Integration depends on the published heatwave3 1.7.0 revision."},{"ID":"H04","Target":"heatwave3 1.7.1","Lead":"heatwave3","Task":"Release the array interface","Depends":"H06 J01 I01","State":"Waiting","Acceptance":"Provide a worked NetCDF and array comparison and complete release checks. Repeat the standalone and compatibility checks.","Updated":"","Evidence":""},{"ID":"Z03","Target":"rzarr 3.2","Lead":"rzarr","Task":"Read complete histories in spatial blocks","Depends":"Z01 H02","State":"Done","Acceptance":"Preserve coordinates and missing values. Check the memory estimate with a masked coastal selection.","Updated":"2026-12-12","Evidence":"Checked 128 coastal cells. Blocks of 8 and 64 histories returned the same 5,807 events."},{"ID":"J01","Target":"rzarr 3.2","Lead":"Both","Task":"Call the public array function from Zarr","Depends":"Z03 H03","State":"Done","Acceptance":"Match the reference events across block sizes and worker limits with no intermediate NetCDF file.","Updated":"2026-12-12","Evidence":"The independent and joint results matched across 11 columns for 6,667 heatwaves and 7,450 cold spells. Tested with 1, 6 and 10 workers."},{"ID":"J02","Target":"rzarr 3.2","Lead":"Both","Task":"Measure and release the direct event workflow","Depends":"Z02 J01 H04 I01","State":"Waiting","Acceptance":"Match event dates first. Compare independent rzarr, direct arrays, heatwave3 NetCDF and equivalent Python calculations with matched workers. Report time, peak memory, conversion and output costs. Publish the worked example and release checks. Repeat the standalone and compatibility checks.","Updated":"2026-12-12","Evidence":"Initial paired R timings are available. Repeat after integration and include Python."},{"ID":"J03","Target":"heatwave3 1.8 / rzarr 3.3","Lead":"Both","Task":"Calculate complete events by depth","Depends":"J02","State":"Waiting","Acceptance":"Use time, depth, latitude and longitude. Compare each level with single-depth runs and NetCDF depth_range. Preserve units, original indices and depth direction. Demonstrate subsurface heatwaves on a daily record.","Updated":"2026-12-12","Evidence":""},{"ID":"J05","Target":"Joint interface","Lead":"Both","Task":"Run heatwave3 on a selected rzarr field without a temporary file","Depends":"J02","State":"Waiting","Acceptance":"Pass a delayed selection with a polygon and reporting dates through a public interface. Compare daily fields and advanced settings with detect3(). Retain the NetCDF workflow for existing scripts. Document any options that still require files.","Updated":"2026-12-12","Evidence":""},{"ID":"Z04","Target":"rzarr 3.3","Lead":"rzarr","Task":"Write daily arrays and variable-length event tables to Zarr","Depends":"J02","State":"Waiting","Acceptance":"Reopen both products in R and Python. Check event identifiers and interrupted writes.","Updated":"","Evidence":""},{"ID":"H05","Target":"heatwave3 1.8","Lead":"heatwave3","Task":"Let heatwave3 request direct Zarr output through optional rzarr","Depends":"Z04 H04 J05","State":"Waiting","Acceptance":"Use rzarr for Zarr input and output only when requested. Demonstrate the benefit in a heatwave3 session with both packages installed. Confirm unchanged NetCDF and array use without rzarr.","Updated":"2026-12-12","Evidence":""},{"ID":"J04","Target":"heatwave3 1.8 / rzarr 3.3","Lead":"Both","Task":"Release the depth and output workflows","Depends":"J03 H05 I01","State":"Waiting","Acceptance":"Complete the depth tutorial and release checks for each package. Compare output time and peak memory. Repeat the standalone and compatibility checks.","Updated":"","Evidence":""},{"ID":"C00","Target":"Scientific responsibility","Lead":"Both","Task":"Identify duplicate calculations and distinguish the three Zarr routes","Depends":"J01","State":"Done","Acceptance":"Trace storage, selection, calculations and outputs to the functions in each package.","Updated":"2026-12-12","Evidence":"The independent route still implements the science separately. The direct array route calls heatwave3 for the scientific calculations."},{"ID":"C01","Target":"Shared C++ source","Lead":"Both","Task":"Choose how both packages will use one maintained scientific source","Depends":"C00","State":"Ready","Acceptance":"Agree who maintains the heatwave3 C++ source. Compare a verified source copy with a shared library. Record the licence, supported versions and update procedure.","Updated":"2026-12-12","Evidence":""},{"ID":"C03","Target":"Shared C++ source","Lead":"heatwave3","Task":"Use one calculation for seasonal means and percentile thresholds","Depends":"C01 H06","State":"Waiting","Acceptance":"Compare year boundaries, leap days, missing temperatures, padding, smoothing and rounding. Match daily values on the six reference sites and document any intended differences.","Updated":"2026-12-12","Evidence":""},{"ID":"C04","Target":"Shared C++ source","Lead":"heatwave3","Task":"Use one set of rules for heatwaves, cold spells and event statistics","Depends":"C03","State":"Waiting","Acceptance":"Compare start, peak and end dates, minimum duration, gap joining and mean, maximum and cumulative intensity. Check events spanning the reporting boundary.","Updated":"2026-12-12","Evidence":""},{"ID":"C05","Target":"Shared C++ source","Lead":"heatwave3","Task":"Use one classification for daily severity and event categories","Depends":"C04","State":"Waiting","Acceptance":"Test ties, reversed and coincident levels, gap days and event percentages in both directions against the released 1.7.0 rules. Record the reference revision.","Updated":"2026-12-12","Evidence":""},{"ID":"C06","Target":"Independent installation","Lead":"Both","Task":"Check both packages alone and together","Depends":"C05 J04","State":"Waiting","Acceptance":"Install each package separately. Run heatwave3 on arrays and NetCDF without rzarr. Run independent detection without heatwave3. Compare both with the joint calculation and test an older heatwave3 installation.","Updated":"2026-12-12","Evidence":""},{"ID":"C02","Target":"Shared C++ source","Lead":"Both","Task":"Retire the separately edited scientific routines","Depends":"C06","State":"Waiting","Acceptance":"Verify the source revision, licence and checksum in both builds. Apply one upstream correction and demonstrate identical behaviour without a second edit. Fail the release check if the maintained source and the packaged copy differ.","Updated":"2026-12-12","Evidence":""},{"ID":"P01","Target":"Regional analysis","Lead":"Both","Task":"Calculate affected area without keeping all events","Depends":"J04","State":"Waiting","Acceptance":"Reproduce daily affected fractions for a coastal region and distinguish missing from unaffected cells.","Updated":"","Evidence":""},{"ID":"P02","Target":"Regional analysis","Lead":"Both","Task":"Validate a larger-than-memory calculation","Depends":"P01 C02","State":"Waiting","Acceptance":"Measure elapsed time and peak memory on a documented machine. Match a serial subset and show safe restart.","Updated":"","Evidence":""},{"ID":"P03","Target":"Wider use","Lead":"rzarr","Task":"Apply the block interface to a second scientific method","Depends":"P02","State":"Waiting","Acceptance":"Complete a reproducible oxygen or salinity analysis with an independent numerical reference.","Updated":"","Evidence":""},{"ID":"I01","Target":"Each joint release","Lead":"Both","Task":"Verify independent and combined use in the development builds","Depends":"J01","State":"Done","Acceptance":"Test heatwave3 alone on arrays and NetCDF, rzarr alone on Zarr, and both together in clean libraries. Preserve existing defaults. Give clear instructions if an optional feature needs a newer companion package. Repeat at every release.","Updated":"2026-12-12","Evidence":"heatwave3 ran on NetCDF and arrays without rzarr. Standalone and joint runs matched on 76 heatwaves and 73 cold spells. The independent calculation also worked with an older heatwave3 installation."},{"ID":"E01","Target":"ECOE_tracker · Reading","Lead":"Both","Task":"Compare real temperature and category chunks with Zarr-Python","Depends":"","State":"Done","Acceptance":"Check coordinates and values across a chunk boundary. Include missing cells, land and non-consecutive time indices. Identify any incompatible types.","Updated":"2026-12-12","Evidence":"Each of three sampled fields matched on 40,000 values. The original category time coordinate remains unsupported. Integer day values matched on disposable copies."},{"ID":"E02","Target":"ECOE_tracker · Reading","Lead":"Both","Task":"Support dates on the existing category stores","Depends":"E01","State":"Active","Acceptance":"Read NumPy datetime64[D] or agree on an interoperable encoding. Test R and Python on the same dates, including missing dates. Preserve 0 for no event and 255 for land or invalid values.","Updated":"2026-12-12","Evidence":"GDAL cannot read the original date type. Integer day counts worked on copies. Date-based API selection still requires verification."},{"ID":"E03","Target":"ECOE_tracker · Analysis","Lead":"Both","Task":"Verify an isolated R analysis against production outputs","Depends":"E02 H06 I01","State":"Waiting","Acceptance":"Use equal reference periods, masks, gap rules and calendar handling. Compare warm and cold daily products, maps, histories and regional statistics. Check wind and wave selections separately. Record scientific differences before changing a service.","Updated":"2026-12-12","Evidence":""},{"ID":"E04","Target":"ECOE_tracker · Updates","Lead":"Both","Task":"Rehearse a complete archive update on disposable stores","Depends":"E03 H05","State":"Waiting","Acceptance":"Check append, corrections to older dates, resizing, missing chunks and metadata consolidation. Test locks, build identifiers, cache refresh, interrupted writes, recovery and safe publication. Reopen the results with the current Python services.","Updated":"2026-12-12","Evidence":""},{"ID":"E05","Target":"ECOE_tracker · Service","Lead":"Both","Task":"Decide which Python Zarr operations R can replace","Depends":"E04 J02","State":"Waiting","Acceptance":"Run both systems in parallel on identical updates and requests. Compare responses, latency under load, peak memory, disk use and recovery. Agree acceptance limits and rehearse rollback before recommending any switch. Assess each product separately.","Updated":"2026-12-12","Evidence":""}]
+</script>
+<script>
+const $=id=>document.getElementById(id),tasks=JSON.parse($('source').textContent);
+const states=['Active','Ready','Blocked','External','Waiting','Done'];
+const byId=new Map(tasks.map(t=>[t.ID,t]));
+function node(tag,text,cls){
+ const n=document.createElement(tag);n.textContent=text||'';if(cls)n.className=cls;return n;
+}
+for(let i=0;i<26;i++){
+ const curve=document.createElementNS('http://www.w3.org/2000/svg','use');
+ curve.setAttribute('href','#coast');curve.setAttribute('x',i*13);$('lines').append(curve);
+}
+const done=tasks.filter(t=>t.State==='Done').length;
+$('progress').textContent=done+' of '+tasks.length+' complete';
+document.querySelector('.bar i').style.width=100*done/tasks.length+'%';
+$('date').textContent='Updated '+tasks.map(t=>t.Updated).sort().at(-1)+'   ·   Development targets may change';
+for(const s of states)$('state').add(new Option(s+' ('+tasks.filter(t=>t.State===s).length+')',s));
+for(const s of new Set(tasks.map(t=>t.Lead)))$('lead').add(new Option(s,s));
+let next=false;
+function render(){
+ $('all').setAttribute('aria-pressed',!next);$('next').setAttribute('aria-pressed',next);
+ const query=$('find').value.toLowerCase().trim();
+ const rows=tasks.filter(t=>(!next||['Active','Ready'].includes(t.State))&&
+   (!$('state').value||t.State===$('state').value)&&(!$('lead').value||t.Lead===$('lead').value)&&
+   Object.values(t).join(' ').toLowerCase().includes(query));
+ rows.sort((a,b)=>states.indexOf(a.State)-states.indexOf(b.State));
+ $('count').textContent=rows.length+' of '+tasks.length+' tasks';$('list').replaceChildren();
+ if(!rows.length)$('list').append(node('p','No tasks match. Reset the filters to see all tasks.'));
+ for(const t of rows){
+   const card=node('details'),title=node('summary'),desc=node('div'),info=node('div','','info');
+   card.id=t.ID;desc.append(node('b',t.Task),node('small',t.Target+' · '+(t.Lead==='Both'?'Joint work':t.Lead)));
+   title.append(node('code',t.ID),desc,node('span',t.State,'tag '+t.State));
+   const link=node('a','Task link');link.href='#'+t.ID;info.append(link);
+   info.append(node('b','Completion criteria'),node('p',t.Acceptance));
+   if(t.Depends){
+     const links=node('p','Depends on ');
+     for(const id of t.Depends.split(/\s+/)){
+       const b=node('button',id+' · '+byId.get(id).State);b.onclick=()=>jump(id);links.append(b);
+     }
+     info.append(links);
+   }
+   if(t.Evidence)info.append(node('b','Evidence and notes'),node('p',t.Evidence));
+   if(t.Updated)info.append(node('small','Updated '+t.Updated,'muted'));
+   card.append(title,info);$('list').append(card);
+ }
+}
+function reset(){for(const k of ['lead','state','find'])$(k).value='';next=false;render()}
+function jump(id){reset();$(id).open=true;$(id).scrollIntoView({block:'center'});$(id).querySelector('summary').focus({preventScroll:true})}
+$('find').oninput=render;$('lead').onchange=render;$('state').onchange=()=>{next=false;render()};
+$('reset').onclick=reset;$('all').onclick=reset;$('next').onclick=()=>{next=true;$('state').value='';render()};
+render();
+const stages=[
+ ['Complete histories and array detection',['H02','H03','Z03','J01']],
+ ['Severity rules and agreement after 1.7.0',['R04','H06','H04']],
+ ['One maintained scientific source',['C00','C01','C02']],
+ ['Seasonal means and percentile thresholds',['C03']],
+ ['Event dates, duration, gap rules and intensity',['C04']],
+ ['Daily severity and event categories',['C05']],
+ ['Standalone and combined use',['I01','C06']],
+ ['Depth, selected fields and direct Zarr output',['J03','J05','Z04','H05']],
+ ['Equivalent R and Python comparisons',['J02','J04']]
+];
+for(const [label,ids] of stages){
+ const row=node('div','','stage'),buttons=node('div');
+ for(const id of ids){
+   const task=byId.get(id),button=node('button',id+' · '+task.State,'tag '+task.State);
+   button.title=task.Task;button.onclick=()=>jump(id);buttons.append(button);
+ }
+ row.append(node('div',label),buttons);$('stages').append(row);
+}
+for(const task of tasks.filter(t=>t.ID.startsWith('E'))){
+ const row=node('div','','stage'),box=node('div');
+ const b=node('button',task.ID+' · '+task.State,'tag '+task.State);
+ b.onclick=()=>jump(task.ID);box.append(b);
+ row.append(node('div',task.Task),box);$('migration').append(row);
+}
+for(const b of document.querySelectorAll('.actions button')){
+ b.onclick=()=>{
+   const panel=$(b.getAttribute('aria-controls'));
+   panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',!panel.hidden);
+ };
+}
+function visit(){
+ const id=location.hash.slice(1);
+ if(byId.has(id))jump(id);
+ if(id==='readiness')$('readiness').scrollIntoView();
+ if(['routes','results'].includes(id)){
+   if($(id).hidden)document.querySelector('[aria-controls="'+id+'"]').click();
+   $(id).scrollIntoView();
+ }
+}
+window.addEventListener('hashchange',visit);
+visit();
+</script></html>
