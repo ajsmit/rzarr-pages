@@ -3,17 +3,23 @@
 What was the significant wave height off western South Africa at 09:00
 Coordinated Universal Time (UTC) on 15 February 2020? A map shows the
 spatial variation at that hour. A time series shows how the waves
-changed at one location. We can extract both from the same
-three-dimensional array.
+changed at one location. We can extract both from the same array of wave
+heights, arranged by time, latitude and longitude.
 
-## How the four systems compare
+We can store the wave heights in either **Zarr** or **Network Common
+Data Form (NetCDF)**. Both formats let us save the coordinates alongside
+the values. For analysis in Python, the **xarray** library combines the
+values and their coordinates in a labelled array. In R, the **rzarr**
+package returns a **base R array** of wave heights and a separate set of
+coordinate vectors.
 
-**Zarr** and **Network Common Data Form (NetCDF)** specify how to store
-arrays. In Python, **xarray** associates values with named dimensions
-and coordinates. In R, **rzarr** keeps the coordinates alongside a
-**base R array** when you collect a field. If the latitude rows of two
-maps run in opposite directions, use the coordinates to pair values from
-the same location before subtracting the maps.
+## How Zarr, xarray, NetCDF and R arrays represent wave heights
+
+A **field** is a quantity measured or estimated across a set of
+locations or times. The wave field has three **dimensions**, one for
+each axis of the array. A **coordinate** gives a value along an axis,
+such as longitude 16°E. The **index** gives the position of that value
+along the axis.
 
 ![A NetCDF file and a Zarr store can represent the same wave field. In
 Python the field can be an xarray DataArray. In R, rzarr returns an
@@ -23,15 +29,11 @@ array with separate coordinate vectors.
 Two ways to store a wave field and two ways to represent the field
 during analysis.
 
-A **field** is a quantity measured or estimated across a set of
-locations or times. The **dimensions** identify the axes. A
-**coordinate** gives a value along an axis, such as longitude 16°E. The
-**index** gives the position of that value along the axis.
-
-The table compares the same wave field in each system. Code in the Zarr
-column uses Zarr-Python. For NetCDF the examples use the R package
-`ncdf4`. The symbols `a` and `h` denote wave height arrays. On a small
-screen, scroll across the table to compare all four systems.
+The table compares how each format stores the wave field and how you
+work with the field in Python and R. The Zarr column uses Zarr-Python
+and the NetCDF column uses the R package `ncdf4`. The symbols `a` and
+`h` denote wave height arrays. On a small screen, scroll across the
+table to see all the columns.
 
 | Concept | Zarr | xarray | NetCDF | Base R arrays |
 |:---|:---|:---|:---|:---|
@@ -100,7 +102,7 @@ and contains eight three-hourly estimates per day at each location.
     ## $dtype
     ## [1] "float64"
 
-## Find the same value in four systems
+## Find the wave height at 32°S, 16°E
 
 The **rank** is the number of dimensions. Here the rank is three and the
 **shape** is 248 times by 2 latitudes by 3 longitudes. A **grid cell**
