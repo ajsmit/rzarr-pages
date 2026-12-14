@@ -23,7 +23,7 @@
 <div class="wrap hero">
 <div><p class="label">R and Python &nbsp; / &nbsp; Scientific arrays</p>
 <h1>When can rzarr<br>replace xarray?</h1>
-<p>Count warm days at every point on a grid, compare depths or follow a storm through time. With rzarr you can express the calculation in R while compiled code reads the measurements in small blocks.</p>
+<p>With rzarr you can count warm days at every point on a grid, compare depths or follow a storm through time, writing the calculation in R while compiled code reads the measurements in small blocks.</p>
 <div class="actions"><a class="button" href="#maps">Explore the maps ↓</a><a class="button secondary" href="analysis.zip" download>Download code &amp; data</a></div>
 </div>
 <figure class="cube">
@@ -40,14 +40,14 @@
 </figure>
 </div></div>
 <div class="summary"><div class="wrap">
-<p><strong>The case for R on local archives.</strong> Counting warm days across 42 years took 75 ms with rzarr 3.1.2 and 166 ms with xarray and Dask. The R calculation used 48% less peak memory. Both returned the same maps. These medians describe seven trials per implementation on one computer.</p>
-<p>For cloud archives and distributed scheduling, <a href="https://docs.xarray.dev/en/stable/user-guide/dask.html">xarray with Dask</a> offers more options. The choice depends on where the data reside and which calculations you repeat.</p>
+<p><strong>The case for R on local archives.</strong> Counting warm days across 42 years took 75 ms with rzarr 3.1.2 and 166 ms with xarray and Dask, and the R calculation used 48% less peak memory while returning the same maps. These values are medians of seven trials per implementation on one computer.</p>
+<p>For cloud archives and distributed scheduling, <a href="https://docs.xarray.dev/en/stable/user-guide/dask.html">xarray with Dask</a> offers more options, so the choice depends on where the data reside and which calculations you repeat.</p>
 </div></div>
 <section class="wrap" id="maps">
 <p class="label">01 &nbsp; / &nbsp; Angola–Benguela front</p>
 <h2>How often did the sea exceed 20 °C?</h2>
-<p class="lede">The monthly mean describes the temperature at each location. A count of warm days gives a different view of the same stretch of coastline. Along 18.025° S in November 2019, the sea exceeded 20 °C on 25 days at 10.225° E and on none at 11.825° E, nearer the coast.</p>
-<p>Both maps use the same 30 daily estimates from the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA). Each square represents a 0.05° grid cell. The 20 °C threshold illustrates a fixed temperature limit. Marine heatwave detection requires a local seasonal threshold and a duration criterion.</p>
+<p class="lede">Along 18.025° S in November 2019, sea surface temperature averaged 21.38 °C offshore (10.225° E) and exceeded 20 °C on 25 of the 30 days, whereas nearer the coast (11.825° E) the temperature averaged 17.24 °C and never exceeded 20 °C.</p>
+<p>Both maps use the same 30 daily estimates from the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA), and each square represents a 0.05° grid cell. The 20 °C threshold is a fixed temperature limit chosen for illustration, whereas marine heatwave detection requires a local seasonal threshold and a duration criterion.</p>
 <div class="atlas">
 <div class="maphead"><p id="instructions">Select a cell on either map, or use the arrow keys.</p>
 <div class="switch"><button id="offshore" aria-pressed="true">Offshore</button><button id="coast" aria-pressed="false">Coastal</button></div></div>
@@ -65,21 +65,21 @@
 <div class="legend"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span><span>30</span></div>
 </figure>
 </div>
-<p class="note"><span class="missing"></span> Grey marks cells without temperature estimates. Dark blue on the count map includes cells with zero warm days.</p>
+<p class="note"><span class="missing"></span> Grey marks cells without temperature estimates, and dark blue on the count map includes cells with zero warm days.</p>
 <div class="trace">
 <div aria-live="polite"><p class="label">Selected cell</p><h3 id="location">18.025° S · 10.225° E</h3><p id="values">21.38 °C mean · 25 of 30 days above 20 °C</p></div>
 <svg id="series" viewBox="0 0 540 138" role="img" aria-label="Daily temperature at the selected cell"></svg>
 </div>
 <noscript>Enable JavaScript to select sites and see their daily temperatures.</noscript>
 </div>
-<p>Of the 3,106 cells with a complete record, 132 stayed at or below 20 °C throughout November and 1,297 exceeded 20 °C every day. A further 3,294 cells lacked estimates. Coding those cells as zero would have obscured the difference between cool water and missing data.</p>
+<p>Of the 3,106 cells with a complete record, 132 stayed at or below 20 °C throughout November and 1,297 exceeded 20 °C every day. The remaining 3,294 cells appear in grey because a zero would imply that the water stayed at or below 20 °C even though no temperature estimates were available.</p>
 <p class="links"><a href="november.csv" download>All 6,400 cells (CSV)</a><a href="ostia.zip" download>November Zarr store (ZIP)</a><a href="#code">Reproduce the maps</a></p>
 </section>
 <section class="wrap" id="timings">
 <p class="label">02 &nbsp; / &nbsp; Matched calculations</p>
 <h2>What changes with 42 years of data?</h2>
-<p class="lede">The longer record contains 98,176,000 temperatures or missing values. For every cell we counted valid days and days above 20 °C. All four implementations returned the same coordinates, counts and missing cells as an independent NumPy calculation.</p>
-<p>The trials used <strong>rzarr 3.1.0</strong> and a fresh local build of <strong>3.1.2</strong>. The comparison includes xarray both with in-memory NumPy arrays and with Dask, which divides the calculation into smaller tasks.</p>
+<p class="lede">The longer record contains 98,176,000 temperatures or missing values, and for every cell we counted the valid days and the days above 20 °C. All four implementations returned the same coordinates, counts and missing cells as an independent NumPy calculation.</p>
+<p>The trials used <strong>rzarr 3.1.0</strong> and a fresh local build of <strong>3.1.2</strong>, and they included xarray both with in-memory NumPy arrays and with Dask, which divides the calculation into smaller tasks.</p>
 <div class="bench">
 <div class="switch" role="group" id="tasks" aria-label="Choose a workload">
 <button data-task="record" aria-pressed="true">42 years</button><button data-task="month" aria-pressed="false">One month</button><button data-task="map" aria-pressed="false">One map</button>
@@ -108,18 +108,18 @@
 <tr data-task="map"><td>One map</td><th>xarray + NumPy</th><td>43.69</td><td>228.9</td></tr>
 <tr data-task="map"><td>One map</td><th>xarray + Dask</th><td>77.90</td><td>289.5</td></tr>
 </tbody></table></div>
-<p>On 14 December 2026 we ran each task in seven fresh processes per implementation, randomising the order within each trial. Each process made one untimed request. We then timed opening the store, selecting and decoding values, calculating the requested output and returning arrays in memory. Each November trial averaged ten timed calls. The two other tasks used one timed call per trial. Startup, file conversion, checks and plotting were outside the timed interval. Operating system file caches remained active.</p>
-<p>The November store contains 30 × 80 × 80 single-precision values in chunks of 10 × 40 × 40. The 42-year store has 15,340 × 80 × 80 values in chunks of 15,340 × 8 × 8. Both use Zarr v2 and Blosc LZ4. The one-map request selected 1 November 2019 from the longer store. Time span and storage layout both differ between the two count experiments.</p>
-<p>R used up to four workers. Python used xarray with either an in-memory NumPy calculation or Dask’s threaded scheduler with four workers and the original chunks. Zarr-Python allowed four concurrent operations and a thread pool of four. These controls differ, so the total number of active threads can vary. We set the Blosc and numerical library thread limits to one through environment variables.</p>
-<p>Apple M5 Max, 64 GiB RAM, local storage. R 4.6.2, GDAL 3.12.3, Python 3.13.11, NumPy 2.4.3, xarray 2026.2.0, Zarr-Python 3.1.5 and Dask 2026.7.0. A MiB is 1,048,576 bytes. The measurements describe repeated local requests on one computer. A different compressor, grid, cache or scheduler can change the ranking.</p>
+<p>On 14 December 2026 we ran each task in seven fresh processes per implementation, randomising the order within each trial. After one untimed request in each process, we timed opening the store, selecting and decoding values, calculating the requested output and returning arrays in memory. Each November trial averaged ten timed calls, and the two other tasks used one timed call per trial. Startup, file conversion, checks and plotting fell outside the timed interval, and operating system file caches remained active.</p>
+<p>The November store contains 30 × 80 × 80 single-precision values in chunks of 10 × 40 × 40, and the 42-year store has 15,340 × 80 × 80 values in chunks of 15,340 × 8 × 8. Both stores use Zarr v2 and Blosc LZ4, although the two count experiments differ in time span and storage layout. The one-map request selected 1 November 2019 from the longer store.</p>
+<p>R used up to four workers, and Python used xarray with either an in-memory NumPy calculation or Dask’s threaded scheduler with four workers and the original chunks. Zarr-Python allowed four concurrent operations and a thread pool of four. Because these controls differ, the total number of active threads can vary between implementations. We set the Blosc and numerical library thread limits to one through environment variables.</p>
+<p>Apple M5 Max, 64 GiB RAM, local storage. R 4.6.2, GDAL 3.12.3, Python 3.13.11, NumPy 2.4.3, xarray 2026.2.0, Zarr-Python 3.1.5 and Dask 2026.7.0. A MiB is 1,048,576 bytes. The measurements describe repeated local requests on one computer, and a different compressor, grid, cache or scheduler can change the ranking.</p>
 </details>
 <p class="links"><a href="trials.csv" download>84 trials (CSV)</a><a href="analysis.zip" download>Scripts, example data and instructions</a><a href="../articles/four-dimensions.html">A four-dimensional comparison</a></p>
 </section>
 <section class="wrap" id="code">
 <p class="label">03 &nbsp; / &nbsp; Reproduce the analysis</p>
 <h2>One Zarr store, two languages</h2>
-<p>Zarr defines how the arrays and their descriptions are stored. In R, rzarr uses GDAL’s Zarr driver. In Python, xarray uses Zarr-Python to open the same directory. Neither example requires converting the archive into a table of individual measurements.</p>
-<p>Download and extract the <a href="analysis.zip" download>analysis archive</a>. Run the following examples in the extracted folder. For R, install GDAL 3.11 or later with the Zarr driver and a C++17 compiler. The rzarr repository is private. If you already have rzarr, skip the installation command. With repository access, the command selects the <a href="https://github.com/ajsmit/rzarr/tree/05878eff6979d56f8fefbadb3155cdc2a08bc3cc">3.1.0 source used in the trial</a>. Python is optional for the R analysis. Anyone can run <code>python3 maps.py</code> against the included R results without access to the package.</p>
+<p>Zarr defines how the arrays and their descriptions are stored, so rzarr can open a store through GDAL’s Zarr driver in R while xarray opens the same directory through Zarr-Python. Neither example requires converting the archive into a table of individual measurements.</p>
+<p>Download and extract the <a href="analysis.zip" download>analysis archive</a>, then run the following examples in the extracted folder. For R, install GDAL 3.11 or later with the Zarr driver and a C++17 compiler. The rzarr repository is private, so skip the installation command if you already have rzarr. With repository access, the command selects the <a href="https://github.com/ajsmit/rzarr/tree/05878eff6979d56f8fefbadb3155cdc2a08bc3cc">3.1.0 source used in the trial</a>. Python is optional for the R analysis, and anyone can run <code>python3 maps.py</code> against the included R results without access to the package.</p>
 <div class="pair code">
 <div><h3>R · rzarr 3.1.0</h3>
 <pre><code># Install once with remotes
@@ -168,10 +168,10 @@ warm = warm.where(valid &gt; 0)
 avg = sst.astype("float64").mean("time")</code></pre>
 <p class="note">This example loads a small month into memory. For a larger store, use <code>chunks={}</code> with Dask and compute the two results together, as in <code>compare.py</code>.</p></div>
 </div>
-<p>Run <code>source("maps.R")</code> to draw the maps and save the table. Run <code>python3 maps.py</code> to compare every cell. Both counts agree exactly. The monthly means agree to within 10<sup>−10</sup> °C using double precision.</p>
-<p>The 3.1.0 example calculates six summary statistics together. In 3.1.2 you can specify <code>statistic = c("count", "sum")</code> in the same call. Only the two requested statistics need to be updated for each temperature. The benchmarks time the counts separately from the monthly mean.</p>
+<p>Run <code>source("maps.R")</code> to draw the maps and save the table, then run <code>python3 maps.py</code> to compare every cell. Both counts agree exactly, and the monthly means agree to within 10<sup>−10</sup> °C in double precision.</p>
+<p>The 3.1.0 example calculates six summary statistics together. In 3.1.2 you can specify <code>statistic = c("count", "sum")</code> in the same call, so only the two requested statistics are updated for each temperature. The benchmarks time the counts separately from the monthly mean.</p>
 <details><summary>Use the bundled example and memory estimate in 3.1.2</summary>
-<p>Version 3.1.2 includes the November data. Inspect the size of the calculation before expanding the selection to a longer record.</p>
+<p>Version 3.1.2 includes the November data, and you can inspect the size of the calculation before expanding the selection to a longer record.</p>
 <pre><code>library(rzarr)
 store &lt;- zarr_example(example = "ostia")
 sst &lt;- zarr_lazy(store, "sea_surface_temperature")
@@ -188,7 +188,7 @@ warm[days$count$data == 0] &lt;- NA_real_</code></pre>
 <section class="wrap" id="features">
 <p class="label">04 &nbsp; / &nbsp; Available in rzarr 3.1.0</p>
 <h2>From an xarray workflow to R</h2>
-<p>A labelled array associates each dimension with coordinates such as dates, depths or longitudes. In rzarr, a delayed field records the selection and arithmetic until you request a result. Use <code>zarr_collect()</code> when you need the selected values in R. A summary can run directly on the stored data.</p>
+<p>A labelled array associates each dimension with coordinates such as dates, depths or longitudes. In rzarr, a delayed field records the selection and arithmetic until you request a result, either the selected values in R through <code>zarr_collect()</code> or a summary calculated directly on the stored data.</p>
 <div class="scroll"><table><caption>Operations available since 3.1.0. Function names link to help and examples.</caption>
 <thead><tr><th>Scientific task</th><th>R with rzarr</th><th>Python with xarray</th></tr></thead><tbody>
 <tr><th>Open several fields</th><td><a href="../reference/zarr_dataset.html">zarr_dataset()</a> or <a href="../reference/zarr_open_many.html">zarr_open_many()</a></td><td><code>open_zarr()</code> or <code>open_mfdataset()</code></td></tr>
@@ -202,44 +202,44 @@ warm[days$count$data == 0] &lt;- NA_real_</code></pre>
 <tr><th>Update or exchange an archive</th><td><a href="../articles/updates.html">zarr_append_dataset()</a> and <a href="../articles/netcdf.html">NetCDF conversion</a></td><td><code>.to_zarr(append_dim=…)</code> and <code>.to_netcdf()</code></td></tr>
 <tr><th>Return a table</th><td><a href="../reference/zarr_as_data_frame.html">zarr_as_data_frame()</a></td><td><code>.to_dataframe()</code></td></tr>
 </tbody></table></div>
-<p>Check the defaults when changing languages. R positions begin at one and Python positions at zero. A single label in rzarr retains the dimension. In xarray, select with a list to retain a length-one axis. For an overlap in coordinates, request <code>join = "inner"</code> explicitly and inspect the remaining dates. Compare missing values, units and calendars before comparing results.</p>
-<div class="pair choices"><article><h3>Where rzarr fits</h3><p>For local field work, keep the full record on disk and bring a map, a depth profile or a regional time series into R. A four-dimensional ocean field adds depth to time, latitude and longitude. Use <a href="../articles/water-column.html">depth interpolation and integration</a> to compare water columns, checking which locations reach each depth.</p></article>
-<article><h3>Where xarray has an advantage</h3><p>For remote object stores, a cluster scheduler or a large collection of custom Python operations, xarray offers a broader ecosystem. Dask can schedule a graph of operations across workers. rzarr supports a narrower set of calculations on local files and explicit tiles. <a href="../articles/xarray.html">Both languages can share a Zarr directory</a>.</p></article></div>
+<p>Check the defaults when changing languages, since R positions begin at one and Python positions at zero. Selecting a single label in rzarr preserves the dimension, and you can obtain the same result in xarray by passing the label in a list. For an overlap in coordinates, request <code>join = "inner"</code> explicitly and inspect the remaining dates. Compare missing values, units and calendars before comparing results.</p>
+<div class="pair choices"><article><h3>Where rzarr fits</h3><p>For local field work, keep the full record on disk and bring a map, a depth profile or a regional time series into R. A four-dimensional ocean field adds depth to time, latitude and longitude, and you can compare water columns with <a href="../articles/water-column.html">depth interpolation and integration</a>, checking which locations reach each depth.</p></article>
+<article><h3>Where xarray has an advantage</h3><p>For remote object stores, a cluster scheduler or a large collection of custom Python operations, xarray offers a broader ecosystem, and Dask can schedule a graph of operations across workers. rzarr supports a narrower set of calculations on local files and explicit tiles. <a href="../articles/xarray.html">Both languages can share a Zarr directory</a>.</p></article></div>
 </section>
 <section class="wrap" id="engineering">
 <p class="label">05 &nbsp; / &nbsp; Engineering</p>
 <h2>How the calculation uses memory</h2>
-<p class="lede">The 42-year field would occupy 749 MiB as one R array of doubles. The two result maps need only 100 KiB of numeric storage. Keeping a pair of running counts for each cell avoids retaining every daily value.</p>
+<p class="lede">The 42-year field would occupy 749 MiB as one R array of doubles, whereas the two result maps need only 100 KiB of numeric storage. Keeping a pair of running counts for each cell avoids retaining every daily value.</p>
 <div class="flow">
-<div><b>01 &nbsp; Select in R</b><p>Choose coordinates and describe the comparison with <code>sst &gt; 20</code>. The measurement array stays on disk.</p></div>
+<div><b>01 &nbsp; Select in R</b><p>Choose coordinates and describe the comparison with <code>sst &gt; 20</code> while the measurement array stays on disk.</p></div>
 <div><b>02 &nbsp; Read in blocks</b><p>GDAL reads and decompresses chunks, the groups of values stored together. C++ applies missing codes, scale and offset as required.</p></div>
-<div><b>03 &nbsp; Return two maps</b><p>Version 3.1.2 updates the valid and warm counts together. R receives the results with their latitude and longitude vectors.</p></div>
+<div><b>03 &nbsp; Return two maps</b><p>Version 3.1.2 updates the valid and warm counts together and returns both maps to R with their latitude and longitude vectors.</p></div>
 </div>
 <h3>Choose a layout for the repeated calculation</h3>
-<p>Each chunk of the long record stores all 15,340 days for an 8 × 8 group of sites. A full history at one site needs just one chunk. Even a single map across the region touches all 100 chunks. For repeated daily maps, shorter time intervals and wider spatial coverage per chunk reduce unnecessary decoding. A second layout costs time and disk space, so measure the saving per request before <a href="../reference/zarr_rechunk.html">rewriting the archive</a>.</p>
+<p>Each chunk of the long record stores all 15,340 days for an 8 × 8 group of sites, so a full history at one site needs one chunk while a single map across the region touches all 100 chunks. For repeated daily maps, shorter time intervals and wider spatial coverage per chunk reduce unnecessary decoding. A second layout costs time and disk space, so measure the saving per request before <a href="../reference/zarr_rechunk.html">rewriting the archive</a>.</p>
 <h3>Set a memory allowance and check the result</h3>
-<p>Use <a href="../reference/zarr_overview.html">zarr_explain()</a> before a large calculation. The option <code>rzarr.memory</code> guides the block size. It cannot cap the whole R process. The 3.1.2 estimate for the two long-record counts with four workers was 60.05 MiB of working memory. The measured peak of 169.4 MiB includes R and its libraries.</p>
-<p>For concurrent reads, <code>speed = 0</code> uses one reader and <code>speed = 1</code> favours speed. A setting such as <code>speed = 0.5</code> allows an intermediate level of concurrency. For <a href="../reference/zarr_reduce.html">zarr_reduce()</a>, choose the worker limit directly. More workers can require more temporary space.</p>
+<p>Use <a href="../reference/zarr_overview.html">zarr_explain()</a> before a large calculation. The option <code>rzarr.memory</code> guides the block size but cannot cap the whole R process. The 3.1.2 estimate for the two long-record counts with four workers was 60.05 MiB of working memory, and the measured peak of 169.4 MiB also includes R and its libraries.</p>
+<p>For concurrent reads, <code>speed = 0</code> uses one reader, <code>speed = 1</code> favours speed and a setting such as <code>speed = 0.5</code> allows an intermediate level of concurrency. For <a href="../reference/zarr_reduce.html">zarr_reduce()</a>, choose the worker limit directly and allow for the extra temporary space that more workers can require.</p>
 <h3>Reuse a seasonal reference</h3>
-<p>To identify the warmest tenth of November days, each location needs its November temperatures across the reference years. Exact percentiles require more storage than running counts. Version 3.1.2 groups neighbouring cells according to the chunk boundaries and reuses the input buffer for several percentiles. A large climatology can be written in spatial blocks, resumed after an interruption and reused for subsequent anomaly maps.</p>
+<p>To identify the warmest tenth of November days, each location needs its November temperatures across the reference years, so exact percentiles require more storage than running counts. Version 3.1.2 groups neighbouring cells according to the chunk boundaries and reuses the input buffer for several percentiles. A large climatology can be written in spatial blocks, resumed after an interruption and reused for subsequent anomaly maps.</p>
 <h3>Divide work without breaking the time series</h3>
-<p>With <a href="../reference/zarr_plan.html">zarr_plan()</a>, separate R sessions can work on independent tiles and combine results on shared storage. For events that may cross New Year, divide the grid into spatial tiles and keep complete daily histories together. Version 3.1.2 passes marine heatwave and cold-spell detection to heatwave3. The general array operations run independently.</p>
+<p>With <a href="../reference/zarr_plan.html">zarr_plan()</a>, separate R sessions can work on independent tiles and combine results on shared storage. For events that may cross New Year, divide the grid into spatial tiles and keep complete daily histories together. In version 3.1.2, rzarr uses heatwave3 to detect marine heatwaves and cold spells but can perform general array calculations without heatwave3.</p>
 </section>
 <section class="wrap" id="roadmap">
 <p class="label">06 &nbsp; / &nbsp; Roadmap · 14 December 2026</p>
 <h2>What can you use today?</h2>
 <div class="road">
 <article><h3>Earlier release · 3.1.0</h3><p>Labelled local arrays, concurrent reads, delayed calculations, 3D and 4D analyses, regional statistics and exchange with NetCDF are available in both versions. The example above reproduces the 3.1.0 calculation.</p></article>
-<article><h3>Current release · 3.1.2</h3><p><a href="../news/index.html">Version 3.1.2</a> includes selective summaries, joint seasonal percentiles, resumable climatology stores and <code>zarr_compare_layouts()</code>. It can import completed regional summaries and counts from machines with separate input copies. Improved fill-value handling supports exchange with xarray. Check <code>packageVersion("rzarr")</code> before using the new arguments.</p></article>
+<article><h3>Current release · 3.1.2</h3><p><a href="../news/index.html">Version 3.1.2</a> includes selective summaries, joint seasonal percentiles, resumable climatology stores and <code>zarr_compare_layouts()</code>, and it can import completed regional summaries and counts from machines with separate input copies. Improved fill-value handling supports exchange with xarray. Check <code>packageVersion("rzarr")</code> before using the new arguments.</p></article>
 <article><h3>Next checks</h3><p>Measure elapsed time and peak memory on native x86 hardware alongside Apple silicon. Observe scientists repeating the first analysis and compare complete workflows, including preparation and repeated use. Evaluate a separate R calculation against AfrOCE production outputs before considering operational changes.</p></article>
 </div>
 <p class="links"><a href="../tracker.html">Public development tracker</a><a href="../reference/index.html">Function reference</a><a href="../articles/index.html">All tutorials</a></p>
-<p class="note">The public tracker records published stages. The recorded timings retain the original build numbers. Priorities may change after testing.</p>
+<p class="note">The tracker lists completed stages and the builds used for each benchmark. Further tests may change the order of the remaining work.</p>
 </section>
 </main>
 <footer><div class="wrap"><h3>Data and attribution</h3>
 <p>Generated using E.U. Copernicus Marine Service Information. <a href="https://doi.org/10.48670/moi-00168">Copernicus Marine product</a> · <a href="https://marine.copernicus.eu/user-corner/service-commitments-and-licence">Licence</a>.</p>
-<p>UK Met Office OSTIA REP v2.0, <a href="https://doi.org/10.5067/GHOST-4RM02">NASA PO.DAAC</a>. The November example uses collection C2586786218-POCLOUD. The longer benchmark used an AfrOCE extract of the same product. The download includes instructions for requesting a comparable record through NASA Earthdata. Provider revisions can affect the reconstructed record.</p>
+<p>UK Met Office OSTIA REP v2.0, <a href="https://doi.org/10.5067/GHOST-4RM02">NASA PO.DAAC</a>. The November example uses collection C2586786218-POCLOUD, and the longer benchmark used an AfrOCE extract of the same product. The download includes instructions for requesting a comparable record through NASA Earthdata, although provider revisions can affect the reconstructed record.</p>
 <p><a href="https://docs.xarray.dev/en/stable/generated/xarray.open_zarr.html">xarray and Zarr</a> · <a href="https://docs.xarray.dev/en/stable/user-guide/dask.html">Dask computation</a> · <a href="../index.html">rzarr home</a> · <a href="#main">Back to top ↑</a></p>
 </div></footer>
 </body></html>
