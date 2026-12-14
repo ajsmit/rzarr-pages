@@ -188,3 +188,37 @@ details{padding:14px}
 #annual-map{width:100%;height:100%;position:absolute;inset:0;image-rendering:pixelated}
 #rate-raster[hidden]{display:none}
 #day-scale .legend:before{background:linear-gradient(90deg,#252a63,#226493,#1a9e9d,#61c67e,#f9dd4c)}
+
+/* The outlines follow the edges of five of the 80 cells on each axis. */
+#trend-map:not(.paired) .window,#trend-map.paired i{display:none}
+.window{position:absolute;width:6.25%;height:6.25%;box-shadow:0 0 0 2px var(--ink),0 0 0 3px white;pointer-events:none}
+.window b{position:absolute;top:50%;transform:translateY(-50%);display:grid;place-items:center;border-radius:50%;width:23px;height:23px;font-size:14px;background:var(--ink);color:white;border:1px solid white}
+#box-a{left:22.5%;top:38.75%}
+#box-b{left:40%;top:70%}
+#box-a b{right:calc(100% + 7px)}
+#box-b b{left:calc(100% + 7px)}
+.trend-grid figure{align-self:center}
+.history{padding:18px 4%}
+.box-plot{--tone:#a63920}
+.box-plot.cool{--tone:#125782;margin-top:14px;border-top:1px solid #c6dbd9;padding-top:12px}
+.box-plot h3{color:var(--tone);font-size:17px;margin:0 0 3px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.box-plot h3 span{display:grid;place-items:center;border-radius:50%;background:var(--ink);width:22px;height:22px;color:white;font-size:14px}
+.box-plot strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.box-plot p{font-size:13px;margin:0 0 5px 29px;color:var(--muted)}
+.box-plot svg{display:block;width:100%;font-size:14px;fill:#3c5464}
+.history .keys{margin-top:7px}
+.keys span:before{border-color:#506d7b}
+.keys span+span:before{border:0;height:3px;background:linear-gradient(to right,#b43a26 50%,#105c91 50%)}
+#pixel-chart:not([hidden])+.keys span+span:before{background:#bb4425}
+@media(max-width:1000px){
+.box-plot h3{font-size:15px}
+.box-plot p{font-size:12px}
+#year-picker label{font-size:14px}
+}
+@media(max-width:480px){
+.box-plot h3 strong{font-size:13px}
+.box-plot svg{font-size:17px}
+.box-plot h3{column-gap:5px}
+.box-plot p{margin-left:0}
+.window b{font-size:12px;width:19px;height:19px}
+}

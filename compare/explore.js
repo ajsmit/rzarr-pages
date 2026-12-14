@@ -26,7 +26,6 @@ function drawSeries(daily) {
   get("series").innerHTML = plot;
 }
 
-// Plot every annual count and draw the regression fitted to the same 42 values.
 // Both maps use the same cell centres. Keep the count scale fixed across years.
 const countCanvas = get("annual-map");
 const countContext = countCanvas.getContext("2d");
@@ -62,62 +61,108 @@ function mapMode(annual) {
 get("show-rate").onclick = () => mapMode(false);
 get("show-count").onclick = () => mapMode(true);
 
-let annualRecord;
-function drawYears() {
-  const chart = get("annual-chart");
-  const year = Number(get("year").value);
-  if (!countCanvas.hidden) drawCountMap(year);
-  get("year-picker").hidden = !annualRecord && countCanvas.hidden;
-  get("observation").textContent = year + " · no estimates";
-  get("year").setAttribute("aria-valuetext", year + " · no estimates");
-  get("annual-location").textContent = get("location").textContent;
-  if (!annualRecord) {
-    get("rate").textContent = "No temperature estimates";
-    chart.innerHTML = '<text x="230" y="124" text-anchor="middle">Choose a coloured ocean cell</text>';
-    chart.setAttribute("aria-label", "No annual counts at this location");
-    return;
+// Each outline follows the edges of 25 complete grid cells.
+// Pixel counts are averaged after applying the daily threshold.
+function boxRecord(id, col, row) {
+  const outline = get(id);
+  outline.style.left = col * 100 / 80 + "%";
+  outline.style.top = row * 100 / 80 + "%";
+  const totals = Array(42).fill(0);
+  for (let i = row; i < row + 5; i++) {
+    for (let j = col; j < col + 5; j++) {
+      const cell = annualCells[i * 80 + j];
+      for (let t = 0; t < totals.length; t++) totals[t] += cell[t + 1];
+    }
   }
+  const means = totals.map(n => n / 25);
+  const centred = means.map((n, i) => i - (means.length - 1) / 2);
+  const slope = means.reduce((sum, n, i) => sum + centred[i] * n, 0) /
+    centred.reduce((sum, t) => sum + t * t, 0);
+  return [10 * slope, ...means];
+}
 
-  const [rate, ...counts] = annualRecord;
+// figure.R selects the extrema over all complete windows in annual.csv.
+const offshoreBox = boxRecord("box-a", 18, 31);
+const coastalBox = boxRecord("box-b", 32, 56);
+let compareBoxes = true;
+let annualRecord;
+
+function trendChart(id, record, selected, colour, paired) {
+  const chart = get(id);
+  const [rate, ...counts] = record;
   const mean = counts.reduce((a, b) => a + b, 0) / counts.length;
   const fitted = i => mean + (i - 20.5) * rate / 10;
-  const top = Math.max(180, Math.ceil(Math.max(...counts, fitted(0), fitted(41)) / 60) * 60);
-  const bottom = Math.min(0, Math.floor(Math.min(fitted(0), fitted(41)) / 60) * 60);
+  const top = paired ? 240 : Math.max(180, Math.ceil(Math.max(...counts, fitted(41)) / 60) * 60);
+  const bottom = paired ? 145 : 212;
   const x = i => 44 + 390 * i / 41;
-  const y = value => 212 - 192 * (value - bottom) / (top - bottom);
-  const digits = Math.abs(rate) < 0.1 ? 3 : 1;
-  const label = (rate > 0 ? "+" : "−") + Math.abs(rate).toFixed(digits);
-  get("rate").textContent = label + " days per decade";
-  const selected = year - 1982;
-  const count = counts[selected];
-  const observation = year + " · " + count + (count === 1 ? " day" : " days");
-  get("observation").textContent = observation;
-  get("year").setAttribute("aria-valuetext", observation);
+  const y = n => bottom - (bottom - 13) * n / top;
+  const label = (rate > 0 ? "+" : "−") + Math.abs(rate).toFixed(Math.abs(rate) < 0.1 ? 3 : 1);
+  const digits = paired ? 2 : 0;
   let svg = "";
-  const step = top - bottom > 300 ? 120 : 60;
-  for (let value = bottom; value <= top; value += step) {
+  for (let value = 0; value <= top; value += top > 300 ? 120 : 60) {
     svg += `<path d="M44 ${y(value)}H434" stroke="#c9dedd"/>
       <text x="35" y="${y(value) + 5}" text-anchor="end">${value}</text>`;
   }
   for (const date of [1982, 1990, 2000, 2010, 2023]) {
-    svg += `<text x="${x(date - 1982)}" y="240" text-anchor="middle">${date}</text>`;
+    svg += `<text x="${x(date - 1982)}" y="${bottom + 23}" text-anchor="middle">${date}</text>`;
   }
   const points = counts.map((n, i) => [x(i), y(n)]);
-  svg += `<path d="M${x(selected)} 20V212" stroke="#006c69" stroke-dasharray="4 3"/>
-    <polyline points="${points.join(" ")}" fill="none" stroke="#246288" stroke-width="1.8"/>
-    <path d="M44 ${y(fitted(0))}L434 ${y(fitted(41))}" stroke="#bb4425" stroke-width="3"/>`;
+  svg += `<path d="M${x(selected)} 13V${bottom}" stroke="#006c69" stroke-dasharray="4 3"/>
+    <polyline points="${points.join(" ")}" fill="none" stroke="#506d7b" stroke-width="1.6"/>
+    <path d="M44 ${y(fitted(0))}L434 ${y(fitted(41))}" stroke="${colour}" stroke-width="3"/>`;
   for (const [i, [cx, cy]] of points.entries()) {
-    svg += `<circle cx="${cx}" cy="${cy}" r="${i === selected ? 5.5 : 3}"
-        fill="${i === selected ? "#082a3d" : "#246288"}" stroke="white">
-      <title>${1982 + i} · ${counts[i]} days</title></circle>`;
+    svg += `<circle cx="${cx}" cy="${cy}" r="${i === selected ? 5.5 : 2.8}"
+        fill="${i === selected ? "#082a3d" : "#30576c"}" stroke="white">
+      <title>${1982 + i} · ${counts[i].toFixed(digits)} days</title></circle>`;
   }
   chart.innerHTML = svg;
-  chart.setAttribute("aria-label", get("annual-location").textContent + ", 1982 to 2023. " +
-    get("rate").textContent + ". " + observation);
+  return label + " days per decade";
+}
+
+function drawYears() {
+  const year = Number(get("year").value);
+  const index = year - 1982;
+  if (!countCanvas.hidden) drawCountMap(year);
+  let observation;
+  if (compareBoxes) {
+    get("rate-a").textContent = trendChart("plot-a", offshoreBox, index, "#b43a26", true);
+    get("rate-b").textContent = trendChart("plot-b", coastalBox, index, "#105c91", true);
+    observation = year + " · A " + offshoreBox[index + 1].toFixed(2) +
+      " · B " + coastalBox[index + 1].toFixed(2) + " days";
+  } else {
+    const chart = get("annual-chart");
+    get("annual-location").textContent = get("location").textContent;
+    if (annualRecord) {
+      get("rate").textContent = trendChart("annual-chart", annualRecord, index, "#bb4425", false);
+      const count = annualRecord[index + 1];
+      observation = year + " · " + count + (count === 1 ? " day" : " days");
+    } else {
+      get("rate").textContent = "No temperature estimates";
+      chart.innerHTML = '<text x="230" y="124" text-anchor="middle">Choose a coloured ocean cell</text>';
+      observation = year + " · no estimates";
+    }
+    chart.setAttribute("aria-label", get("annual-location").textContent + ". " +
+      get("rate").textContent + ". " + observation);
+  }
+  get("observation").textContent = observation;
+  get("year").setAttribute("aria-valuetext", observation);
+}
+
+function comparisonMode(paired) {
+  compareBoxes = paired;
+  get("paired").setAttribute("aria-pressed", paired);
+  get("single").setAttribute("aria-pressed", !paired);
+  get("box-charts").hidden = !paired;
+  get("pixel-chart").hidden = paired;
+  get("trend-map").classList.toggle("paired", paired);
+  get("trend-instructions").textContent = paired
+    ? "Compare the two 5 × 5 boxes or select a pixel to inspect its record."
+    : "Select a pixel or use the arrow keys to move across the grid.";
+  drawYears();
 }
 get("year").oninput = drawYears;
-get("west").onclick = () => select(4, 60);
-get("east").onclick = () => select(36, 60);
+get("paired").onclick = () => comparisonMode(true);
+get("single").onclick = () => comparisonMode(false);
 
 function select(x, y) {
   col = clamp(x);
@@ -130,8 +175,6 @@ function select(x, y) {
   get("coast").setAttribute("aria-pressed", row === 60 && col === 36);
   get("location").textContent = (15.025 + row / 20).toFixed(3) + "° S · " +
     (10.025 + col / 20).toFixed(3) + "° E";
-  get("west").setAttribute("aria-pressed", row === 60 && col === 4);
-  get("east").setAttribute("aria-pressed", row === 60 && col === 36);
   annualRecord = annualCells[row * 80 + col];
   drawYears();
   const data = cells[row * 80 + col];
@@ -148,6 +191,7 @@ function select(x, y) {
 
 for (const surface of surfaces) {
   surface.addEventListener("click", event => {
+    if (surface === get("trend-map") && compareBoxes) comparisonMode(false);
     const bounds = surface.getBoundingClientRect();
     select(Math.floor(80 * (event.clientX - bounds.left) / bounds.width),
            Math.floor(80 * (event.clientY - bounds.top) / bounds.height));
@@ -156,6 +200,7 @@ for (const surface of surfaces) {
     const move = {ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1]}[event.key];
     if (!move) return;
     event.preventDefault();
+    if (surface === get("trend-map") && compareBoxes) comparisonMode(false);
     select(col + move[0], row + move[1]);
   });
 }

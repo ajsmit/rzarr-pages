@@ -47,11 +47,11 @@
 <section class="wrap" id="maps">
 <p class="label">01 &nbsp; / &nbsp; Angola–Benguela front</p>
 <h2>Where did days above 20 °C become more frequent?</h2>
-<p class="lede">At 18.025° S the annual count of days above 20 °C increased by 13.0 days per decade offshore but decreased by 5.3 days per decade near the Namibian coast. Averaging temperatures across the region would obscure the opposing trends at these two sites.</p>
-<p>For each 0.05° grid cell near the Angola–Benguela front, we counted the days when sea surface temperature exceeded 20 °C in each calendar year from 1982 to 2023. Select a location to compare its annual counts with the fitted trend, or choose <strong>Annual count</strong> and move the slider to map a particular year.</p>
+<p class="lede">Between 1982 and 2023, the annual number of days above 20 °C increased by 20.7 days per decade in the offshore box (A) but declined by 3.9 days per decade near the Namibian coast (B).</p>
+<p>For each 0.05° grid cell near the Angola–Benguela front, we counted the days when sea surface temperature exceeded 20 °C in each calendar year from 1982 to 2023. To find where those counts changed most rapidly, we compared all 2,562 overlapping 5 × 5 boxes with complete ocean records and selected the steepest increase and decline.</p>
 <div class="atlas trends">
-<div class="maphead"><p id="trend-instructions">Select a cell or use the arrow keys to move across the grid.</p>
-<div class="switch"><button id="west" aria-pressed="true">Offshore</button><button id="east" aria-pressed="false">Near the coast</button></div></div>
+<div class="maphead"><p id="trend-instructions">Compare the two 5 × 5 boxes or select a pixel to inspect its record.</p>
+<div class="switch"><button id="paired" aria-pressed="true">Compare boxes</button><button id="single" aria-pressed="false">Single pixel</button></div></div>
 <div class="switch map-mode" role="group" aria-label="Map variable">
 <button id="show-rate" aria-pressed="true">Trend per decade</button>
 <button id="show-count" aria-pressed="false">Annual count</button>
@@ -60,28 +60,45 @@
 <figure>
 <h3 id="map-title">Change in days above 20 °C</h3>
 <div class="geo"><div class="latitude"><span>15° S</span><span>16° S</span><span>17° S</span><span>18° S</span><span>19° S</span></div>
-<div class="surface" tabindex="0" role="group" aria-label="Select a location on the map" aria-describedby="trend-instructions"><canvas id="annual-map" width="80" height="80" hidden aria-hidden="true"></canvas><img id="rate-raster" src="rates.png" alt="The annual count increased across most of the ocean grid and decreased in a narrow strip near the coast."><span class="country north">Angola</span><span class="country south">Namibia</span><i></i></div>
+<div class="surface paired" id="trend-map" tabindex="0" role="group" aria-label="Select a location on the map" aria-describedby="trend-instructions"><canvas id="annual-map" width="80" height="80" hidden aria-hidden="true"></canvas><img id="rate-raster" src="rates.png" alt="The annual count increased across most of the ocean grid and decreased in a narrow strip near the coast."><span class="country north">Angola</span><span class="country south">Namibia</span><i></i>
+<span class="window" id="box-a" aria-label="Box A, offshore"><b>A</b></span>
+<span class="window" id="box-b" aria-label="Box B, near the coast"><b>B</b></span></div>
 <div class="longitude"><span>10° E</span><span>11° E</span><span>12° E</span><span>13° E</span><span>14° E</span></div></div>
 <div class="rate-scale" id="rate-scale"><div class="legend"><span>−8</span><span>−4</span><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span></div><div>Days per decade</div></div>
 <div class="rate-scale" id="day-scale" hidden><div class="legend"><span>0</span><span>91</span><span>183</span><span>274</span><span>366</span></div><div>Days above 20 °C</div></div>
 </figure>
 <div class="history">
+<div id="box-charts">
+<p class="label">Mean annual days above 20 °C</p>
+<div class="box-plot warm">
+<h3><span>A</span> Offshore <strong id="rate-a">+20.7 days per decade</strong></h3>
+<p>16.55–16.80° S &nbsp; · &nbsp; 10.90–11.15° E</p>
+<svg id="plot-a" viewBox="0 0 460 175" role="img" aria-label="Annual means and fitted increase in box A"></svg>
+</div>
+<div class="box-plot cool">
+<h3><span>B</span> Near the coast <strong id="rate-b">−3.9 days per decade</strong></h3>
+<p>17.80–18.05° S &nbsp; · &nbsp; 11.60–11.85° E</p>
+<svg id="plot-b" viewBox="0 0 460 175" role="img" aria-label="Annual means and fitted decrease in box B"></svg>
+</div>
+</div>
+<div id="pixel-chart" hidden>
 <div aria-live="polite"><p class="label" id="annual-location">18.025° S · 10.225° E</p>
 <h3 id="rate">+13.0 days per decade</h3></div>
 <p class="note">Annual number of days above 20 °C</p>
 <svg id="annual-chart" viewBox="0 0 460 252" role="img" aria-label="Annual counts and linear trend at the selected cell"></svg>
-<div class="keys"><span>Annual count</span><span>Linear trend</span></div>
+</div><div class="keys"><span>Annual count</span><span>Linear trend</span></div>
 <div id="year-picker"><label for="year">Inspect a year <output id="observation" for="year"></output></label>
 <input type="range" id="year" min="1982" max="2023" value="2019" step="1"></div>
 </div></div>
 <p class="note" id="map-note">Blue indicates a decline and orange to red an increase in the annual count. Grey cells have no temperature estimates.</p>
 <noscript><a href="annual-trends.png">View the trend map and both annual series</a></noscript>
 </div>
-<p>Of the 3,106 ocean cells with complete records, 2,987 had positive slopes and 119 had negative slopes. The declines were concentrated near the coast, while the largest increase, 21.7 days per decade, occurred at 16.675° S, 11.025° E. The slopes describe the direction and magnitude of change over the 42 years, with no test of statistical significance.</p>
+<p>Each point in the two plots is the mean of the 25 pixel counts for that year. The fitted trend was positive in all 25 pixels in A and negative in 24 of the 25 pixels in B. No complete 5 × 5 box contained 25 declining pixels.</p>
+<p>Of the 3,106 ocean cells with complete records, 2,987 had positive slopes and 119 had negative slopes. The declines were concentrated near the coast, while the largest increase, 21.7 days per decade, occurred at 16.675° S, 11.025° E. We selected the two boxes for their extreme trends, so the contrast describes these locations rather than the average difference between offshore and coastal waters. We did not test the slopes for statistical significance.</p>
 <p>Each day above the threshold contributes to the count, including consecutive days. We used all 15,340 dates in the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA) record, including 29 February in leap years. We required a complete daily record for every annual count and all 42 counts for each trend, retaining zeros wherever the temperature stayed at or below 20 °C throughout a year.</p>
-<p class="links"><a href="annual-trends.png">Map and both series (PNG)</a><a href="annual.csv" download>Annual counts and trends (CSV)</a><a href="analysis.zip" download>Annual Zarr store and scripts</a></p>
+<p class="links"><a href="annual-trends.png">Map and both series (PNG)</a><a href="boxes.csv" download>Box means and fitted trends (CSV)</a><a href="annual.csv" download>Annual counts and trends (CSV)</a><a href="analysis.zip" download>Annual Zarr store and scripts</a></p>
 <details id="trend-code"><summary>Calculate the annual counts and fit the trends in R and Python</summary>
-<p>The <a href="analysis.zip" download>download</a> includes all 42 annual maps in <code>annual.zarr</code>. Run <code>source("annual.R")</code> with rzarr 3.1.2 to fit the trends and <code>source("figure.R")</code> to plot the results. You can also run the plotting script directly from the included CSV or check the slopes with <code>python3 annual.py</code>.</p>
+<p>The <a href="analysis.zip" download>download</a> includes all 42 annual maps in <code>annual.zarr</code>. Run <code>source("annual.R")</code> with rzarr 3.1.2 to fit the trends and <code>source("figure.R")</code> to select the boxes and plot the results. Each box spans 0.25° of latitude and longitude. We counted days at each pixel before averaging the 25 counts with equal weights, so the box means can include fractions of a day. You can also run the plotting script directly from the included CSV or check the slopes with <code>python3 annual.py</code>.</p>
 <p>To start with daily temperatures, follow the archive instructions in the README. For a daily store called <code>front.zarr</code>, the two examples below count valid days and days above 20 °C together, keeping only complete years. Fitting the slope against calendar year gives the change per year, which we multiply by ten to express the change per decade.</p>
 <div class="pair code">
 <div><h3>R · rzarr 3.1.2</h3><pre><code>library(rzarr)
@@ -129,7 +146,7 @@ rate = 10 * fit.polyfit_coefficients.sel(degree=1)</code></pre></div>
 </div>
 <p>R and xarray returned identical counts and missing values across the grid, and the slopes agreed to within 10<sup>−10</sup> days per decade. The benchmarks below cover reading and counting only.</p>
 </details>
-<details class="november" id="november"><summary>Compare the same sites in November 2019</summary>
+<details class="november" id="november"><summary>Compare two individual pixels at 18.025° S in November 2019</summary>
 <p class="lede">Along 18.025° S in November 2019, sea surface temperature averaged 21.38 °C offshore (10.225° E) and exceeded 20 °C on 25 of the 30 days, whereas nearer the coast (11.825° E) the temperature averaged 17.24 °C and never exceeded 20 °C.</p>
 <p>Both maps use the same 30 daily estimates from OSTIA, and each square represents a 0.05° grid cell. The 20 °C threshold is a fixed temperature limit chosen for illustration, whereas marine heatwave detection requires a local seasonal threshold and a duration criterion.</p>
 <div class="atlas">
