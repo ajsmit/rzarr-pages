@@ -26,6 +26,99 @@ function drawSeries(daily) {
   get("series").innerHTML = plot;
 }
 
+// Plot every annual count and draw the regression fitted to the same 42 values.
+// Both maps use the same cell centres. Keep the count scale fixed across years.
+const countCanvas = get("annual-map");
+const countContext = countCanvas.getContext("2d");
+const scale = [[37, 42, 99], [34, 100, 147], [26, 158, 157], [97, 198, 126], [249, 221, 76]];
+const dayColours = Array.from({length: 367}, (_, days) => {
+  const pos = days * (scale.length - 1) / 366;
+  const i = Math.min(Math.floor(pos), scale.length - 2);
+  return scale[i].map((v, k) => Math.round(v + (scale[i + 1][k] - v) * (pos - i)));
+});
+function drawCountMap(year) {
+  const image = countContext.createImageData(80, 80);
+  annualCells.forEach((record, i) => {
+    image.data.set(record ? dayColours[record[year - 1982 + 1]] : [220, 228, 226], 4 * i);
+    image.data[4 * i + 3] = 255;
+  });
+  countContext.putImageData(image, 0, 0);
+  get("map-title").textContent = "Days above 20 °C in " + year;
+}
+
+function mapMode(annual) {
+  get("show-rate").setAttribute("aria-pressed", !annual);
+  get("show-count").setAttribute("aria-pressed", annual);
+  countCanvas.hidden = !annual;
+  get("rate-raster").hidden = annual;
+  get("rate-scale").hidden = annual;
+  get("day-scale").hidden = !annual;
+  get("map-title").textContent = "Change in days above 20 °C";
+  get("map-note").textContent = annual
+    ? "Move the year slider to compare annual counts on the same scale. Grey cells have no temperature estimates."
+    : "Blue indicates a decline and orange to red an increase in the annual count. Grey cells have no temperature estimates.";
+  drawYears();
+}
+get("show-rate").onclick = () => mapMode(false);
+get("show-count").onclick = () => mapMode(true);
+
+let annualRecord;
+function drawYears() {
+  const chart = get("annual-chart");
+  const year = Number(get("year").value);
+  if (!countCanvas.hidden) drawCountMap(year);
+  get("year-picker").hidden = !annualRecord && countCanvas.hidden;
+  get("observation").textContent = year + " · no estimates";
+  get("year").setAttribute("aria-valuetext", year + " · no estimates");
+  get("annual-location").textContent = get("location").textContent;
+  if (!annualRecord) {
+    get("rate").textContent = "No temperature estimates";
+    chart.innerHTML = '<text x="230" y="124" text-anchor="middle">Choose a coloured ocean cell</text>';
+    chart.setAttribute("aria-label", "No annual counts at this location");
+    return;
+  }
+
+  const [rate, ...counts] = annualRecord;
+  const mean = counts.reduce((a, b) => a + b, 0) / counts.length;
+  const fitted = i => mean + (i - 20.5) * rate / 10;
+  const top = Math.max(180, Math.ceil(Math.max(...counts, fitted(0), fitted(41)) / 60) * 60);
+  const bottom = Math.min(0, Math.floor(Math.min(fitted(0), fitted(41)) / 60) * 60);
+  const x = i => 44 + 390 * i / 41;
+  const y = value => 212 - 192 * (value - bottom) / (top - bottom);
+  const digits = Math.abs(rate) < 0.1 ? 3 : 1;
+  const label = (rate > 0 ? "+" : "−") + Math.abs(rate).toFixed(digits);
+  get("rate").textContent = label + " days per decade";
+  const selected = year - 1982;
+  const count = counts[selected];
+  const observation = year + " · " + count + (count === 1 ? " day" : " days");
+  get("observation").textContent = observation;
+  get("year").setAttribute("aria-valuetext", observation);
+  let svg = "";
+  const step = top - bottom > 300 ? 120 : 60;
+  for (let value = bottom; value <= top; value += step) {
+    svg += `<path d="M44 ${y(value)}H434" stroke="#c9dedd"/>
+      <text x="35" y="${y(value) + 5}" text-anchor="end">${value}</text>`;
+  }
+  for (const date of [1982, 1990, 2000, 2010, 2023]) {
+    svg += `<text x="${x(date - 1982)}" y="240" text-anchor="middle">${date}</text>`;
+  }
+  const points = counts.map((n, i) => [x(i), y(n)]);
+  svg += `<path d="M${x(selected)} 20V212" stroke="#006c69" stroke-dasharray="4 3"/>
+    <polyline points="${points.join(" ")}" fill="none" stroke="#246288" stroke-width="1.8"/>
+    <path d="M44 ${y(fitted(0))}L434 ${y(fitted(41))}" stroke="#bb4425" stroke-width="3"/>`;
+  for (const [i, [cx, cy]] of points.entries()) {
+    svg += `<circle cx="${cx}" cy="${cy}" r="${i === selected ? 5.5 : 3}"
+        fill="${i === selected ? "#082a3d" : "#246288"}" stroke="white">
+      <title>${1982 + i} · ${counts[i]} days</title></circle>`;
+  }
+  chart.innerHTML = svg;
+  chart.setAttribute("aria-label", get("annual-location").textContent + ", 1982 to 2023. " +
+    get("rate").textContent + ". " + observation);
+}
+get("year").oninput = drawYears;
+get("west").onclick = () => select(4, 60);
+get("east").onclick = () => select(36, 60);
+
 function select(x, y) {
   col = clamp(x);
   row = clamp(y);
@@ -37,6 +130,10 @@ function select(x, y) {
   get("coast").setAttribute("aria-pressed", row === 60 && col === 36);
   get("location").textContent = (15.025 + row / 20).toFixed(3) + "° S · " +
     (10.025 + col / 20).toFixed(3) + "° E";
+  get("west").setAttribute("aria-pressed", row === 60 && col === 4);
+  get("east").setAttribute("aria-pressed", row === 60 && col === 36);
+  annualRecord = annualCells[row * 80 + col];
+  drawYears();
   const data = cells[row * 80 + col];
   if (!data) {
     get("values").textContent = "No temperature estimates for November.";

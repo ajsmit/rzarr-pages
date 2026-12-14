@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>rzarr and xarray compared | Gridded ocean data in R</title>
-<meta name="description" content="Compare rzarr and Python’s xarray on 42 years of daily sea temperatures. Explore two linked maps, inspect timings and memory, and repeat the analysis in R.">
+<meta name="description" content="Compare rzarr and Python’s xarray on 42 years of daily sea temperatures. Explore annual trends in days above 20 °C, inspect timings and memory, and repeat the analysis in R.">
 <link rel="canonical" href="https://ajsmit.github.io/rzarr-pages/compare/">
 <link rel="icon" href="../favicon.svg">
 <link rel="stylesheet" href="style.css">
 <script defer src="cells.js"></script>
+<script defer src="annual.js"></script>
 <script defer src="explore.js"></script>
 </head>
 <body>
@@ -40,14 +41,97 @@
 </figure>
 </div></div>
 <div class="summary"><div class="wrap">
-<p><strong>The case for R on local archives.</strong> Counting warm days across 42 years took 75 ms with rzarr 3.1.2 and 166 ms with xarray and Dask, and the R calculation used 48% less peak memory while returning the same maps. These values are medians of seven trials per implementation on one computer.</p>
+<p><strong>The case for R on local archives.</strong> Counting warm days over the full 42-year period took 75 ms with rzarr 3.1.2 and 166 ms with xarray and Dask, and the R calculation used 48% less peak memory while returning the same maps. These values are medians of seven trials per implementation on one computer.</p>
 <p>For cloud archives and distributed scheduling, <a href="https://docs.xarray.dev/en/stable/user-guide/dask.html">xarray with Dask</a> offers more options, so the choice depends on where the data reside and which calculations you repeat.</p>
 </div></div>
 <section class="wrap" id="maps">
 <p class="label">01 &nbsp; / &nbsp; Angola–Benguela front</p>
-<h2>How often did the sea exceed 20 °C?</h2>
+<h2>Where did days above 20 °C become more frequent?</h2>
+<p class="lede">At 18.025° S the annual count of days above 20 °C increased by 13.0 days per decade offshore but decreased by 5.3 days per decade near the Namibian coast. Averaging temperatures across the region would obscure the opposing trends at these two sites.</p>
+<p>For each 0.05° grid cell near the Angola–Benguela front, we counted the days when sea surface temperature exceeded 20 °C in each calendar year from 1982 to 2023. Select a location to compare its annual counts with the fitted trend, or choose <strong>Annual count</strong> and move the slider to map a particular year.</p>
+<div class="atlas trends">
+<div class="maphead"><p id="trend-instructions">Select a cell or use the arrow keys to move across the grid.</p>
+<div class="switch"><button id="west" aria-pressed="true">Offshore</button><button id="east" aria-pressed="false">Near the coast</button></div></div>
+<div class="switch map-mode" role="group" aria-label="Map variable">
+<button id="show-rate" aria-pressed="true">Trend per decade</button>
+<button id="show-count" aria-pressed="false">Annual count</button>
+</div>
+<div class="trend-grid">
+<figure>
+<h3 id="map-title">Change in days above 20 °C</h3>
+<div class="geo"><div class="latitude"><span>15° S</span><span>16° S</span><span>17° S</span><span>18° S</span><span>19° S</span></div>
+<div class="surface" tabindex="0" role="group" aria-label="Select a location on the map" aria-describedby="trend-instructions"><canvas id="annual-map" width="80" height="80" hidden aria-hidden="true"></canvas><img id="rate-raster" src="rates.png" alt="The annual count increased across most of the ocean grid and decreased in a narrow strip near the coast."><span class="country north">Angola</span><span class="country south">Namibia</span><i></i></div>
+<div class="longitude"><span>10° E</span><span>11° E</span><span>12° E</span><span>13° E</span><span>14° E</span></div></div>
+<div class="rate-scale" id="rate-scale"><div class="legend"><span>−8</span><span>−4</span><span>0</span><span>4</span><span>8</span><span>12</span><span>16</span><span>20</span><span>24</span></div><div>Days per decade</div></div>
+<div class="rate-scale" id="day-scale" hidden><div class="legend"><span>0</span><span>91</span><span>183</span><span>274</span><span>366</span></div><div>Days above 20 °C</div></div>
+</figure>
+<div class="history">
+<div aria-live="polite"><p class="label" id="annual-location">18.025° S · 10.225° E</p>
+<h3 id="rate">+13.0 days per decade</h3></div>
+<p class="note">Annual number of days above 20 °C</p>
+<svg id="annual-chart" viewBox="0 0 460 252" role="img" aria-label="Annual counts and linear trend at the selected cell"></svg>
+<div class="keys"><span>Annual count</span><span>Linear trend</span></div>
+<div id="year-picker"><label for="year">Inspect a year <output id="observation" for="year"></output></label>
+<input type="range" id="year" min="1982" max="2023" value="2019" step="1"></div>
+</div></div>
+<p class="note" id="map-note">Blue indicates a decline and orange to red an increase in the annual count. Grey cells have no temperature estimates.</p>
+<noscript><a href="annual-trends.png">View the trend map and both annual series</a></noscript>
+</div>
+<p>Of the 3,106 ocean cells with complete records, 2,987 had positive slopes and 119 had negative slopes. The declines were concentrated near the coast, while the largest increase, 21.7 days per decade, occurred at 16.675° S, 11.025° E. The slopes describe the direction and magnitude of change over the 42 years, with no test of statistical significance.</p>
+<p>Each day above the threshold contributes to the count, including consecutive days. We used all 15,340 dates in the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA) record, including 29 February in leap years. We required a complete daily record for every annual count and all 42 counts for each trend, retaining zeros wherever the temperature stayed at or below 20 °C throughout a year.</p>
+<p class="links"><a href="annual-trends.png">Map and both series (PNG)</a><a href="annual.csv" download>Annual counts and trends (CSV)</a><a href="analysis.zip" download>Annual Zarr store and scripts</a></p>
+<details id="trend-code"><summary>Calculate the annual counts and fit the trends in R and Python</summary>
+<p>The <a href="analysis.zip" download>download</a> includes all 42 annual maps in <code>annual.zarr</code>. Run <code>source("annual.R")</code> with rzarr 3.1.2 to fit the trends and <code>source("figure.R")</code> to plot the results. You can also run the plotting script directly from the included CSV or check the slopes with <code>python3 annual.py</code>.</p>
+<p>To start with daily temperatures, follow the archive instructions in the README. For a daily store called <code>front.zarr</code>, the two examples below count valid days and days above 20 °C together, keeping only complete years. Fitting the slope against calendar year gives the change per year, which we multiply by ten to express the change per decade.</p>
+<div class="pair code">
+<div><h3>R · rzarr 3.1.2</h3><pre><code>library(rzarr)
+sst &lt;- zarr_lazy(
+  "front.zarr", "sea_surface_temperature"
+)
+n &lt;- zarr_reduce(
+  sst &gt; 20, along = "time", by = "year",
+  statistic = c("count", "sum"),
+  na.rm = TRUE, workers = 4
+)
+annual &lt;- n$sum
+year &lt;- 1982:2023
+jan &lt;- as.Date(paste0(1982:2024, "-01-01"))
+full &lt;- sweep(n$count$data, 1,
+              as.integer(diff(jan)), "==")
+annual$data[!full] &lt;- NA_real_
+annual$coords$time &lt;- year
+fit &lt;- zarr_trend(
+  annual, per = "unit", na.rm = FALSE
+)
+rate &lt;- 10 * fit$slope$data</code></pre></div>
+<div><h3>Python · xarray</h3><pre><code>import xarray as xr
+import pandas as pd
+
+ds = xr.open_zarr(
+    "front.zarr", chunks=None,
+    consolidated=False
+)
+sst = ds.sea_surface_temperature.load()
+valid = sst.groupby("time.year").count()
+warm = (sst &gt; 20).groupby("time.year").sum()
+jan = pd.date_range(
+    "1982", "2024", freq="YS"
+)
+days = xr.DataArray(
+    (jan[1:] - jan[:-1]).days.to_numpy(),
+    dims="year"
+)
+annual = warm.where(valid == days)
+fit = annual.polyfit(
+    dim="year", deg=1, skipna=False
+)
+rate = 10 * fit.polyfit_coefficients.sel(degree=1)</code></pre></div>
+</div>
+<p>R and xarray returned identical counts and missing values across the grid, and the slopes agreed to within 10<sup>−10</sup> days per decade. The benchmarks below cover reading and counting only.</p>
+</details>
+<details class="november" id="november"><summary>Compare the same sites in November 2019</summary>
 <p class="lede">Along 18.025° S in November 2019, sea surface temperature averaged 21.38 °C offshore (10.225° E) and exceeded 20 °C on 25 of the 30 days, whereas nearer the coast (11.825° E) the temperature averaged 17.24 °C and never exceeded 20 °C.</p>
-<p>Both maps use the same 30 daily estimates from the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA), and each square represents a 0.05° grid cell. The 20 °C threshold is a fixed temperature limit chosen for illustration, whereas marine heatwave detection requires a local seasonal threshold and a duration criterion.</p>
+<p>Both maps use the same 30 daily estimates from OSTIA, and each square represents a 0.05° grid cell. The 20 °C threshold is a fixed temperature limit chosen for illustration, whereas marine heatwave detection requires a local seasonal threshold and a duration criterion.</p>
 <div class="atlas">
 <div class="maphead"><p id="instructions">Select a cell on either map, or use the arrow keys.</p>
 <div class="switch"><button id="offshore" aria-pressed="true">Offshore</button><button id="coast" aria-pressed="false">Coastal</button></div></div>
@@ -73,12 +157,13 @@
 <noscript>Enable JavaScript to select sites and see their daily temperatures.</noscript>
 </div>
 <p>Of the 3,106 cells with a complete record, 132 stayed at or below 20 °C throughout November and 1,297 exceeded 20 °C every day. The remaining 3,294 cells appear in grey because a zero would imply that the water stayed at or below 20 °C even though no temperature estimates were available.</p>
-<p class="links"><a href="november.csv" download>All 6,400 cells (CSV)</a><a href="ostia.zip" download>November Zarr store (ZIP)</a><a href="#code">Reproduce the maps</a></p>
+<p class="links"><a href="november.csv" download>All 6,400 cells (CSV)</a><a href="ostia.zip" download>November Zarr store (ZIP)</a><a href="#code">Reproduce the November maps</a></p>
+</details>
 </section>
 <section class="wrap" id="timings">
 <p class="label">02 &nbsp; / &nbsp; Matched calculations</p>
 <h2>What changes with 42 years of data?</h2>
-<p class="lede">The longer record contains 98,176,000 temperatures or missing values, and for every cell we counted the valid days and the days above 20 °C. All four implementations returned the same coordinates, counts and missing cells as an independent NumPy calculation.</p>
+<p class="lede">To measure how quickly each implementation processes the 98,176,000 grid values, we counted valid days and days above 20 °C over the full record without grouping by year or fitting trends. All four implementations returned the same coordinates, counts and missing cells as an independent NumPy calculation.</p>
 <p>The trials used <strong>rzarr 3.1.0</strong> and a fresh local build of <strong>3.1.2</strong>, and they included xarray both with in-memory NumPy arrays and with Dask, which divides the calculation into smaller tasks.</p>
 <div class="bench">
 <div class="switch" role="group" id="tasks" aria-label="Choose a workload">
@@ -117,7 +202,8 @@
 </section>
 <section class="wrap" id="code">
 <p class="label">03 &nbsp; / &nbsp; Reproduce the analysis</p>
-<h2>One Zarr store, two languages</h2>
+<h2>The November example in R and Python</h2>
+<p>For the full 42-year analysis, open the <a href="#trend-code">annual count and trend code</a>. The shorter example below uses the daily November data included in the download.</p>
 <p>Zarr defines how the arrays and their descriptions are stored, so rzarr can open a store through GDAL’s Zarr driver in R while xarray opens the same directory through Zarr-Python. Neither example requires converting the archive into a table of individual measurements.</p>
 <p>Download and extract the <a href="analysis.zip" download>analysis archive</a>, then run the following examples in the extracted folder. For R, install GDAL 3.11 or later with the Zarr driver and a C++17 compiler. The rzarr repository is private, so skip the installation command if you already have rzarr. With repository access, the command selects the <a href="https://github.com/ajsmit/rzarr/tree/05878eff6979d56f8fefbadb3155cdc2a08bc3cc">3.1.0 source used in the trial</a>. Python is optional for the R analysis, and anyone can run <code>python3 maps.py</code> against the included R results without access to the package.</p>
 <div class="pair code">
@@ -239,7 +325,7 @@ warm[days$count$data == 0] &lt;- NA_real_</code></pre>
 </main>
 <footer><div class="wrap"><h3>Data and attribution</h3>
 <p>Generated using E.U. Copernicus Marine Service Information. <a href="https://doi.org/10.48670/moi-00168">Copernicus Marine product</a> · <a href="https://marine.copernicus.eu/user-corner/service-commitments-and-licence">Licence</a>.</p>
-<p>UK Met Office OSTIA REP v2.0, <a href="https://doi.org/10.5067/GHOST-4RM02">NASA PO.DAAC</a>. The November example uses collection C2586786218-POCLOUD, and the longer benchmark used an AfrOCE extract of the same product. The download includes instructions for requesting a comparable record through NASA Earthdata, although provider revisions can affect the reconstructed record.</p>
+<p>UK Met Office OSTIA REP v2.0, <a href="https://doi.org/10.5067/GHOST-4RM02">NASA PO.DAAC</a>. The November example uses collection C2586786218-POCLOUD, and the longer benchmark used an AfrOCE extract of the same product. The download includes annual counts and instructions for requesting a comparable daily record through NASA Earthdata, although provider revisions can affect the reconstructed record.</p>
 <p><a href="https://docs.xarray.dev/en/stable/generated/xarray.open_zarr.html">xarray and Zarr</a> · <a href="https://docs.xarray.dev/en/stable/user-guide/dask.html">Dask computation</a> · <a href="../index.html">rzarr home</a> · <a href="#main">Back to top ↑</a></p>
 </div></footer>
 </body></html>
