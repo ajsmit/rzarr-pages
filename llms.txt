@@ -9,7 +9,7 @@ calculate those counts in R while most of the temperature record stays
 on disk. Select a region by its coordinates and bring just the results
 into memory.
 
-[Why use
+[Compare rzarr and xarray](https://ajsmit.github.io/rzarr-pages/compare/) · [Why use
 rzarr?](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
 [Compare waves and
 swell](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md) [Browse
