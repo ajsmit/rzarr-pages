@@ -222,3 +222,26 @@ details{padding:14px}
 .box-plot p{margin-left:0}
 .window b{font-size:12px;width:19px;height:19px}
 }
+
+/* Annual one-day isolines */
+.edge-panels{display:grid;grid-template-columns:1fr 1.05fr;gap:4%;padding:24px 3% 22px 2%}
+.edge-panels svg{display:block;width:100%;fill:var(--ink);font:14px system-ui,sans-serif}
+.edge-panels h3{font-size:18px;margin:14px 0 6px}
+.edge-panels h3:first-child{margin-top:0}
+.edge-panels p,#edge-summary{font-size:14px;line-height:1.5;margin:6px 0;color:var(--muted)}
+#edge-summary{margin:6px 0 0 12%;min-height:3em;font-weight:600}
+#edge-years{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0}
+#edge-years button{padding:6px 0;font-size:14px;line-height:1.2;border-radius:4px;border-color:#d8e2e4;color:#657986;background:#f6f8f9}
+#edge-years button.has-edge{background:white;color:var(--ink);border-bottom:4px solid var(--year)}
+#edge-years button:is(:hover,[aria-pressed=true]){box-shadow:inset 0 0 0 2px var(--ink);background:#e1eeef;color:var(--ink)}
+#edge-map [data-year]{cursor:pointer;stroke-linejoin:round;stroke-linecap:round}
+#edge-chart [data-year]{cursor:pointer}
+#edge-map [data-year]:hover{stroke-width:4px}
+#edge-explorer .maphead{flex-wrap:wrap;gap:12px}
+@media(max-width:860px){
+  .edge-panels{grid-template-columns:100%;gap:16px;padding:16px 4%}
+  #edge-years button{font-size:clamp(11px,3.3vw,14px);min-height:36px}
+  #edge-years{gap:4px}
+  .edge-panels svg{max-width:510px;margin:auto;font-size:16px}
+  #edge-summary{margin:0}
+}

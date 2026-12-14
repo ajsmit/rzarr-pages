@@ -11,12 +11,14 @@
 <script defer src="cells.js"></script>
 <script defer src="annual.js"></script>
 <script defer src="explore.js"></script>
+<script defer src="boundary-data.js"></script>
+<script defer src="boundaries.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the comparison</a>
 <header><div class="wrap nav">
 <a class="brand" href="../index.html"><img src="../logo.svg" alt="" width="38" height="44">rzarr</a>
-<nav aria-label="On this page"><a href="#maps">Maps</a><a href="#timings">Benchmarks</a><a href="#code">Code</a><a href="#features">Features</a><a href="#engineering">Engineering</a><a href="#roadmap">Roadmap</a></nav>
+<nav aria-label="On this page"><a href="#maps">Maps</a><a href="#boundaries">Isolines</a><a href="#timings">Benchmarks</a><a href="#code">Code</a><a href="#features">Features</a><a href="#engineering">Engineering</a><a href="#roadmap">Roadmap</a></nav>
 <a class="repo" href="https://github.com/ajsmit/rzarr-pages/tree/main/compare">GitHub ↗</a>
 </div></header>
 <main id="main">
@@ -45,7 +47,7 @@
 <p>For cloud archives and distributed scheduling, <a href="https://docs.xarray.dev/en/stable/user-guide/dask.html">xarray with Dask</a> offers more options, so the choice depends on where the data reside and which calculations you repeat.</p>
 </div></div>
 <section class="wrap" id="maps">
-<p class="label">01 &nbsp; / &nbsp; Angola–Benguela front</p>
+<p class="label">01A &nbsp; / &nbsp; Angola–Benguela front</p>
 <h2>Where did days above 20 °C become more frequent?</h2>
 <p class="lede">Between 1982 and 2023, the annual number of days above 20 °C increased by 20.7 days per decade in the offshore box (A) but declined by 3.9 days per decade near the Namibian coast (B).</p>
 <p>For each 0.05° grid cell near the Angola–Benguela front, we counted the days when sea surface temperature exceeded 20 °C in each calendar year from 1982 to 2023. To find where those counts changed most rapidly, we compared all 2,562 overlapping 5 × 5 boxes with complete ocean records and selected the steepest increase and decline.</p>
@@ -95,7 +97,7 @@
 </div>
 <p>Each point in the two plots is the mean of the 25 pixel counts for that year. The fitted trend was positive in all 25 pixels in A and negative in 24 of the 25 pixels in B. No complete 5 × 5 box contained 25 declining pixels.</p>
 <p>Of the 3,106 ocean cells with complete records, 2,987 had positive slopes and 119 had negative slopes. The declines were concentrated near the coast, while the largest increase, 21.7 days per decade, occurred at 16.675° S, 11.025° E. We selected the two boxes for their extreme trends, so the contrast describes these locations rather than the average difference between offshore and coastal waters. We did not test the slopes for statistical significance.</p>
-<p>Each day above the threshold contributes to the count, including consecutive days. We used all 15,340 dates in the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA) record, including 29 February in leap years. We required a complete daily record for every annual count and all 42 counts for each trend, retaining zeros wherever the temperature stayed at or below 20 °C throughout a year.</p>
+<p>Each day above the threshold contributes to the count, including consecutive days. We used all 15,340 dates in the UK Met Office Operational Sea Surface Temperature and Sea Ice Analysis (OSTIA) record, including 29 February in leap years. We required a complete daily record for every annual count and all 42 counts for each trend, retaining zeros wherever the temperature stayed at or below 20 °C throughout a year. We use those zeros to <a href="#boundaries">trace the offshore boundary each year</a>.</p>
 <p class="links"><a href="annual-trends.png">Map and both series (PNG)</a><a href="boxes.csv" download>Box means and fitted trends (CSV)</a><a href="annual.csv" download>Annual counts and trends (CSV)</a><a href="analysis.zip" download>Annual Zarr store and scripts</a></p>
 <details id="trend-code"><summary>Calculate the annual counts and fit the trends in R and Python</summary>
 <p>The <a href="analysis.zip" download>download</a> includes all 42 annual maps in <code>annual.zarr</code>. Run <code>source("annual.R")</code> with rzarr 3.1.2 to fit the trends and <code>source("figure.R")</code> to select the boxes and plot the results. Each box spans 0.25° of latitude and longitude. We counted days at each pixel before averaging the 25 counts with equal weights, so the box means can include fractions of a day. You can also run the plotting script directly from the included CSV or check the slopes with <code>python3 annual.py</code>.</p>
@@ -176,6 +178,48 @@ rate = 10 * fit.polyfit_coefficients.sel(degree=1)</code></pre></div>
 <p>Of the 3,106 cells with a complete record, 132 stayed at or below 20 °C throughout November and 1,297 exceeded 20 °C every day. The remaining 3,294 cells appear in grey because a zero would imply that the water stayed at or below 20 °C even though no temperature estimates were available.</p>
 <p class="links"><a href="november.csv" download>All 6,400 cells (CSV)</a><a href="ostia.zip" download>November Zarr store (ZIP)</a><a href="#code">Reproduce the November maps</a></p>
 </details>
+</section>
+<section class="wrap" id="boundaries">
+<p class="label">01B &nbsp; / &nbsp; Angola–Benguela front</p>
+<h2>How far offshore did the sea stay at or below 20 °C all year?</h2>
+<p class="lede">In 1992, sea surface temperature stayed at or below 20 °C all year in 433 ocean pixels. A year later, every ocean pixel exceeded 20 °C at least once.</p>
+<p>The coloured lines mark the offshore edge of waters with zero days above 20 °C. At each latitude, we traced the transition from two or more days in the west to zero in the east. The boundary appeared in 24 of the 42 years, always in the southern part of the study area.</p>
+<div class="atlas" id="edge-explorer" hidden>
+<div class="maphead">
+<strong>Annual boundaries</strong>
+<div class="switch" id="edge-periods" role="group" aria-label="Show boundaries by period">
+<button data-period="all" aria-pressed="true">All years</button>
+<button data-period="1980">1982–89</button>
+<button data-period="1990">1990–99</button>
+<button data-period="2000">2000–09</button>
+<button data-period="2010">2010–19</button>
+<button data-period="2020">2020–23</button>
+</div>
+</div>
+<div class="edge-panels">
+<figure>
+<svg id="edge-map" viewBox="0 0 462 554" role="img" aria-label="Annual boundaries off the Namibian coast, coloured by year"></svg>
+<figcaption id="edge-summary" aria-live="polite"></figcaption>
+</figure>
+<div class="edge-controls">
+<h3>Boundary position at 18.775° S</h3>
+<p>The dashed line on the map marks the latitude with the most crossings. Each dot shows the longitude in one year.</p>
+<svg id="edge-chart" viewBox="0 0 470 196" role="img" aria-label="Boundary longitudes at 18.775 degrees south, with medians for 1982 to 2002 and 2003 to 2023"></svg>
+<p>Horizontal lines mark the median longitude in each half of the record. Gaps indicate years without a crossing at this latitude.</p>
+<h3>Explore a single year</h3>
+<div id="edge-years" role="group" aria-label="Show one year on the map"></div>
+<p>Coloured bars indicate a boundary somewhere on the map. Select a year to see the pixels with zero days above 20 °C.</p>
+</div>
+</div>
+</div>
+<noscript><img src="boundaries.png" style="width:100%" alt="Annual contours and positions at 18.775° S with annual counts of ocean pixels where the sea stayed at or below 20 °C."></noscript>
+<p>At 18.775° S, the median boundary lay at 12.104° E in 1982–2002 and 12.300° E in 2003–2023, about 21 km closer to the coast in the later period. The boundary crossed this latitude in 12 years of the first period and eight of the second, so the difference describes the years with a crossing. Its position varied considerably from year to year.</p>
+<details><summary>How we traced the boundary</summary>
+<p>We used the same <a href="#maps">annual counts</a> as in the trend analysis. A one-day isoline joins locations where the estimated count is one day. Where neighbouring pixels had two or more days to the west and zero to the east, we estimated the position of one day by linear interpolation between the pixel centres. Where several intervening pixels each had one day, we used the midpoint of that interval. A single one-day pixel gave the position directly.</p>
+<p>Where a row crossed several patches, we kept the easternmost qualifying transition. We joined positions on adjacent rows only where the patches with at most one day touched along an edge or at a corner. Dots mark isolated crossings. Grey indicates land or missing data, which we excluded from the counts.</p>
+<p>To reproduce the map, extract the <a href="analysis.zip" download>analysis archive</a> and run <code>source("boundaries.R")</code> in the extracted folder. The script uses <code>annual.csv</code> and the same plotting packages as <code>figure.R</code>. The two output tables give every crossing and the annual summary, including years without a boundary.</p>
+</details>
+<p class="links"><a href="boundaries.png">Map and annual plots (PNG)</a><a href="boundaries.csv" download>Boundary coordinates (CSV)</a><a href="crossings.csv" download>Annual summary (CSV)</a><a href="analysis.zip" download>R code and data</a></p>
 </section>
 <section class="wrap" id="timings">
 <p class="label">02 &nbsp; / &nbsp; Matched calculations</p>
