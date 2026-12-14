@@ -3,10 +3,13 @@
 ### Start here
 
 - [Compare rzarr and xarray](https://ajsmit.github.io/rzarr-pages/compare/)
+
 - [Why use rzarr? A guide to maps and time series in
   R](https://ajsmit.github.io/rzarr-pages/articles/terminology.md):
 - [Compare waves, swell and wind off western South
   Africa](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md):
+- [Reproduce two temperature maps from
+  OSTIA](https://ajsmit.github.io/rzarr-pages/articles/ostia.md):
 
 ### Working with scientific arrays
 

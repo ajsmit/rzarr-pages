@@ -15,8 +15,10 @@ zarr_interpolate(x, coords, method = c("linear", "nearest"))
 
 - x:
 
-  A decoded numeric variable from
-  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md).
+  A labelled numeric variable in memory or a delayed field from
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  or
+  [`zarr_open_many()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md).
 
 - coords:
 
@@ -31,18 +33,28 @@ zarr_interpolate(x, coords, method = c("linear", "nearest"))
 
 ## Value
 
-A new `rzarr_variable` with updated coordinates in the original
-dimension order. Units are retained and storage packing is removed.
+A delayed field for delayed input or an `rzarr_variable` for input in
+memory. Both retain the measurement units and dimension order.
 
 ## Details
 
 The original coordinates must increase or decrease strictly. Targets may
 appear in any order. Values outside the source interval return `NA`, as
 do estimates with a missing contributor. An exact match uses only the
-matching value. Linear interpolation across several dimensions proceeds
-one axis at a time. Choose intervals with adequate sampling since the
+matching value. Choose intervals with adequate sampling since the
 calculation can span gaps between recorded dates. For model calendars,
 use numeric coordinates in the original units.
+
+For a delayed field, supply distinct targets on each axis. The source
+coordinates determine the neighbouring observations for each target.
+Select a subset with
+[`zarr_sel()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md)
+before
+[`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+to limit the input to the required neighbours. The storage driver may
+decode whole chunks. Use
+[`zarr_compute()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+to save a larger result in blocks.
 
 ## See also
 
@@ -272,6 +284,8 @@ if (zarr_available(netcdf = TRUE)) {
   waves <- zarr_read_variable(p, "wave_height")
   at <- waves$coords$time[1] + 3600
   as.data.frame(zarr_interpolate(waves, list(time = at)))
+  hourly <- zarr_interpolate(zarr_lazy(p, "wave_height"), list(time = at))
+  zarr_collect(hourly)
   unlink(p, recursive = TRUE)
 }
 ```

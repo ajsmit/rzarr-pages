@@ -74,8 +74,11 @@
   : Summarise a stored field over named dimensions
 - [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
   [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
+  [`zarr_import_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
   [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
   : Divide a delayed calculation among independent R processes
+- [`zarr_compare_layouts()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_compare_layouts.md)
+  : Estimate when a second chunk layout saves time
 
 ## Change the spatial or temporal grid
 
@@ -149,6 +152,7 @@
   [`zarr_anomaly()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
   [`zarr_deseason()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
   [`zarr_standardise()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  [`zarr_open_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
   : Compare observations with the seasonal cycle
 - [`zarr_rolling()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)
   [`zarr_shift()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_rolling.md)

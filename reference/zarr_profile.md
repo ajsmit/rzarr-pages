@@ -59,13 +59,14 @@ volumes in cubic metres ordered by depth, latitude and longitude.
 
 ## Details
 
-Linear interpolation uses adjacent valid values, with no extrapolation.
-Integration uses trapezoids between centres in coordinate order. A
-reversed axis changes the sign. Differentiation uses a centred secant
-with one-sided differences at the ends. Check spacing and units before
-interpreting a derivative. Integration and differentiation use numeric
-coordinates. Calendar dates have units of days and UTC times have units
-of seconds. Missing endpoints propagate to the result.
+Linear interpolation needs both adjacent observations. An exact match
+uses only the measured level. Estimates outside the observed range are
+missing. Integration uses trapezoids between centres in coordinate
+order. A reversed axis changes the sign. Differentiation uses a centred
+secant with one-sided differences at the ends. Check spacing and units
+before interpreting a derivative. Integration and differentiation use
+numeric coordinates. Calendar dates have units of days and UTC times
+have units of seconds. Missing endpoints propagate to the result.
 
 ## See also
 

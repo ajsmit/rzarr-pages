@@ -2,16 +2,32 @@
 
 A monthly climatology combines all Januaries, all Februaries and so on.
 In contrast, a monthly time series keeps January in each year separate.
-An anomaly is the observation minus the corresponding mean.
+An anomaly is the observation minus its seasonal reference.
 
 ## Usage
 
 ``` r
 zarr_seasons(...)
 
-zarr_group_by(x, labels, time = "time", statistic = "mean", na.rm = TRUE)
+zarr_group_by(
+  x,
+  labels,
+  time = "time",
+  statistic = "mean",
+  na.rm = TRUE,
+  workers = getOption("rzarr.workers", 1L),
+  block_cells = block_limit(workers)
+)
 
-zarr_resample(x, by = "month", time = "time", statistic = "mean", na.rm = TRUE)
+zarr_resample(
+  x,
+  by = "month",
+  time = "time",
+  statistic = "mean",
+  na.rm = TRUE,
+  workers = getOption("rzarr.workers", 1L),
+  block_cells = block_limit(workers)
+)
 
 zarr_climatology(
   x,
@@ -19,7 +35,12 @@ zarr_climatology(
   baseline = NULL,
   time = "time",
   statistic = "mean",
-  na.rm = TRUE
+  na.rm = TRUE,
+  workers = getOption("rzarr.workers", 1L),
+  block_cells = NULL,
+  prob = NULL,
+  destination = NULL,
+  resume = FALSE
 )
 
 zarr_anomaly(
@@ -28,7 +49,9 @@ zarr_anomaly(
   by = "month",
   baseline = NULL,
   time = "time",
-  na.rm = TRUE
+  na.rm = TRUE,
+  workers = getOption("rzarr.workers", 1L),
+  block_cells = block_limit(workers)
 )
 
 zarr_deseason(
@@ -37,10 +60,22 @@ zarr_deseason(
   by = "month",
   baseline = NULL,
   time = "time",
-  na.rm = TRUE
+  na.rm = TRUE,
+  workers = getOption("rzarr.workers", 1L),
+  block_cells = block_limit(workers)
 )
 
-zarr_standardise(x, by = "month", baseline = NULL, time = "time", na.rm = TRUE)
+zarr_standardise(
+  x,
+  by = "month",
+  baseline = NULL,
+  time = "time",
+  na.rm = TRUE,
+  workers = getOption("rzarr.workers", 1L),
+  block_cells = block_limit(workers)
+)
+
+zarr_open_climatology(store)
 ```
 
 ## Arguments
@@ -65,12 +100,24 @@ zarr_standardise(x, by = "month", baseline = NULL, time = "time", na.rm = TRUE)
 
 - statistic:
 
-  A single statistic accepted by
+  One statistic for a climatology. For grouping and resampling, supply
+  one or more names accepted by
   [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
 
 - na.rm:
 
   Omit missing values when computing the reference.
+
+- workers:
+
+  Maximum number of threads when computing the grouped statistics or
+  fitting the seasonal reference. For a delayed anomaly, choose the
+  thread limit again in
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
+
+- block_cells:
+
+  Maximum number of measurements per input block.
 
 - by:
 
@@ -84,15 +131,42 @@ zarr_standardise(x, by = "month", baseline = NULL, time = "time", na.rm = TRUE)
   Inclusive pair of dates for the reference period. The default uses the
   selected record.
 
+- prob:
+
+  For `statistic = "quantile"`, give distinct probabilities from zero to
+  one. Use 0.9 for the local 90th percentile or `c(0.1, 0.9)` for both
+  tails in one pass.
+
+- destination:
+
+  Optional new local Zarr path. Write the climatology in spatial blocks
+  and return delayed fields. The default keeps the entire result in R.
+
+- resume:
+
+  Use `TRUE` to continue an interrupted calculation at the same
+  destination. Keep the source, selection, block size and calculation
+  settings unchanged.
+
 - climatology:
 
   Optional reference calculated with `zarr_climatology()`.
 
+- store:
+
+  A completed climatology directory to reopen.
+
 ## Value
 
-Grouping and resampling return labelled summaries in memory. Anomalies,
-deseasoned and standardised values remain delayed. `zarr_seasons()`
-returns a named month mapping.
+Grouping and resampling return labelled summaries in memory. One
+probability returns one labelled reference. Several return a list named
+by probability in the requested order. Select one reference before
+calculating anomalies, e.g. `refs[["0.9"]]`. A disk calculation and
+`zarr_open_climatology()` return delayed fields with the same
+probability names. Use
+[`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+on a selection to inspect values. Anomalies, deseasoned and standardised
+values remain delayed. `zarr_seasons()` returns a named month mapping.
 
 ## Details
 
@@ -101,6 +175,42 @@ day. Missing reference groups give missing anomalies. Check sample
 counts before comparing incomplete periods. Standardised anomalies
 divide by the sample standard deviation for the same period. Zero or
 undefined dispersion gives a missing value.
+
+With `destination`, use a single stored Zarr or NetCDF field. For
+combined expressions, save the input with
+[`zarr_cache()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+first. Each spatial block must fit complete selected time series and
+their reference values.
+[`zarr_explain()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+accepts the same destination for a plan without writing data. The output
+is a format 2 Zarr group. Provide space for the reference arrays on
+disk.
+
+Incomplete results remain in a sibling directory ending in `.partial`.
+Keep the source unchanged. Resumption compares the source path, file
+sizes and modification times, then checks the completed output chunks.
+The final directory appears only after all blocks have been written. A
+completed store is never overwritten. Use `zarr_open_climatology()` to
+reuse the references in a new session.
+
+A saved reference retains its grouping and source variable in `$cycle`,
+together with the units, calendar when known, selected dates, baseline
+range, statistic, probability and missing-value policy. Check that the
+reference describes the same physical quantity as the observations. For
+a percentile, each block must also fit one complete selected time
+series. The calculation uses
+[`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) type 7
+within each calendar group. Daily percentiles use only the same month
+and day in each year. For marine heatwaves, use
+[`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+for the moving seasonal window and event criteria.
+
+A supplied reference can have a different dimension order or reversed
+coordinates on the same grid. Reducing departures from a stored Zarr
+field uses the matching seasonal value at each position. A precomputed
+reference permits one pass over the study period. Estimating the
+reference requires an additional pass over the baseline. Standardisation
+estimates both the mean and spread in that pass.
 
 ## See also
 
@@ -355,5 +465,122 @@ zarr_reduce(departures, along = "time", statistic = "max", na.rm = TRUE)
 #> 
 #> attr(,"class")
 #> [1] "rzarr_variable"
-unlink(p, recursive = TRUE)
+days <- zarr_reduce(departures > 2, along = "time",
+                    statistic = c("count", "sum"), na.rm = TRUE, workers = 4)
+days$sum$data
+#>      [,1] [,2] [,3]
+#> [1,]   10   10   10
+#> [2,]   10   10    0
+refs <- zarr_climatology(x, statistic = "quantile", prob = c(0.1, 0.9))
+high <- refs[["0.9"]]
+zarr_reduce(zarr_anomaly(x, high) > 0, along = "time",
+            statistic = c("count", "sum"), na.rm = TRUE)
+#> $count
+#> $data
+#>      [,1] [,2] [,3]
+#> [1,] 1460 1461 1461
+#> [2,] 1461 1461    0
+#> 
+#> $coords
+#> $coords$lat
+#> [1] -31 -32
+#> 
+#> $coords$lon
+#> [1] 16 17 18
+#> 
+#> 
+#> $dimensions
+#> [1] "lat" "lon"
+#> 
+#> $name
+#> [1] "sea_surface_temperature_count"
+#> 
+#> $units
+#> [1] "1"
+#> 
+#> $attributes
+#> $attributes$units
+#> [1] "1"
+#> 
+#> 
+#> attr(,"class")
+#> [1] "rzarr_variable"
+#> 
+#> $sum
+#> $data
+#>      [,1] [,2] [,3]
+#> [1,]  146  147  143
+#> [2,]  144  149    0
+#> 
+#> $coords
+#> $coords$lat
+#> [1] -31 -32
+#> 
+#> $coords$lon
+#> [1] 16 17 18
+#> 
+#> 
+#> $dimensions
+#> [1] "lat" "lon"
+#> 
+#> $name
+#> [1] "sea_surface_temperature_sum"
+#> 
+#> $units
+#> [1] "1"
+#> 
+#> $attributes
+#> $attributes$units
+#> [1] "1"
+#> 
+#> 
+#> attr(,"class")
+#> [1] "rzarr_variable"
+#> 
+out <- tempfile(fileext = ".zarr")
+zarr_climatology(x, "day", statistic = "quantile", prob = c(0.1, 0.9),
+                 destination = out)
+#> $`0.1`
+#> Delayed field quantile_1 
+#>  time = 366, lat = 2, lon = 3 
+#>  Single field with 0 subsequent scalar operations
+#> 
+#> $`0.9`
+#> Delayed field quantile_2 
+#>  time = 366, lat = 2, lon = 3 
+#>  Single field with 0 subsequent scalar operations
+#> 
+bounds <- zarr_open_climatology(out)
+zarr_reduce(zarr_anomaly(x, bounds[["0.9"]]) > 0, along = "time",
+            statistic = "sum", na.rm = TRUE)
+#> $data
+#>      [,1] [,2] [,3]
+#> [1,]  361  360  361
+#> [2,]  363  360    0
+#> 
+#> $coords
+#> $coords$lat
+#> [1] -31 -32
+#> 
+#> $coords$lon
+#> [1] 16 17 18
+#> 
+#> 
+#> $dimensions
+#> [1] "lat" "lon"
+#> 
+#> $name
+#> [1] "sea_surface_temperature_sum"
+#> 
+#> $units
+#> [1] "1"
+#> 
+#> $attributes
+#> $attributes$units
+#> [1] "1"
+#> 
+#> 
+#> attr(,"class")
+#> [1] "rzarr_variable"
+unlink(c(p, out), recursive = TRUE)
 ```

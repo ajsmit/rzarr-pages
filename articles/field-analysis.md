@@ -205,6 +205,10 @@ complete daily record for the OSTIA grid cell centred at 33.025 degrees
 south and 16.975 degrees east. The reference period is 1991 to 2020. We
 retain events throughout 1991 to 2021, including the reference period.
 
+The following analysis requires heatwave3 with `detect_array3()`. rzarr
+reads the daily series and heatwave3 estimates the seasonal threshold
+and identifies the events.
+
 \
 `p`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"sst-series"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
 `period`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"1991-01-01"``, ``"2020-12-31"``)`\
@@ -250,10 +254,12 @@ the magnitude of cooling.
 [`par`](https://rdrr.io/r/graphics/par.html)`(``old``)`
 
 The longest heatwave began on 2020-05-16 and lasted 63 days. The highest
-peak occurred on 1992-02-14. Magnitude and duration describe different
-aspects of exposure. The record includes 76 heatwaves and 73 cold
-spells. Events that cross New Year remain intact because the calculation
-uses the full record.
+peak occurred on 1992-02-14. The record includes 76 heatwaves and 73
+cold spells.
+
+Magnitude and duration describe different aspects of exposure. Events
+that cross New Year remain intact because heatwave3 uses the full
+record.
 
 ### Direct event detection in 1.6.0
 
@@ -261,8 +267,9 @@ The larger timing comparison used the south-western four by four cells
 of the benchmark region over all 11,323 days. Both R runs computed the
 climatology and detected events with categories. The previous approach
 exported a temporary NetCDF input, ran heatwave3 1.6.4 and read event
-dates from the output file. The new approach returned a table directly
-from Zarr using the adapted heatwave3 routines.
+dates from the output file. Version 1.6.0 returned a table directly from
+Zarr using an adapted copy of the heatwave3 routines. These historical
+timings predate the call to the installed heatwave3 package.
 
 | method               |   ms |   MiB |
 |:---------------------|-----:|------:|

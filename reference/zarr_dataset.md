@@ -76,9 +76,15 @@ repeated positions produce an error.
 
 Use ISO dates and UTC times. For a whole day of subdaily measurements
 give the time of the last sample as the upper bound. Character labels
-for model calendars support ranges and exact matches. Nearest matches
-treat axes separately, in their original units. For distances on a
-sphere use
+for model calendars support ranges and exact matches. The same method
+applies to every axis in one call. To keep a date interval at the
+nearest site, select the interval first, then use `method = "nearest"`
+on the spatial coordinates. Otherwise two dates select two samples. When
+selecting several axes together, a message identifies a pair of
+non-adjacent nearest time samples. Check the result with
+[`zarr_overview()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md).
+Nearest matches treat axes separately, in their original units. For
+distances on a sphere use
 [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md).
 
 ## See also
@@ -302,6 +308,20 @@ sphere use
 ## Examples
 
 ``` r
+p <- zarr_example(example = "ostia")
+sst <- zarr_lazy(p, "sea_surface_temperature")
+week <- zarr_sel(sst, time = c("2019-11-01", "2019-11-07"))
+site <- zarr_sel(week, lat = -17.1, lon = 11.4, method = "nearest")
+zarr_overview(site)
+#>                  variable          units axis length             first
+#> 1 sea_surface_temperature degree_Celsius time      7        2019-11-01
+#> 2 sea_surface_temperature degree_Celsius  lat      1 -17.0750007629395
+#> 3 sea_surface_temperature degree_Celsius  lon      1            11.375
+#>                last
+#> 1        2019-11-07
+#> 2 -17.0750007629395
+#> 3            11.375
+unlink(p, recursive = TRUE)
 if (zarr_available(netcdf = TRUE)) {
   p <- zarr_from_netcdf(zarr_example_netcdf("waves"), tempfile())
   sea <- zarr_dataset(p, c("wave_height", "swell_height"))

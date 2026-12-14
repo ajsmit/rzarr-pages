@@ -1,8 +1,9 @@
 # Detect marine heatwaves or cold spells directly from Zarr
 
-Read complete daily histories in spatial tiles. Calculate the seasonal
-mean and threshold at each location, then return one row per event. For
-the full set of heatwave3 file products use
+Read complete daily temperature histories in spatial blocks and pass
+each block to the optional heatwave3 package. Its `detect_array3()`
+function calculates the seasonal climatology, thresholds and event
+statistics for each location. For NetCDF products use
 [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
 
 ## Usage
@@ -23,7 +24,8 @@ zarr_heatwaves(
   gap = 2L,
   block_cells = block_limit(),
   speed = NULL,
-  workers = NULL
+  workers = NULL,
+  engine = "heatwave3"
 )
 ```
 
@@ -109,32 +111,41 @@ zarr_heatwaves(
   per day per worker. Reading finishes before event detection starts.
   The returned table still requires space for all events.
 
+- engine:
+
+  Only `"heatwave3"` is supported. The argument preserves calls that
+  explicitly selected heatwave3 during development.
+
 ## Value
 
 A data frame with geographic coordinates in degrees, a per-cell event
 number and start, peak and end dates. Duration includes both endpoints.
 Mean and peak intensity are departures from the seasonal mean in degrees
-Celsius. Cumulative intensity is in degree days. Category ranges from 1
-to 4 for moderate through extreme events. A zero denotes an unclassified
-event. An empty result retains the column names and types.
+Celsius. Cumulative intensity is in degree days. The installed heatwave3
+version defines the event category. An empty result retains the column
+names and types.
 
 ## Details
 
-The calculation uses the single-cell climatology and event routines
-adapted from heatwave3 1.6.4 under the MIT licence. Input values are
-decoded in degrees Celsius. Each calendar day uses values within five
-days on either side across the baseline. A centred 31-day moving average
-smooths both seasonal curves. The climatology and event metrics are
-rounded to four decimal places.
+Install a heatwave3 version that exports `detect_array3()`. Earlier
+versions with `detect3()` can still produce NetCDF files through
+[`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
+General array operations, including the fixed-threshold runs in
+[`zarr_events()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_events.md),
+work without heatwave3.
 
-The time coordinate must contain consecutive dates. Missing measurements
-cannot exceed the threshold. A short gap between qualifying runs can
-belong to a joined event. Cells without a valid climatology contribute
-no events. A lack of rows can mean either no events or missing data.
-Check coverage with
+rzarr decodes temperatures in degrees Celsius and preserves the original
+daily sequence for each location. heatwave3 determines seasonal windows,
+smoothing, gap handling and severity. Record the heatwave3 version
+alongside the reference dates for reproducibility.
+
+The time coordinate must contain consecutive dates. A cell with no valid
+climatology and one with no events both contribute zero rows. Check
+coverage with
 [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md).
-Events can be truncated at either end of the selected record. Select
-complete histories before filtering events by year.
+Selecting part of a record can truncate events at either end. For annual
+reports, select complete histories and filter the resulting event table
+by date.
 
 ## See also
 
@@ -359,7 +370,9 @@ complete histories before filtering events by year.
 ## Examples
 
 ``` r
-if (zarr_available(netcdf = TRUE)) {
+if (zarr_available(netcdf = TRUE) &&
+    requireNamespace("heatwave3", quietly = TRUE) &&
+    "detect_array3" %in% getNamespaceExports("heatwave3")) {
   p <- zarr_from_netcdf(zarr_example_netcdf("sst-series"), tempfile())
   events <- zarr_heatwaves(p, c("1991-01-01", "2020-12-31"))
   head(events[, c("date_start", "date_end", "duration", "intensity_max")])

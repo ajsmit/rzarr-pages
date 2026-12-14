@@ -9,7 +9,7 @@ one-dimensional axes. Use zarr_aggregate_time() for a period mean."><meta proper
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,8 @@ one-dimensional axes. Use zarr_aggregate_time() for a period mean."><meta proper
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -70,7 +72,8 @@ one-dimensional axes. Use <code><a href="zarr_aggregate_time.html">zarr_aggregat
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A decoded numeric variable from <code><a href="zarr_read_variable.html">zarr_read_variable()</a></code>.</p></dd>
+<dd><p>A labelled numeric variable in memory or a delayed field from
+<code><a href="zarr_lazy.html">zarr_lazy()</a></code> or <code><a href="zarr_open_many.html">zarr_open_many()</a></code>.</p></dd>
 
 
 <dt id="arg-coords">coords<a class="anchor" aria-label="anchor" href="#arg-coords"></a></dt>
@@ -86,18 +89,22 @@ the nearest centre. The lower coordinate wins a tie.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>A new <code>rzarr_variable</code> with updated coordinates in the original
-dimension order. Units are retained and storage packing is removed.</p>
+    <p>A delayed field for delayed input or an <code>rzarr_variable</code> for
+input in memory. Both retain the measurement units and dimension order.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The original coordinates must increase or decrease strictly.
 Targets may appear in any order. Values outside the source interval
 return <code>NA</code>, as do estimates with a missing contributor. An exact
-match uses only the matching value. Linear interpolation across several
-dimensions proceeds one axis at a time. Choose intervals with adequate
+match uses only the matching value. Choose intervals with adequate
 sampling since the calculation can span gaps between recorded dates.
 For model calendars, use numeric coordinates in the original units.</p>
+<p>For a delayed field, supply distinct targets on each axis. The source
+coordinates determine the neighbouring observations for each target.
+Select a subset with <code><a href="zarr_dataset.html">zarr_sel()</a></code> before <code><a href="zarr_lazy.html">zarr_collect()</a></code> to limit the
+input to the required neighbours. The storage driver may decode whole
+chunks. Use <code><a href="zarr_lazy.html">zarr_compute()</a></code> to save a larger result in blocks.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -163,6 +170,8 @@ For model calendars, use numeric coordinates in the original units.</p>
 <span class="r-in"><span>  <span class="va">waves</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">at</span> <span class="op">&lt;-</span> <span class="va">waves</span><span class="op">$</span><span class="va">coords</span><span class="op">$</span><span class="va">time</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">+</span> <span class="fl">3600</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="fu">zarr_interpolate</span><span class="op">(</span><span class="va">waves</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">at</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">hourly</span> <span class="op">&lt;-</span> <span class="fu">zarr_interpolate</span><span class="op">(</span><span class="fu"><a href="zarr_lazy.html">zarr_lazy</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"wave_height"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>time <span class="op">=</span> <span class="va">at</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="zarr_lazy.html">zarr_collect</a></span><span class="op">(</span><span class="va">hourly</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">p</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 </code></pre></div>

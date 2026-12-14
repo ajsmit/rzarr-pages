@@ -12,7 +12,13 @@ zarr_overview(x)
 zarr_explain(
   x,
   workers = getOption("rzarr.workers", 1L),
-  block_cells = block_limit(workers)
+  block_cells = block_limit(workers),
+  along = NULL,
+  statistic = "mean",
+  by = NULL,
+  probs = 0.5,
+  baseline = NULL,
+  destination = NULL
 )
 
 zarr_cache(x, destination, block_cells = block_limit())
@@ -26,11 +32,12 @@ zarr_cache(x, destination, block_cells = block_limit())
 
 - workers:
 
-  Maximum threads for native reductions. The option Reductions default
-  to one worker.
+  Maximum threads for native reductions. Reductions default to one
+  worker.
   [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
-  describes the separate concurrent read policy. Expressions involving
-  several inputs run one block at a time within each R process.
+  describes the separate concurrent read policy. Stored fields with a
+  seasonal reference can use several threads. Other combined expressions
+  run one block at a time within each R process.
 
 - block_cells:
 
@@ -38,17 +45,69 @@ zarr_cache(x, destination, block_cells = block_limit())
   default estimate from `options(rzarr.memory = "256 MB")`. By default a
   block contains at most one million measurements.
 
+- along, statistic, by:
+
+  Supply any of these arguments to plan the corresponding
+  [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
+  calculation before reading measurements. For `statistic = "quantile"`,
+  omit `by` to plan
+  [`zarr_quantile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_quantile.md).
+  Supply a calendar grouping such as `by = "month"` to plan a percentile
+  reference from
+  [`zarr_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md).
+  The default axis is time.
+
+- probs:
+
+  Probabilities for the percentile plan. Use the same values in the
+  `prob` argument of
+  [`zarr_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md).
+
+- baseline:
+
+  Optional date range for a percentile climatology.
+
 - destination:
 
-  New Zarr directory for a reusable decoded result.
+  New Zarr directory for a reusable decoded result. In `zarr_explain()`,
+  supplying a destination plans a disk-backed
+  [`zarr_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  calculation without creating files. The default grouping is monthly.
+  Use `along` to specify the time axis. `output_bytes` is the
+  uncompressed numeric size on disk. `output_block_bytes` is the largest
+  output block in memory.
 
 ## Value
 
 `zarr_overview()` returns one row per variable and axis.
 `zarr_explain()` returns a list describing an ordinary reduction,
-including the bytes required to collect the selected double array.
-`zarr_cache()` writes a local copy and returns a delayed field. Remove
-that directory when the calculation is complete.
+including the bytes required to collect the selected double array. An
+ordinary reduction plan prints a summary with memory sizes in binary
+units. Use `print(plan, details = TRUE)` for the complete list, or
+`plan$working_bytes` for the estimated working memory in bytes. A
+specific reduction plan includes the number of selected blocks, the
+thread allocation and the dimensions of each result. The field
+`output_bytes` counts the numeric values in all requested results. The
+plan reports additional running statistics in `accumulator_bytes` and a
+directly matched seasonal reference in `reference_bytes`.
+`input_buffer_bytes` covers one decoded block per active thread for
+native reductions. `read_reserve_bytes` allows three uncompressed chunks
+per concurrent read for input, decoding and decompression. Actual
+allocations depend on the driver and compression method. For native
+reductions, `row_buffer_bytes` allows for the temporary arrays used to
+update neighbouring sites together across all active threads. The
+estimate in `working_bytes` includes these buffers. Combined expressions
+evaluated in R report `NA` for unknown costs.
+
+Regular percentile selections reuse one input matrix. The field
+`read_workers_at_most` limits simultaneous reads. `scratch_bytes` allows
+for group indices and samples, and `output_copy_bytes` for separating or
+reordering an in-memory result. The estimate uses the larger of the
+general allowance and the combined buffer sizes. Do not add the read
+reserve to `working_bytes` a second time. A warning precedes calculation
+if the estimated request still exceeds `rzarr.memory` with one reading
+thread. `zarr_cache()` writes a local copy and returns a delayed field.
+Remove that directory when the calculation is complete.
 
 ## Details
 
@@ -59,6 +118,22 @@ which also includes R, GDAL, decompression buffers, coordinates and
 results. Full-series calculations require a complete series per site.
 Neighbourhoods can extend beyond block boundaries. For a hard limit use
 a job scheduler or an operating system limit.
+
+Percentile workers share one input block. The plan reserves space for
+the results, any reshaping, group indices and a sample per worker. It
+allows 64 bytes per input position from the remaining budget. An
+explicit `block_cells` can further restrict the block size. Without a
+memory setting, the default limit is one million input values. If one
+series and the results exceed the allowance, choose a smaller region or
+increase `rzarr.memory`.
+
+For percentiles, `series_per_block` is the largest number of sites
+processed together. `working_bytes` estimates space for the calculation.
+Each block that overlaps a stored chunk adds one to `chunk_visits`.
+`repeated_visits` counts requests beyond the first per chunk. Caching
+and absent chunks affect how many bytes reach the disk. Visits are
+unknown for irregular selections and combined or derived fields. The
+general block calculation remains available.
 
 ## See also
 
@@ -309,6 +384,73 @@ zarr_explain(ocean$sea_surface_temperature, block_cells = 1000)
 #> 
 #> $allowance_bytes
 #> [1] 38784
+#> 
+zarr_explain(ocean$sea_surface_temperature > 20, along = "time",
+             statistic = c("count", "sum"), workers = 4)
+#> Selected dimensions: time 1461, lat 2, lon 3
+#> Results: count, sum (lat 2, lon 3)
+#> Blocks: 8   Maximum threads: 1
+#> Estimated working memory: 16.58 KiB
+#> Numeric output: 96 bytes
+#> Full selection as an R array: 68.48 KiB
+#> R session and library memory are additional.
+#> For byte counts, save the result as plan and use print(plan, details = TRUE).
+zarr_explain(ocean$sea_surface_temperature, statistic = "quantile",
+             by = "month", probs = c(0.1, 0.9))
+#> $along
+#> [1] "time"
+#> 
+#> $probabilities
+#> [1] 0.1 0.9
+#> 
+#> $series_length
+#> [1] 1461
+#> 
+#> $series_per_block
+#> [1] 6
+#> 
+#> $blocks
+#> [1] 1
+#> 
+#> $block_shape
+#> time  lat  lon 
+#> 1461    2    3 
+#> 
+#> $worker_limit
+#> [1] 1
+#> 
+#> $distinct_chunks
+#> [1] 8
+#> 
+#> $chunk_visits
+#> [1] 8
+#> 
+#> $repeated_visits
+#> [1] 0
+#> 
+#> $output_bytes
+#> [1] 1152
+#> 
+#> $input_buffer_bytes
+#> [1] 70128
+#> 
+#> $read_workers_at_most
+#> [1] 1
+#> 
+#> $read_reserve_bytes
+#> [1] 7236
+#> 
+#> $scratch_bytes
+#> [1] 12680
+#> 
+#> $output_copy_bytes
+#> [1] 1152
+#> 
+#> $working_bytes
+#> [1] 576008
+#> 
+#> $guidance
+#> [1] "Each selected chunk contributes to one block."
 #> 
 unlink(p, recursive = TRUE)
 ```

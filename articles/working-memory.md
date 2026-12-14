@@ -17,7 +17,9 @@ complete records.
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `sst`` ``<-`` `[`zarr_lazy`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)`(``"coast.zarr"``, ``"sea_surface_temperature"``)`\
-`days`` ``<-`` `[`zarr_reduce`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)`(``sst`` ``>`` ``20``, along ``=`` ``"time"``, statistic ``=`` ``"summary"``,`\
+`stats`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"count"``, ``"sum"``)`\
+[`zarr_explain`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)`(``sst`` ``>`` ``20``, along ``=`` ``"time"``, statistic ``=`` ``stats``, workers ``=`` ``2``)`\
+`days`` ``<-`` `[`zarr_reduce`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)`(``sst`` ``>`` ``20``, along ``=`` ``"time"``, statistic ``=`` ``stats``,`\
 `                    na.rm ``=`` ``TRUE``, workers ``=`` ``2``, report ``=`` ``TRUE``)`\
 `grid`` ``<-`` `[`zarr_as_data_frame`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md)`(`[`list`](https://rdrr.io/r/base/list.html)`(``valid ``=`` ``days``$``count``, warm ``=`` ``days``$``sum``)``)`
 
@@ -58,6 +60,12 @@ also requires a seasonal threshold and a duration rule. See the
 [heatwave3
 guide](https://ajsmit.github.io/rzarr-pages/articles/heatwave3.md).
 
+rzarr 3.1.2 calculates both counts in one pass. In the plan,
+`output_bytes` covers the two numeric maps. The block allowance
+describes the temporary space budgeted for processing. R and GDAL also
+use memory, so the peak for the entire process needs a separate
+measurement.
+
 ## Process the record with a 256 MiB limit
 
 Two R processes shared a Debian Linux container with a 256 MiB memory
@@ -68,12 +76,12 @@ measurements and warm days for the full grid.
 
 \
 `tasks`` ``<-`` `[`zarr_plan`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)`(``sst`` ``>`` ``20``, ``"warm-job"``, ``"time"``, tiles ``=`` ``2``,`\
-`                   action ``=`` ``"summary"``, na.rm ``=`` ``TRUE``)`\
+`                   action ``=`` ``"totals"``, na.rm ``=`` ``TRUE``)`\
 `tasks`
 
 Run each line below in a separate R process with the same working
-directory. On a cluster, use a shared filesystem mounted at the same
-absolute path on every machine.
+directory. A shared filesystem with the same input path on both machines
+also works.
 
 \
 `rzarr``::`[`zarr_run_tile`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)`(``"warm-job"``, ``1``)`\
@@ -89,8 +97,8 @@ The two process peaks were 102.0 and 102.6 MiB. Their sum of 204.5 MiB
 is an upper bound on the simultaneous resident memory of the two
 workers. The measurements include shared library pages in each process.
 All 4,096 counts agreed with a separate NumPy calculation. Of 41,929,069
-valid cell days, 11,782,004 exceeded 20 °C. This test used two processes
-on one machine. Network transfer between machines remains unmeasured.
+valid cell days, 11,782,004 exceeded 20 °C. The container test used two
+processes on one machine.
 
 Completed tiles can be reused after an interruption. Keep the input
 stores unchanged and rerun the same tile numbers. To save a new
@@ -99,6 +107,37 @@ name and units, then give
 [`zarr_finish()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
 a new destination. For events that can span a time boundary, divide the
 region spatially and retain the complete time axis at each location.
+
+## When the archive has a different path on the second machine
+
+Create the plan once. Copy `plan.rds` to an empty directory called
+`warm-job` on the second machine. In separate sessions, run tile 1 on
+the first machine and tile 2 on the second.
+
+\
+`# First machine`\
+`rzarr``::`[`zarr_run_tile`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)`(``"warm-job"``, ``1``)`\
+\
+`# Second machine`\
+`rzarr``::`[`zarr_run_tile`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)`(``"warm-job"``, ``2``, store ``=`` ``"/data/coast.zarr"``)`
+
+The same coordinate labels can occur in two versions of an archive.
+Before starting, verify the input files against the same source. rzarr
+checks the variable metadata and coordinates. A missing chunk can
+represent missing observations, so a partial copy of a store requires
+particular care.
+
+Transfer the completed `tile-2` directory to `incoming/tile-2` on the
+first machine. Keep the incoming files separate from the job directory
+until the transfer finishes.
+
+\
+`rzarr``::`[`zarr_import_tile`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)`(``"warm-job"``, ``"incoming/tile-2"``)`\
+`maps`` ``<-`` ``rzarr``::`[`zarr_finish`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)`(``"warm-job"``)`
+
+A repeated import checks the existing result and leaves an identical
+copy unchanged. Each machine can lock files only within its filesystem.
+Assign distinct tile numbers to avoid repeating work on separate hosts.
 
 ## Compare the same calculations in R and Python
 

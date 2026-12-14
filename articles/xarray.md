@@ -112,11 +112,23 @@ descending latitude. In xarray, a label slice follows the order of the
 coordinate vector. For `waves.nc`, use `slice(-32, -33)` for latitude.
 
 Format 2 stores dimension names in `_ARRAY_DIMENSIONS`. A format 2 fill
-value may mask valid zeros. Use a null fill for a fully populated
-coordinate vector with valid zeros. Format 3 uses native dimension names
-and distinguishes the storage fill from the scientific missing-value
-attribute `_FillValue`. Compare both the codes and the decoded values
-when moving data between formats.
+value may mask valid zeros. For a fully populated coordinate such as
+depth, pass `fill_value = NA` to
+[`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md)
+in format 2 so the surface at 0 m remains a valid depth.
+
+In format 3, `fill_value` specifies the value of unwritten elements. The
+attribute `_FillValue` marks missing observations. For a wind record in
+which zero means calm conditions and −999 denotes a missing sample, use
+`attributes = list("_FillValue" = -999)` and `fill_value = -999`. rzarr
+encodes the floating-point attribute for xarray. Use
+`zarr_read_variable(p, "wind", decode = FALSE)` to inspect the stored
+codes and compare the default result with the decoded values in Python.
+
+Check the calendar before matching measurements by date. In a 360-day
+model year, 30 February follows 29 February. rzarr returns character
+labels for model dates and xarray uses objects from the Python package
+cftime. Both preserve the model date even when no Gregorian date exists.
 
 In xarray you can align datasets by coordinate labels and use Dask for
 deferred computation. rzarr supports delayed arithmetic in blocks and

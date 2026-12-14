@@ -7,6 +7,7 @@ articles:
   articles/four-dimensions: four-dimensions.html
   heatwave3: heatwave3.html
   netcdf: netcdf.html
+  ostia: ostia.html
   performance: performance.html
   polygons: polygons.html
   r-and-python: r-and-python.html
@@ -19,7 +20,7 @@ articles:
   wind-and-waves: wind-and-waves.html
   articles/working-memory: working-memory.html
   xarray: xarray.html
-last_built: 2026-12-12T11:08Z
+last_built: 2026-12-14T04:40Z
 urls:
   reference: https://ajsmit.github.io/rzarr-pages/reference
   article: https://ajsmit.github.io/rzarr-pages/articles

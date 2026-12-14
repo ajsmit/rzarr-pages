@@ -11,7 +11,8 @@ zarr_quantile(
   along = "time",
   probs = 0.5,
   na.rm = TRUE,
-  block_cells = block_limit()
+  block_cells = NULL,
+  workers = getOption("rzarr.workers", 1L)
 )
 
 zarr_idxmax(x, along = "time", na.rm = TRUE, block_cells = block_limit())
@@ -43,6 +44,13 @@ zarr_idxmin(x, along = "time", na.rm = TRUE, block_cells = block_limit())
   Target number of input measurements per block. At least one full
   series must fit. The output must fit in R.
 
+- workers:
+
+  Maximum threads for independent quantiles within a block. Supplying
+  `workers` also limits concurrent reads. Otherwise the usual
+  [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
+  settings apply. Reading and calculation take place in succession.
+
 ## Value
 
 A labelled variable. Quantiles have a leading probability dimension. The
@@ -54,6 +62,12 @@ Quantiles follow
 [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) type 7. If
 an extreme occurs more than once, its first coordinate in selection
 order is returned. Calendar coordinates retain their date or time class.
+Use
+[`zarr_explain()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+with `statistic = "quantile"` to inspect the block sizes for a stored
+field.
+[`zarr_climatology()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+calculates separate percentiles for each month, day or season.
 
 ## See also
 

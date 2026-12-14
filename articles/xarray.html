@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -291,11 +293,25 @@ descending latitude. In xarray, a label slice follows the order of the
 coordinate vector. For <code>waves.nc</code>, use
 <code>slice(-32, -33)</code> for latitude.</p>
 <p>Format 2 stores dimension names in <code>_ARRAY_DIMENSIONS</code>. A
-format 2 fill value may mask valid zeros. Use a null fill for a fully
-populated coordinate vector with valid zeros. Format 3 uses native
-dimension names and distinguishes the storage fill from the scientific
-missing-value attribute <code>_FillValue</code>. Compare both the codes
-and the decoded values when moving data between formats.</p>
+format 2 fill value may mask valid zeros. For a fully populated
+coordinate such as depth, pass <code>fill_value = NA</code> to
+<code><a href="../reference/zarr_create_array.html">zarr_create_array()</a></code> in format 2 so the surface at 0 m
+remains a valid depth.</p>
+<p>In format 3, <code>fill_value</code> specifies the value of unwritten
+elements. The attribute <code>_FillValue</code> marks missing
+observations. For a wind record in which zero means calm conditions and
+−999 denotes a missing sample, use
+<code>attributes = list("_FillValue" = -999)</code> and
+<code>fill_value = -999</code>. rzarr encodes the floating-point
+attribute for xarray. Use
+<code>zarr_read_variable(p, "wind", decode = FALSE)</code> to inspect
+the stored codes and compare the default result with the decoded values
+in Python.</p>
+<p>Check the calendar before matching measurements by date. In a 360-day
+model year, 30 February follows 29 February. rzarr returns character
+labels for model dates and xarray uses objects from the Python package
+cftime. Both preserve the model date even when no Gregorian date
+exists.</p>
 <p>In xarray you can align datasets by coordinate labels and use Dask
 for deferred computation. rzarr supports delayed arithmetic in blocks
 and requires matching coordinates when combining variables in one table.

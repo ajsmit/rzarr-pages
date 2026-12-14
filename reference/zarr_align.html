@@ -11,7 +11,7 @@ fields to shared labels with zarr_align()."><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,8 @@ fields to shared labels with zarr_align()."><meta property="og:image" content="h
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -75,8 +77,10 @@ fields to shared labels with <code>zarr_align()</code>.</p>
 
 
 <dl><dt id="arg-x-y">x, y<a class="anchor" aria-label="anchor" href="#arg-x-y"></a></dt>
-<dd><p>Two labelled variables such as the results of <code><a href="zarr_lazy.html">zarr_collect()</a></code>
-or <code><a href="zarr_read_variable.html">zarr_read_variable()</a></code>. Both arrays must fit in memory.</p></dd>
+<dd><p>For <code>zarr_align()</code>, supply delayed fields from <code><a href="zarr_lazy.html">zarr_lazy()</a></code>
+or labelled variables from <code><a href="zarr_lazy.html">zarr_collect()</a></code> or <code><a href="zarr_read_variable.html">zarr_read_variable()</a></code>.
+You can combine the two types. <code>zarr_transpose()</code> requires a labelled
+variable in memory.</p></dd>
 
 
 <dt id="arg-dimensions">dimensions<a class="anchor" aria-label="anchor" href="#arg-dimensions"></a></dt>
@@ -93,8 +97,10 @@ in the desired order. The default reverses the dimension order.</p></dd>
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>zarr_transpose()</code> returns a labelled variable in the requested
 order. <code>zarr_align()</code> returns a list named <code>x</code> and <code>y</code>. Shared axes
-follow the order and labels of <code>x</code>. Additional dimensions of <code>y</code>
-follow the shared axes. Arithmetic returns one labelled variable.</p>
+use the label order of <code>x</code>. A delayed field keeps its stored dimension
+order. Arithmetic matches dimensions by name. For a variable <code>y</code> in
+memory the shared dimensions come first, in the order of <code>x</code>.
+Arithmetic involving a delayed field returns a delayed expression.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -173,6 +179,10 @@ the result before interpreting derived quantities.</p>
 <span class="r-in"><span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="fu"><a href="zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"wind"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">key</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="zarr_dataset.html">zarr_dataset</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></span>
 <span class="r-in"><span>  <span class="va">wind</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_read_variable.html">zarr_read_variable</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">speed</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_lazy.html">zarr_lazy</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">feb</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_dataset.html">zarr_sel</a></span><span class="op">(</span><span class="va">speed</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2020-02-15"</span>, <span class="st">"2020-02-29"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="va">common</span> <span class="op">&lt;-</span> <span class="fu">zarr_align</span><span class="op">(</span><span class="va">speed</span>, <span class="va">feb</span>, join <span class="op">=</span> <span class="st">"inner"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu"><a href="zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">common</span><span class="op">$</span><span class="va">x</span>, along <span class="op">=</span> <span class="st">"time"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">typical</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_reduce.html">zarr_reduce</a></span><span class="op">(</span><span class="va">p</span>, <span class="va">key</span>, <span class="st">"time"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">departure</span> <span class="op">&lt;-</span> <span class="va">wind</span> <span class="op">-</span> <span class="fu">zarr_transpose</span><span class="op">(</span><span class="va">typical</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">departure</span><span class="op">)</span><span class="op">)</span></span></span>

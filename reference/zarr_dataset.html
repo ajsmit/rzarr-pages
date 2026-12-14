@@ -11,7 +11,7 @@ you collect, summarise or save a field."><meta property="og:image" content="http
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,8 @@ you collect, summarise or save a field."><meta property="og:image" content="http
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -128,6 +130,12 @@ Empty selections and repeated positions produce an error.</p>
 <p>Use ISO dates and UTC times. For a whole day of subdaily measurements
 give the time of the last sample as the upper bound. Character labels
 for model calendars support ranges and exact matches.
+The same method applies to every axis in one call. To keep a date
+interval at the nearest site, select the interval first, then use
+<code>method = "nearest"</code> on the spatial coordinates. Otherwise two
+dates select two samples. When selecting several axes together,
+a message identifies a pair of non-adjacent nearest time samples.
+Check the result with <code><a href="zarr_overview.html">zarr_overview()</a></code>.
 Nearest matches treat axes separately, in their original units.
 For distances on a sphere use <code><a href="zarr_remap.html">zarr_remap()</a></code>.</p>
     </div>
@@ -190,7 +198,21 @@ For distances on a sphere use <code><a href="zarr_remap.html">zarr_remap()</a></
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="zarr_available.html">zarr_available</a></span><span class="op">(</span>netcdf <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_example.html">zarr_example</a></span><span class="op">(</span>example <span class="op">=</span> <span class="st">"ostia"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">sst</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_lazy.html">zarr_lazy</a></span><span class="op">(</span><span class="va">p</span>, <span class="st">"sea_surface_temperature"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">week</span> <span class="op">&lt;-</span> <span class="fu">zarr_sel</span><span class="op">(</span><span class="va">sst</span>, time <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"2019-11-01"</span>, <span class="st">"2019-11-07"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">site</span> <span class="op">&lt;-</span> <span class="fu">zarr_sel</span><span class="op">(</span><span class="va">week</span>, lat <span class="op">=</span> <span class="op">-</span><span class="fl">17.1</span>, lon <span class="op">=</span> <span class="fl">11.4</span>, method <span class="op">=</span> <span class="st">"nearest"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="zarr_overview.html">zarr_overview</a></span><span class="op">(</span><span class="va">site</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  variable          units axis length             first</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 sea_surface_temperature degree_Celsius time      7        2019-11-01</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 sea_surface_temperature degree_Celsius  lat      1 -17.0750007629395</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 sea_surface_temperature degree_Celsius  lon      1            11.375</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                last</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1        2019-11-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 -17.0750007629395</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3            11.375</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/unlink.html" class="external-link">unlink</a></span><span class="op">(</span><span class="va">p</span>, recursive <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="zarr_available.html">zarr_available</a></span><span class="op">(</span>netcdf <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="fu"><a href="zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"waves"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">sea</span> <span class="op">&lt;-</span> <span class="fu">zarr_dataset</span><span class="op">(</span><span class="va">p</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wave_height"</span>, <span class="st">"swell_height"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span>  <span class="va">site</span> <span class="op">&lt;-</span> <span class="fu">zarr_sel</span><span class="op">(</span><span class="va">sea</span>, lat <span class="op">=</span> <span class="op">-</span><span class="fl">32</span>, lon <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span></span>

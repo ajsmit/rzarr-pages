@@ -11,7 +11,7 @@ the original time, depth and other non-spatial axes."><meta property="og:image" 
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -26,6 +26,8 @@ the original time, depth and other non-spatial axes."><meta property="og:image" 
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -67,7 +69,7 @@ the original time, depth and other non-spatial axes.</p>
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">zarr_region_weights</span><span class="op">(</span><span class="va">x</span>, <span class="va">regions</span>, id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu">zarr_zonal</span><span class="op">(</span><span class="va">x</span>, <span class="va">regions</span>, id <span class="op">=</span> <span class="cn">NULL</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">zarr_zonal</span><span class="op">(</span><span class="va">x</span>, <span class="va">regions</span>, id <span class="op">=</span> <span class="cn">NULL</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, by <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -90,12 +92,22 @@ the original time, depth and other non-spatial axes.</p>
 <dt id="arg-na-rm">na.rm<a class="anchor" aria-label="anchor" href="#arg-na-rm"></a></dt>
 <dd><p>Omit missing measurements and adjust the denominator.</p></dd>
 
+
+<dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
+<dd><p>Leave as <code>NULL</code> for one regional mean per date and depth.
+Use <code>"season"</code>, <code>"month"</code> or a <code><a href="zarr_seasons.html">zarr_seasons()</a></code> definition to average
+regional means over the selected years. Each valid time has equal
+weight. Select complete seasons first to avoid partial years.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p><code>zarr_region_weights()</code> returns cell areas in square kilometres
 and grid coordinates. <code>zarr_zonal()</code> returns a data frame with mean,
-valid area and fraction of the region within the grid with valid data.</p>
+valid area and fraction of the region within the grid with valid data.
+For grouped results, <code>area_km2</code> and <code>coverage</code> are averages over
+all selected times, including times with no valid area. <code>valid</code>
+counts available regional means out of <code>observations</code> selected times.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -105,6 +117,12 @@ Split regions at the antimeridian. Cell edges are halfway between
 adjacent centres. Intersection areas use EPSG:6933. Only cells within
 each bounding rectangle are candidates. Retain a margin of cells
 when selecting a grid before constructing weights.</p>
+<p>On a stored Zarr field with dimensions time, lat and lon, regions
+share input blocks. The memory allowance in <code>options(rzarr.memory)</code>
+applies to working buffers. Keep space for polygon weights, the
+regional series and R itself. Other fields use one pass per region.
+With <code>na.rm = FALSE</code>, a missing measurement in a cell with positive
+area makes the regional mean and its group mean missing.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

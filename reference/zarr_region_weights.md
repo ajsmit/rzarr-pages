@@ -9,7 +9,7 @@ original time, depth and other non-spatial axes.
 ``` r
 zarr_region_weights(x, regions, id = NULL)
 
-zarr_zonal(x, regions, id = NULL, na.rm = TRUE)
+zarr_zonal(x, regions, id = NULL, na.rm = TRUE, by = NULL)
 ```
 
 ## Arguments
@@ -31,11 +31,23 @@ zarr_zonal(x, regions, id = NULL, na.rm = TRUE)
 
   Omit missing measurements and adjust the denominator.
 
+- by:
+
+  Leave as `NULL` for one regional mean per date and depth. Use
+  `"season"`, `"month"` or a
+  [`zarr_seasons()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  definition to average regional means over the selected years. Each
+  valid time has equal weight. Select complete seasons first to avoid
+  partial years.
+
 ## Value
 
 `zarr_region_weights()` returns cell areas in square kilometres and grid
 coordinates. `zarr_zonal()` returns a data frame with mean, valid area
-and fraction of the region within the grid with valid data.
+and fraction of the region within the grid with valid data. For grouped
+results, `area_km2` and `coverage` are averages over all selected times,
+including times with no valid area. `valid` counts available regional
+means out of `observations` selected times.
 
 ## Details
 
@@ -45,6 +57,13 @@ at the antimeridian. Cell edges are halfway between adjacent centres.
 Intersection areas use EPSG:6933. Only cells within each bounding
 rectangle are candidates. Retain a margin of cells when selecting a grid
 before constructing weights.
+
+On a stored Zarr field with dimensions time, lat and lon, regions share
+input blocks. The memory allowance in `options(rzarr.memory)` applies to
+working buffers. Keep space for polygon weights, the regional series and
+R itself. Other fields use one pass per region. With `na.rm = FALSE`, a
+missing measurement in a cell with positive area makes the regional mean
+and its group mean missing.
 
 ## See also
 

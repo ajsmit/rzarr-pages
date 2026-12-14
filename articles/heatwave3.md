@@ -1,44 +1,56 @@
 # From a daily Zarr cube to heatwave3
 
-Use
+Which marine heatwaves affected a coastal site in 2021? We need the
+preceding decades of observations to estimate the usual temperature for
+each day of the year. rzarr reads these histories from Zarr in spatial
+blocks. The optional heatwave3 package calculates the climatology and
+identifies the events, including cold spells.
+
+For a table of events use
 [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
-for a table of events directly from daily Zarr temperatures. The
-heatwave3 package provides two additional workflows. To estimate a
-climatology and report complete events, pass the temperature record and
-baseline dates to
+with a heatwave3 build that exports `detect_array3()`. For a reusable
+NetCDF climatology and daily fields use
 [`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md).
-For daily classification with an existing climatology, read a spatial
-subset into memory and pass the aligned arrays to
-`detect_event_array3()`.
+The file route also works with heatwave3 1.6.5. All general array
+operations in rzarr work without heatwave3.
 
 \
 [`library`](https://rdrr.io/r/base/library.html)`(`[`rzarr`](https://ajsmit.github.io/rzarr-pages/)`)`\
 `ready`` ``<-`` `[`zarr_available`](https://ajsmit.github.io/rzarr-pages/reference/zarr_available.md)`(``netcdf ``=`` ``TRUE``)`\
 `hw`` ``<-`` `[`requireNamespace`](https://rdrr.io/r/base/ns-load.html)`(``"heatwave3"``, quietly ``=`` ``TRUE``)`\
+`direct`` ``<-`` ``hw`` ``&&`` ``"detect_array3"`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`getNamespaceExports`](https://rdrr.io/r/base/ns-reflect.html)`(``"heatwave3"``)`\
 `arrays`` ``<-`` ``hw`` ``&&`` ``"detect_event_array3"`` `[`%in%`](https://rdrr.io/r/base/match.html)` `[`getNamespaceExports`](https://rdrr.io/r/base/ns-reflect.html)`(``"heatwave3"``)`\
 `store`` ``<-`` `[`zarr_from_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)`(`[`zarr_example_netcdf`](https://ajsmit.github.io/rzarr-pages/reference/zarr_example_netcdf.md)`(``"sst-series"``)``, `[`tempfile`](https://rdrr.io/r/base/tempfile.html)`(``)``)`\
 [`range`](https://rdrr.io/r/base/range.html)`(`[`zarr_coords`](https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.md)`(``store``, ``"sea_surface_temperature"``)``$``time``)`
 
     ## [1] "1991-01-01" "2021-12-31"
 
-## Obtain an event table directly
+## Obtain the event table in memory
+
+Keep all reference years during detection. Filtering the table
+afterwards retains events that began in December and continued into
+January. Both entry points below use the same heatwave3 calculation.
+Neither requires an intermediate NetCDF file.
 
 \
-`events`` ``<-`` `[`zarr_heatwaves`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)`(``store``, `[`c`](https://rdrr.io/r/base/c.html)`(``"1991-01-01"``, ``"2020-12-31"``)``)`\
-[`head`](https://rdrr.io/r/utils/head.html)`(``events``[``, `[`c`](https://rdrr.io/r/base/c.html)`(``"date_start"``, ``"date_peak"``, ``"duration"``, ``"intensity_max"``)``]``)`
+`period`` ``<-`` `[`c`](https://rdrr.io/r/base/c.html)`(``"1991-01-01"``, ``"2020-12-31"``)`\
+`events`` ``<-`` `[`zarr_heatwaves`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)`(``store``, ``period``, workers ``=`` ``2``)`\
+[`subset`](https://rdrr.io/r/base/subset.html)`(``events``, ``date_end`` ``>=`` `[`as.Date`](https://rdrr.io/r/base/as.Date.html)`(``"2021-01-01"``)``,`\
+`       select ``=`` `[`c`](https://rdrr.io/r/base/c.html)`(``date_start``, ``date_peak``, ``duration``, ``intensity_max``)``)`
 
-    ##   date_start  date_peak duration intensity_max
-    ## 1 1991-04-28 1991-04-29        5        1.8348
-    ## 2 1992-01-31 1992-02-14       18        3.7650
-    ## 3 1992-02-22 1992-02-24        8        3.2153
-    ## 4 1992-03-16 1992-03-17        5        2.0973
-    ## 5 1992-03-31 1992-04-08       24        2.6169
-    ## 6 1992-12-15 1992-12-18        6        2.2373
+    ##    date_start  date_peak duration intensity_max
+    ## 72 2021-02-14 2021-02-19       11        3.3250
+    ## 73 2021-04-12 2021-04-19       23        2.6157
+    ## 74 2021-06-13 2021-06-16        6        2.0741
+    ## 75 2021-10-12 2021-10-15        7        2.4859
+    ## 76 2021-10-22 2021-10-30       24        1.7964
 
-The compiled single-cell calculations are adapted from heatwave3 1.6.4
-under the MIT licence. The field analysis guide compares heatwaves and
-cold spells. For additional settings or daily files, use the file
-interface below.
+If you work primarily in heatwave3, a version with `detect_zarr3()` can
+read the same store through rzarr.
+
+\
+`from_heatwave3`` ``<-`` ``heatwave3``::`[`detect_zarr3`](https://robwschlegel.github.io/heatwave3/reference/detect_zarr3.html)`(``store``, ``period``, n_threads ``=`` ``2``)`\
+[`stopifnot`](https://rdrr.io/r/base/stopifnot.html)`(`[`identical`](https://rdrr.io/r/base/identical.html)`(``events``, ``from_heatwave3``)``)`
 
 ## Calculate a climatology and detect events
 
@@ -181,28 +193,15 @@ for each spatial tile. Independent calls on successive time blocks can
 split or truncate an event. The file-based workflow delegates all event
 definitions and output conventions to the installed heatwave3 version.
 
-## Suggested changes to heatwave3
+## Reproduce an analysis
 
-**Accept a spatial tile directly in the full detector.** The daily array
-interface already accepts time-first arrays. A corresponding
-full-analysis function could accept a temperature array, dates,
-longitude, latitude and baseline dates, then call the existing
-climatology and event routines. rzarr could read each tile from Zarr and
-pass the values to heatwave3. This would remove the temporary NetCDF
-input and allow full event metrics to use the same method as file-based
-detection.
+Record the installed heatwave3 version with the reference dates and the
+detection settings. When comparing daily results, check the dates,
+spatial coordinates and their order before comparing thresholds. A
+reversed latitude axis can leave the array dimensions unchanged.
 
-**Match climatology to dates and grid coordinates in one public
-function.** The current daily array interface requires seasonal means
-and thresholds that have already been matched to each day. A heatwave3
-helper could apply the package’s leap-day convention and check both
-spatial axes before returning the aligned arrays. Equal array dimensions
-alone cannot detect a reversed latitude axis.
+\
+[`sapply`](https://rdrr.io/r/base/lapply.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"rzarr"``, ``"heatwave3"``)``, ``function``(``pkg``)`` `[`as.character`](https://rdrr.io/r/base/character.html)`(`[`packageVersion`](https://rdrr.io/r/utils/packageDescription.html)`(``pkg``)``)``)`
 
-**Test both input routes against the same encoded temperatures.**
-Include a leap day, a missing coastal cell, descending latitude and an
-event spanning two storage chunks. Compare event dates and categories
-exactly. Check seasonal means, thresholds and intensities at the
-detector’s configured precision. Record the detector version beside the
-results so users can distinguish changes in event definitions from
-differences in storage format.
+    ##        rzarr    heatwave3 
+    ##      "3.1.2" "1.6.5.9000"

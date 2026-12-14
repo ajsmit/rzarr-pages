@@ -15,8 +15,11 @@ zarr_rechunk(store, name, destination, chunks, block_cells = block_limit())
 
 - store:
 
-  Local directory containing a Zarr store. When creating a store, choose
-  a new path in an existing parent directory.
+  Local store or, for `zarr_rechunk()`, a stored numeric field from
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  or
+  [`zarr_dataset()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_dataset.md).
+  Omit `name` for a field.
 
 - destination:
 
@@ -38,7 +41,8 @@ zarr_rechunk(store, name, destination, chunks, block_cells = block_limit())
 
 The destination path, invisibly. Use an empty name with
 [`zarr_read()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read.md)
-for a standalone array.
+for a standalone array. Supplying a delayed field returns a delayed
+field on the new store.
 
 ## Details
 
@@ -47,7 +51,14 @@ omits rzarr locks and recovery files and refuses symbolic links.
 `zarr_rechunk()` copies one unsharded array in blocks. It keeps the
 original encoding, including compressors and fill values. An array
 copied alone retains dimension names. To retain separate coordinate
-arrays, copy the parent group with `zarr_copy()`.
+arrays, pass a delayed field and specify `destination` by name. The new
+group contains the selected measurement and its dimension coordinates.
+Group attributes and unrelated variables are omitted. The field method
+verifies the coordinates, metadata and stored values before publishing
+the copy. Use
+[`zarr_compare_layouts()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_compare_layouts.md)
+to measure whether a different chunk shape saves time for a repeated
+calculation.
 
 ## See also
 

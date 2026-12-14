@@ -1,6 +1,6 @@
 # rzarr
 
-R package · Version 3.1.0
+R package · Version 3.1.2
 
 ## Work with scientific arrays in R
 
@@ -9,29 +9,47 @@ calculate those counts in R while most of the temperature record stays
 on disk. Select a region by its coordinates and bring just the results
 into memory.
 
-[Compare rzarr and xarray](https://ajsmit.github.io/rzarr-pages/compare/) · [Why use
+[Why use
 rzarr?](https://ajsmit.github.io/rzarr-pages/articles/terminology.md)
-[Compare waves and
-swell](https://ajsmit.github.io/rzarr-pages/articles/rzarr.md) [Browse
+[Compare rzarr and
+xarray](https://ajsmit.github.io/rzarr-pages/compare/) [Analyse daily
+temperatures](https://ajsmit.github.io/rzarr-pages/articles/ostia.md)
+[Browse
 functions](https://ajsmit.github.io/rzarr-pages/reference/index.md)
+[rzarr + heatwave3
+tracker](https://ajsmit.github.io/rzarr-pages/tracker.md)
 
-[rzarr + heatwave3 tracker](https://ajsmit.github.io/rzarr-pages/tracker.html)
-
-Scientists can express an analysis in straightforward R while compiled
-code manages computation and memory. [Compare elapsed time and peak
+[What changed in
+3.1.2?](https://ajsmit.github.io/rzarr-pages/news/index.md) Start with
+the [OSTIA
+guide](https://ajsmit.github.io/rzarr-pages/articles/ostia.md) to select
+a week at one coastal site, estimate memory use and map the number of
+warm days across the region. The example works offline. [Compare elapsed
+time and peak
 memory](https://ajsmit.github.io/rzarr-pages/articles/field-analysis.md)
 for R and Python calculations on daily ocean temperatures.
 
 [See how two R processes counted warm days under a shared memory
 limit](https://ajsmit.github.io/rzarr-pages/articles/working-memory.md).
 
+Use labelled three- and four-dimensional arrays to analyse gridded
+environmental data. Select a depth range, align variables by date and
+location or calculate regional statistics without loading an entire
+archive. These operations work independently of heatwave3. For marine
+heatwaves and cold spells,
+[`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
+requires a heatwave3 build that exports `detect_array3()`. With earlier
+versions use
+[`zarr_detect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_detect.md)
+for NetCDF output.
+
 ## Choose how much memory to use for reading
 
 A single map may span many stored chunks. By default rzarr reads
 independent chunks concurrently. Use `speed = 0` for one reader or
 `speed = 0.5` for an intermediate setting. Control the maximum number
-with `workers`. The same choice applies to independent temperature
-histories in
+with `workers`. The same controls limit how many temperature histories
+heatwave3 analyses concurrently through
 [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md).
 
 \
@@ -156,14 +174,14 @@ R.
 ## Installation
 
 The website provides the documentation and example files. The package
-source is in a private repository. If you have the source archive,
-install GDAL 3.11 or later with the Zarr driver and development headers.
-Sharded arrays require GDAL 3.13 or later. Install the R dependencies
-and use the local source archive from the maintainer.
+source is in a private repository. With repository access, download
+`rzarr_3.1.2.tar.gz` from the GitHub release. Install GDAL 3.11 or later
+with the Zarr driver and development headers. Sharded arrays require
+GDAL 3.13 or later. Run the following commands from the download folder.
 
 \
 [`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(`[`c`](https://rdrr.io/r/base/c.html)`(``"Rcpp"``, ``"jsonlite"``, ``"filelock"``, ``"ncdf4"``)``)`\
-[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_3.1.0.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
+[`install.packages`](https://rdrr.io/r/utils/install.packages.html)`(``"rzarr_3.1.2.tar.gz"``, repos ``=`` ``NULL``, type ``=`` ``"source"``)`
 
 Run `zarr_backend(netcdf = TRUE)` to check your GDAL installation and
 the available compression libraries. The first tutorial uses the bundled

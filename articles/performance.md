@@ -80,11 +80,12 @@ ten chunks and the workspace can accommodate ten readers.
 For a session, set
 `options(rzarr.speed = 0.5, rzarr.memory = "128 MiB")`. An explicit
 argument applies to one call. A single chunk needs only one reader. For
-a large single chunk containing several complete histories,
+a large single chunk containing several complete histories, heatwave3
+can analyse different cells concurrently after
 [`zarr_heatwaves()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_heatwaves.md)
-can still analyse different cells concurrently after the read. The
-memory allowance guides the choice of workers. The final array or event
-table must fit in memory alongside the working buffers.
+reads the block. The memory allowance guides the choice of workers. The
+final array or event table must fit in memory alongside the working
+buffers.
 
 The historical measurements below predate this control. Repeating the
 examples with another version, processor or file layout may change the

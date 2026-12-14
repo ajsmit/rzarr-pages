@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -47,6 +47,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -84,7 +86,7 @@
 </div>
 <div class="welcome">
 <p class="eyebrow">
-R package · Version 3.1.0
+R package · Version 3.1.2
 </p>
 <h2>
 Work with scientific arrays in R
@@ -92,15 +94,15 @@ Work with scientific arrays in R
 <p>
 A map of warm days needs one count per location. With rzarr you can calculate those counts in R while most of the temperature record stays on disk. Select a region by its coordinates and bring just the results into memory.
 </p>
-<p><a class="btn btn-primary" href="articles/terminology.html">Why use rzarr?</a> <a class="btn btn-outline-primary" href="compare/">Compare rzarr and xarray</a> <a class="btn btn-outline-primary" href="articles/rzarr.html">Compare waves and swell</a> <a class="btn btn-outline-primary" href="reference/index.html">Browse functions</a>
-<a class="btn btn-outline-primary" href="tracker.html">rzarr + heatwave3 tracker</a></p>
+<p><a class="btn btn-primary" href="articles/terminology.html">Why use rzarr?</a> <a class="btn btn-outline-primary" href="compare/">Compare rzarr and xarray</a> <a class="btn btn-outline-primary" href="articles/ostia.html">Analyse daily temperatures</a> <a class="btn btn-outline-primary" href="reference/index.html">Browse functions</a> <a class="btn btn-outline-primary" href="tracker.html">rzarr + heatwave3 tracker</a></p>
 </div>
-<p>Scientists can express an analysis in straightforward R while compiled code manages computation and memory. <a href="articles/field-analysis.html">Compare elapsed time and peak memory</a> for R and Python calculations on daily ocean temperatures.</p>
+<p><a href="news/index.html">What changed in 3.1.2?</a> Start with the <a href="articles/ostia.html">OSTIA guide</a> to select a week at one coastal site, estimate memory use and map the number of warm days across the region. The example works offline. <a href="articles/field-analysis.html">Compare elapsed time and peak memory</a> for R and Python calculations on daily ocean temperatures.</p>
 <p><a href="articles/working-memory.html">See how two R processes counted warm days under a shared memory limit</a>.</p>
+<p>Use labelled three- and four-dimensional arrays to analyse gridded environmental data. Select a depth range, align variables by date and location or calculate regional statistics without loading an entire archive. These operations work independently of heatwave3. For marine heatwaves and cold spells, <code><a href="reference/zarr_heatwaves.html">zarr_heatwaves()</a></code> requires a heatwave3 build that exports <code>detect_array3()</code>. With earlier versions use <a href="reference/zarr_detect.html"><code>zarr_detect()</code></a> for NetCDF output.</p>
 <div class="section level2">
 <h2 id="choose-how-much-memory-to-use-for-reading">Choose how much memory to use for reading<a class="anchor" aria-label="anchor" href="#choose-how-much-memory-to-use-for-reading"></a>
 </h2>
-<p>A single map may span many stored chunks. By default rzarr reads independent chunks concurrently. Use <code>speed = 0</code> for one reader or <code>speed = 0.5</code> for an intermediate setting. Control the maximum number with <code>workers</code>. The same choice applies to independent temperature histories in <code><a href="reference/zarr_heatwaves.html">zarr_heatwaves()</a></code>.</p>
+<p>A single map may span many stored chunks. By default rzarr reads independent chunks concurrently. Use <code>speed = 0</code> for one reader or <code>speed = 0.5</code> for an intermediate setting. Control the maximum number with <code>workers</code>. The same controls limit how many temperature histories heatwave3 analyses concurrently through <code><a href="reference/zarr_heatwaves.html">zarr_heatwaves()</a></code>.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ajsmit.github.io/rzarr-pages/">rzarr</a></span><span class="op">)</span></span>
 <span><span class="va">store</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/zarr_example.html">zarr_example</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -217,10 +219,10 @@ A map of warm days needs one count per location. With rzarr you can calculate th
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>The website provides the documentation and example files. The package source is in a private repository. If you have the source archive, install GDAL 3.11 or later with the Zarr driver and development headers. Sharded arrays require GDAL 3.13 or later. Install the R dependencies and use the local source archive from the maintainer.</p>
+<p>The website provides the documentation and example files. The package source is in a private repository. With repository access, download <code>rzarr_3.1.2.tar.gz</code> from the GitHub release. Install GDAL 3.11 or later with the Zarr driver and development headers. Sharded arrays require GDAL 3.13 or later. Run the following commands from the download folder.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Rcpp"</span>, <span class="st">"jsonlite"</span>, <span class="st">"filelock"</span>, <span class="st">"ncdf4"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_3.1.0.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"rzarr_3.1.2.tar.gz"</span>, repos <span class="op">=</span> <span class="cn">NULL</span>, type <span class="op">=</span> <span class="st">"source"</span><span class="op">)</span></span></code></pre></div>
 <p>Run <code>zarr_backend(netcdf = TRUE)</code> to check your GDAL installation and the available compression libraries. The first tutorial uses the bundled data and works offline.</p>
 </div>
 </div>

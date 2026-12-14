@@ -16,6 +16,10 @@ runs heatwave3 on a selected region.
 
 ## Details
 
+For a first analysis,
+[`vignette("ostia", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/ostia.md)
+shows how to select dates at one site and map warm days across a region.
+
 A four-dimensional field retains time, depth, latitude and longitude.
 Open NetCDF or Zarr files with
 [`zarr_open_many()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md).
@@ -292,8 +296,3 @@ Useful links:
 Authors:
 
 - Albertus J. Smit <albertus.smit@gmail.com>
-
-Other contributors:
-
-- heatwave3 authors (Single-cell routines in src/heatwave.h) \[copyright
-  holder\]

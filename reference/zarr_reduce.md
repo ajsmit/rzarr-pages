@@ -11,7 +11,7 @@ zarr_reduce(
   store,
   variable,
   along = NULL,
-  statistic = c("mean", "sum", "min", "max", "sd", "count", "summary"),
+  statistic = "mean",
   na.rm = FALSE,
   by = NULL,
   group = "",
@@ -44,9 +44,11 @@ zarr_reduce(
 - statistic:
 
   Arithmetic mean, sum, minimum, maximum, sample standard deviation
-  (`"sd"`) or number of non-missing values (`"count"`). Choose
-  `"summary"` for all six in one pass. The sample standard deviation
-  uses a running mean and squared differences.
+  (`"sd"`) or number of non-missing values (`"count"`). Give distinct
+  names such as `c("count", "sum")` to calculate several statistics in a
+  single pass, or `"summary"` for all six. Weighted calculations accept
+  one statistic at a time. The sample standard deviation uses a running
+  mean and squared differences.
 
 - na.rm:
 
@@ -73,20 +75,29 @@ zarr_reduce(
 - workers:
 
   Maximum number of concurrent threads, from 1 to 64. Each uses a
-  separate GDAL handle and block buffer. Concurrency depends on how many
-  independent blocks occur along the final dimensions. The calculation
-  runs serially when all blocks share output cells. Combined fields use
-  one thread per process. For multiple processes on a shared filesystem,
-  use
+  separate GDAL handle and block buffer. Concurrency depends on the
+  number of independent selected blocks along the final dimensions. With
+  `rzarr.memory` set, native reductions also limit the worker count to
+  allow for results, running statistics and reading whole chunks.
+  Threads can process unequal numbers of blocks. Use
+  [`zarr_explain()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_overview.md)
+  with the same `along` and `statistic` to check the allocation first.
+  The calculation runs serially when all blocks share output cells. A
+  direct
+  [`zarr_anomaly()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  calculation on a stored field can use several threads. Other combined
+  expressions use one thread per process. For multiple processes on a
+  shared filesystem, use
   [`zarr_plan()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md)
   and
   [`zarr_run_tile()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_plan.md).
 
 - report:
 
-  If `TRUE`, print the number of threads used by the reduction. The
-  requested number is an upper bound. A full-array reduction uses one
-  thread because every block contributes to the same output cell.
+  If `TRUE`, print the number of threads used and the bytes allocated
+  for extra counts and running means outside the results. The requested
+  number is an upper bound. A full-array reduction uses one thread
+  because every block contributes to the same output cell.
 
 - weights:
 
@@ -98,10 +109,11 @@ zarr_reduce(
 
 A labelled variable in the original order of the remaining axes. The
 grouped time coordinate contains dates in order of occurrence. If all
-axes are reduced, `$data` is one number. Counts have unit one. For
-`"summary"`, the result is a named list of six labelled variables.
-Select a field with `$mean` or `$sd`. The count excludes missing values
-even when the other results propagate missing data. Use
+axes are reduced, `$data` is one number. Counts have unit one. Several
+statistics return a named list of labelled variables in the requested
+order. With `"summary"` the list contains all six statistics. Select a
+field with `$mean` or `$sd`. The count excludes missing values even when
+the other results propagate missing data. Use
 [`zarr_as_data_frame()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md)
 for a table or
 [`zarr_as_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_as_array.md)
@@ -115,9 +127,13 @@ Each observation contributes equally. A geographic area mean requires
 weights when cells have different areas. Check the number of records in
 each period before comparing monthly totals.
 
-Standard deviations use the sample denominator and require two valid
-values. When all observations are omitted the sum and count are zero.
-Other statistics return a missing value. The last few digits of a
+For a logical comparison such as `sst > 20`, the sum counts days above
+the threshold and the mean gives the fraction of valid days above the
+threshold when `na.rm = TRUE` and the input is daily. Request
+`c("sum", "count")` to retain the number of observations. Standard
+deviations use the sample denominator and require two valid values. When
+all observations are omitted the sum and count are zero. Other
+statistics return a missing value. The last few digits of a
 floating-point sum may depend on the chunk order.
 
 ## See also
@@ -347,6 +363,11 @@ if (zarr_available(netcdf = TRUE)) {
   p <- zarr_from_netcdf(zarr_example_netcdf("waves"), tempfile())
   peak <- zarr_reduce(p, "wave_height", "time", "max")
   as.data.frame(peak)
+  waves <- zarr_lazy(p, "wave_height")
+  days <- zarr_reduce(waves > 3, along = "time",
+                      statistic = c("count", "sum"), na.rm = TRUE)
+  days$sum$data  # Observations above three metres
+  days$count$data  # All valid observations
   daily <- zarr_reduce(p, "wind_wave_height", "time", by = "day")
   head(as.data.frame(daily))
   unlink(p, recursive = TRUE)

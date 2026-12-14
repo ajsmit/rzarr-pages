@@ -26,7 +26,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,8 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides">
 <li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -402,6 +404,9 @@ complete daily record for the OSTIA grid cell centred at 33.025 degrees
 south and 16.975 degrees east. The reference period is 1991 to 2020. We
 retain events throughout 1991 to 2021, including the reference
 period.</p>
+<p>The following analysis requires heatwave3 with
+<code>detect_array3()</code>. rzarr reads the daily series and heatwave3
+estimates the seasonal threshold and identifies the events.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/zarr_from_netcdf.html">zarr_from_netcdf</a></span><span class="op">(</span><span class="fu"><a href="../reference/zarr_example_netcdf.html">zarr_example_netcdf</a></span><span class="op">(</span><span class="st">"sst-series"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">period</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"1991-01-01"</span>, <span class="st">"2020-12-31"</span><span class="op">)</span></span>
@@ -486,10 +491,11 @@ the magnitude of cooling.
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></code></pre></div>
 <p>The longest heatwave began on 2020-05-16 and lasted 63 days. The
-highest peak occurred on 1992-02-14. Magnitude and duration describe
-different aspects of exposure. The record includes 76 heatwaves and 73
-cold spells. Events that cross New Year remain intact because the
-calculation uses the full record.</p>
+highest peak occurred on 1992-02-14. The record includes 76 heatwaves
+and 73 cold spells.</p>
+<p>Magnitude and duration describe different aspects of exposure. Events
+that cross New Year remain intact because heatwave3 uses the full
+record.</p>
 <div class="section level3">
 <h3 id="direct-event-detection-in-1-6-0">Direct event detection in 1.6.0<a class="anchor" aria-label="anchor" href="#direct-event-detection-in-1-6-0"></a>
 </h3>
@@ -497,8 +503,10 @@ calculation uses the full record.</p>
 cells of the benchmark region over all 11,323 days. Both R runs computed
 the climatology and detected events with categories. The previous
 approach exported a temporary NetCDF input, ran heatwave3 1.6.4 and read
-event dates from the output file. The new approach returned a table
-directly from Zarr using the adapted heatwave3 routines.</p>
+event dates from the output file. Version 1.6.0 returned a table
+directly from Zarr using an adapted copy of the heatwave3 routines.
+These historical timings predate the call to the installed heatwave3
+package.</p>
 <table class="table">
 <caption>Median elapsed time (ms) and peak resident memory
 (MiB).</caption>

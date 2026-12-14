@@ -71,7 +71,11 @@ zarr_create_array(
   logicals and an empty string for text. Use `NaN` for missing
   floating-point values. In format 2, use `NA` to write a null fill
   value for a fully populated numeric array. This preserves valid zeros
-  in coordinates when an application masks the format 2 fill code.
+  in coordinates when an application masks the format 2 fill code. In
+  format 3, set the attribute `_FillValue` to mark a missing
+  observation. For a floating-point array, supply a number or `NaN`.
+  rzarr encodes the attribute for xarray and retains the separate
+  storage fill value.
 
 - compression:
 

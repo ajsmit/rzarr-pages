@@ -1,6 +1,6 @@
 # Estimate a field on another longitude and latitude grid
 
-Use `zarr_regrid()` for a labelled variable in memory. Use
+Use `zarr_regrid()` for a labelled variable or delayed field. Use
 `zarr_regrid_store()` to process a long archive in blocks and save a new
 Zarr store. Both use the same weights on each map.
 
@@ -36,8 +36,10 @@ zarr_regrid_store(
 
 - x:
 
-  A decoded numeric variable from
-  [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md).
+  A labelled numeric variable in memory or a delayed field from
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  or
+  [`zarr_open_many()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md).
 
 - lon, lat:
 
@@ -93,7 +95,7 @@ zarr_regrid_store(
 
 ## Value
 
-`zarr_regrid()` returns a labelled variable as in
+`zarr_regrid()` returns a labelled variable or delayed field as in
 [`zarr_interpolate()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_interpolate.md).
 `zarr_regrid_store()` returns the new path invisibly. The store contains
 double precision decoded measurements and coordinate arrays. Other
@@ -114,9 +116,10 @@ Use area means for quantities such as temperature averaged over a cell.
 For cell totals, convert to a quantity per unit area first. For
 projected or curvilinear grids use
 [`zarr_remap()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_remap.md).
-For direct NetCDF input, import with
-[`zarr_from_netcdf()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_from_netcdf.md)
-first.
+For NetCDF input, use a field from
+[`zarr_open_many()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_open_many.md).
+Delayed fields require distinct targets. For area means, cell boundaries
+are calculated on the full target grid before any later selection.
 
 ## See also
 

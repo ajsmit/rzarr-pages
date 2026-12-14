@@ -1,14 +1,20 @@
 # Unpack the example temperature store
 
-Extract an independent, writable copy of the simulated daily grid. The
-archive is bundled with the package and can be used offline. A new call
-with the default path creates another copy for a separate analysis.
+Extract a writable copy of a daily temperature grid. Both examples work
+offline. The default path gives each analysis a separate copy.
 
 ## Usage
 
 ``` r
-zarr_example(path = tempfile("daily-sst-"))
+zarr_example(path = tempfile("daily-sst-"), example = c("simulated", "ostia"))
 ```
+
+## Source
+
+UK Met Office OSTIA REP v2.0, NASA PO.DAAC
+[doi:10.5067/GHOST-4RM02](https://doi.org/10.5067/GHOST-4RM02) .
+Generated using E.U. Copernicus Marine Service Information
+[doi:10.48670/moi-00168](https://doi.org/10.48670/moi-00168) .
 
 ## Arguments
 
@@ -16,14 +22,20 @@ zarr_example(path = tempfile("daily-sst-"))
 
   New directory for the example. Defaults to a temporary path.
 
+- example:
+
+  Use `"simulated"` for
+  [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md)
+  or `"ostia"` for daily temperatures at the Angola-Benguela front in
+  November 2019.
+
 ## Value
 
 Path to the extracted store. Remove the directory after use.
 
 ## Details
 
-The archive contains a consolidated Zarr format 2 store written with
-xarray. Temperatures from
+Both stores use consolidated Zarr format 2 metadata. Temperatures from
 [sst_grid](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md)
 are packed as 16-bit integers with a scale factor of 0.01 and a fill
 value of -32768. Use
@@ -32,6 +44,12 @@ to obtain packed integers. For Celsius, use
 [`zarr_read_temperature()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_temperature.md).
 [sst_axes](https://ajsmit.github.io/rzarr-pages/reference/sst_grid.md)
 contains the corresponding dates and geographic coordinates.
+
+The OSTIA grid covers 15 to 19 degrees south and 10 to 14 degrees east.
+Each of the 30 maps has 80 rows and 80 columns. Temperatures are stored
+in degrees Celsius. See
+[`vignette("ostia", package = "rzarr")`](https://ajsmit.github.io/rzarr-pages/articles/ostia.md)
+for the independent checks and instructions for larger selections.
 
 ## See also
 

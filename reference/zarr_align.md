@@ -16,11 +16,14 @@ zarr_align(x, y, join = c("exact", "inner"))
 
 - x, y:
 
-  Two labelled variables such as the results of
+  For `zarr_align()`, supply delayed fields from
+  [`zarr_lazy()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
+  or labelled variables from
   [`zarr_collect()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_lazy.md)
   or
   [`zarr_read_variable()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_read_variable.md).
-  Both arrays must fit in memory.
+  You can combine the two types. `zarr_transpose()` requires a labelled
+  variable in memory.
 
 - dimensions:
 
@@ -35,9 +38,11 @@ zarr_align(x, y, join = c("exact", "inner"))
 ## Value
 
 `zarr_transpose()` returns a labelled variable in the requested order.
-`zarr_align()` returns a list named `x` and `y`. Shared axes follow the
-order and labels of `x`. Additional dimensions of `y` follow the shared
-axes. Arithmetic returns one labelled variable.
+`zarr_align()` returns a list named `x` and `y`. Shared axes use the
+label order of `x`. A delayed field keeps its stored dimension order.
+Arithmetic matches dimensions by name. For a variable `y` in memory the
+shared dimensions come first, in the order of `x`. Arithmetic involving
+a delayed field returns a delayed expression.
 
 ## Details
 
@@ -284,6 +289,10 @@ if (zarr_available(netcdf = TRUE)) {
   p <- zarr_from_netcdf(zarr_example_netcdf("wind"), tempfile())
   key <- names(zarr_dataset(p))[1]
   wind <- zarr_read_variable(p, key)
+  speed <- zarr_lazy(p, key)
+  feb <- zarr_sel(speed, time = c("2020-02-15", "2020-02-29"))
+  common <- zarr_align(speed, feb, join = "inner")
+  zarr_reduce(common$x, along = "time", na.rm = TRUE)
   typical <- zarr_reduce(p, key, "time")
   departure <- wind - zarr_transpose(typical)
   head(as.data.frame(departure))

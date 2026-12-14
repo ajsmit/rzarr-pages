@@ -1,8 +1,9 @@
 # Divide a delayed calculation among independent R processes
 
-Prepare one job on a shared filesystem. Each process writes a separate
-result for its assigned tile. After every tile succeeds, one process
-assembles a Zarr store or combines summary statistics in tile order.
+Prepare one job for a shared filesystem or separate machines. Each
+process writes a separate result for its assigned tile. After every tile
+succeeds, one process assembles a Zarr store or combines summary
+statistics in tile order.
 
 ## Usage
 
@@ -12,14 +13,18 @@ zarr_plan(
   directory,
   axis,
   tiles,
-  action = c("compute", "summary"),
-  na.rm = FALSE,
+  action = c("compute", "summary", "totals", "zonal"),
+  na.rm = identical(action, "zonal"),
   name = x$variable,
   units = x$units,
-  block_cells = block_limit()
+  block_cells = block_limit(),
+  regions = NULL,
+  by = NULL
 )
 
-zarr_run_tile(directory, tile)
+zarr_run_tile(directory, tile, store = NULL, workers = NULL)
+
+zarr_import_tile(directory, source)
 
 zarr_finish(directory, destination = NULL)
 ```
@@ -52,13 +57,16 @@ zarr_finish(directory, destination = NULL)
   Use `"compute"` for a new field or `"summary"` for the six statistics
   returned by
   [`zarr_reduce()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_reduce.md)
-  over the split axis.
+  over the split axis. With `"totals"` each tile returns the valid count
+  and sum. Apply a threshold first to count exceedances. Choose
+  `"zonal"` to divide
+  [`zarr_zonal()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)
+  by time across workers.
 
 - na.rm:
 
-  If `TRUE`, omit missing measurements. Otherwise one missing
-  measurement makes the result missing. Counts always exclude missing
-  data.
+  Omit missing measurements. Defaults to TRUE for zonal calculations and
+  FALSE for other actions. Counts exclude missing data.
 
 - name:
 
@@ -76,9 +84,39 @@ zarr_finish(directory, destination = NULL)
   coordinate vectors must fit in memory. GDAL may decompress a complete
   storage chunk even when a transfer is smaller.
 
+- regions:
+
+  Reusable weights from
+  [`zarr_region_weights()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_region_weights.md)
+  for a zonal calculation on a time, latitude and longitude field.
+
+- by:
+
+  Optional calendar grouping for zonal results. Use `"month"`,
+  `"season"` or a
+  [`zarr_seasons()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_seasons.md)
+  definition.
+
 - tile:
 
   One positive integer from the `tile` column of the plan.
+
+- store:
+
+  Optional local replica of a single Zarr input on a worker. The
+  variable metadata and axis values must match the plan. Verify the
+  input files independently before starting. Absent chunks can represent
+  missing measurements in Zarr.
+
+- workers:
+
+  Maximum threads within one process. The default retains the worker
+  settings for the underlying calculation. For zonal calculations each
+  process uses one thread for the regional means.
+
+- source:
+
+  A completed summary tile directory copied from a worker.
 
 - destination:
 
@@ -90,17 +128,29 @@ zarr_finish(directory, destination = NULL)
 `zarr_plan()` returns a data frame with task numbers and inclusive
 one-based bounds. `zarr_run_tile()` returns the completed path
 invisibly. `zarr_finish()` returns the new store path invisibly for
-`"compute"` or a named list of labelled variables for `"summary"`.
+`"compute"` or a named list of labelled variables for `"summary"` and
+`"totals"`. A zonal job returns a data frame, with groups calculated
+after all dates have been assembled. `zarr_import_tile()` returns the
+local tile path invisibly.
 
 ## Details
 
-All processes need the same package version and absolute input paths.
+Use the same package version on all machines. On separate filesystems,
+copy `plan.rds` to an empty job directory on each worker. Assign
+distinct tile numbers to each machine. Supply `store` to
+`zarr_run_tile()` when the input paths differ. Transfer each completed
+summary directory to a separate staging area and run
+`zarr_import_tile()` on the coordinating machine. The plan and result
+checksums detect accidental changes. Use only trusted files. Computed
+fields and expressions with multiple inputs require a shared filesystem.
 Keep the source data and job files unchanged until completion. A
 selected field is split in selection order. Boundaries follow the
 processing blocks of the primary field. Use one process per tile or
 schedule several tiles in sequence. Each process reads its input
 independently and writes a temporary result before renaming the result
-within the job directory. File locks prevent duplicate writers.
+within the job directory. File locks prevent duplicate writers in the
+same directory. Repeated imports of identical results are safe. Locks on
+separate hosts cannot prevent duplicate computation.
 
 To restart after a failure, run `zarr_run_tile()` again for the same
 numbers. Completed tasks return immediately. Call `zarr_finish()` once

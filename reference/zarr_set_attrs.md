@@ -40,7 +40,9 @@ the full value at that key, including a nested object. Use
 [`I()`](https://rdrr.io/r/base/AsIs.html) for a length-one JSON array.
 Use different names to `attributes` and `remove`. Changing units or
 packing attributes alters how software interprets existing values. The
-stored numbers stay the same.
+stored numbers stay the same. For floating-point arrays in format 3,
+rzarr encodes a numeric `_FillValue` for xarray as in
+[`zarr_create_array()`](https://ajsmit.github.io/rzarr-pages/reference/zarr_create_array.md).
 
 ## See also
 

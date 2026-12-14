@@ -8,6 +8,7 @@
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/heatwave3.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/index.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/netcdf.html</loc></url>
+<url><loc>https://ajsmit.github.io/rzarr-pages/articles/ostia.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/performance.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/polygons.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/articles/r-and-python.html</loc></url>
@@ -37,6 +38,7 @@
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_available.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_backend.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_cell_area.html</loc></url>
+<url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_compare_layouts.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_consolidate.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_coords.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_copy.html</loc></url>
@@ -90,5 +92,6 @@
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_where.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/reference/zarr_write.html</loc></url>
 <url><loc>https://ajsmit.github.io/rzarr-pages/compare/</loc></url>
+<url><loc>https://ajsmit.github.io/rzarr-pages/tracker.html</loc></url>
 </urlset>
 

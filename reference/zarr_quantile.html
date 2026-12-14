@@ -9,7 +9,7 @@ The coordinate of an extreme can identify a date, a depth or a location."><meta 
 
     <a class="navbar-brand me-2" href="../index.html">rzarr</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">3.1.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -24,6 +24,8 @@ The coordinate of an extreme can identify a date, a depth or a location."><meta 
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-guides" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Guides</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-guides"><li><a class="dropdown-item" href="../articles/index.html">All guides</a></li>
     <li><a class="dropdown-item" href="../articles/terminology.html">Why rzarr? Concepts and terminology</a></li>
+    <li><a class="dropdown-item" href="../compare/">Compare rzarr and xarray</a></li>
+    <li><a class="dropdown-item" href="../articles/ostia.html">Reproduce the OSTIA counts</a></li>
     <li><a class="dropdown-item" href="../articles/four-dimensions.html">Four-dimensional benchmarks</a></li>
     <li><a class="dropdown-item" href="../articles/working-memory.html">Memory and distributed calculations</a></li>
     <li><a class="dropdown-item" href="../articles/wind-and-waves.html">Local wind, wind sea and swell</a></li>
@@ -67,7 +69,8 @@ The coordinate of an extreme can identify a date, a depth or a location.</p>
 <span>  along <span class="op">=</span> <span class="st">"time"</span>,</span>
 <span>  probs <span class="op">=</span> <span class="fl">0.5</span>,</span>
 <span>  na.rm <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="op">)</span></span>
+<span>  block_cells <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  workers <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"rzarr.workers"</span>, <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">zarr_idxmax</span><span class="op">(</span><span class="va">x</span>, along <span class="op">=</span> <span class="st">"time"</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span>, block_cells <span class="op">=</span> <span class="fu">block_limit</span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
@@ -100,6 +103,13 @@ values. With <code>FALSE</code>, any missing measurement invalidates the result.
 <dd><p>Target number of input measurements per block.
 At least one full series must fit. The output must fit in R.</p></dd>
 
+
+<dt id="arg-workers">workers<a class="anchor" aria-label="anchor" href="#arg-workers"></a></dt>
+<dd><p>Maximum threads for independent quantiles within a block.
+Supplying <code>workers</code> also limits concurrent reads. Otherwise the
+usual <code><a href="zarr_read.html">zarr_read()</a></code> settings apply.
+Reading and calculation take place in succession.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -110,7 +120,10 @@ dimension. The locations of extrema retain the other axes.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>Quantiles follow <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code> type 7. If an extreme
 occurs more than once, its first coordinate in selection order is
-returned. Calendar coordinates retain their date or time class.</p>
+returned. Calendar coordinates retain their date or time class.
+Use <code><a href="zarr_overview.html">zarr_explain()</a></code> with <code>statistic = "quantile"</code> to inspect the
+block sizes for a stored field. <code><a href="zarr_seasons.html">zarr_climatology()</a></code> calculates
+separate percentiles for each month, day or season.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
