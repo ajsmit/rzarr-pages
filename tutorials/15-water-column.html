@@ -515,7 +515,7 @@ R&gt; 11 Nov    17.6  17.1  16.1  13.4
 R&gt; 12 Dec    18.9  17.8  15.6  13.3</code></pre>
 </div>
 </div>
-<p><code>pivot_wider()</code> from tidyr spreads the four depths into columns, one row per month, which is easier to scan by eye than a long table. The seasonal range is large at 10 m and small at 200 m, because the summer heating of the surface reaches only the upper part of the water column.</p>
+<p><code>pivot_wider()</code> from tidyr spreads the four depths into columns, one row per month, which is easier to scan by eye than a long table. <a href="https://tangledbank.netlify.app/BCB744/intro_r/13-tidy.html">Tidy data</a> explains when to choose wide or long tables. The seasonal range is large at 10 m and small at 200 m, because the summer heating of the surface reaches only the upper part of the water column.</p>
 </section>
 <section id="finding-the-thermocline" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> Finding the thermocline</h1>
@@ -720,6 +720,25 @@ Figure&nbsp;5: Depth of the 12 °C isotherm from GODAS potential temperature in 
 <h1 data-number="9"><span class="header-section-number">9</span> Clean up</h1>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-label="1"></a><span class="fu">unlink</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tables, plots and ocean datasets used in this tutorial are covered further in these Tangled Bank chapters:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/13-tidy.html">Tidy data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/basic_stats/03-visualise.html">Visualising data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/06-graphics.html">Graphics with ggplot2</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/gridded_data_intro.html">Global Earth and ocean data</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="10">

@@ -541,7 +541,7 @@ R&gt; 6 2019-11-06     23.5
 R&gt; 7 2019-11-07     24.1</code></pre>
 </div>
 </div>
-<p><code>group_by()</code> tells dplyr to treat each date separately, and <code>summarise()</code> then returns one row per date. <code>na.rm = TRUE</code> asks <code>mean()</code> to ignore missing values (this box lies offshore, so it has none, but it’s a good habit with satellite data).</p>
+<p><code>group_by()</code> tells dplyr to treat each date separately, and <code>summarise()</code> then returns one row per date. <a href="https://tangledbank.netlify.app/BCB744/intro_r/15-tidiest.html">Tidiest data</a> works through <code>group_by()</code> and <code>summarise()</code> with coastal temperature data. <code>na.rm = TRUE</code> asks <code>mean()</code> to ignore missing values (this box lies offshore, so it has none, but it’s a good habit with satellite data).</p>
 </section>
 </section>
 <section id="read-several-variables-with-zarr_read_dataset" class="level1" data-number="4">
@@ -793,6 +793,26 @@ Figure&nbsp;5: Daily OSTIA sea surface temperature in November 2019 at the grid 
 <p>The station on the front changed the most, with a range of 6.7 °C over the month, compared with 3.7 °C offshore and 3.3 °C at the coast. A front separates two water masses, so a small shift in its position swaps warm water for cool water at a fixed site. A single station on a front therefore records the movement of the front as much as any warming or cooling of the water itself.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-label="1"></a><span class="fu">unlink</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>The table work and plots in this tutorial build on these Tangled Bank chapters:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/13-tidy.html">Tidy data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/14-tidier.html">Tidier data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/15-tidiest.html">Tidiest data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/06-graphics.html">Graphics with ggplot2</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/basic_stats/03-visualise.html">Visualising data</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="8">

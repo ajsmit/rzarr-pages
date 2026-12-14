@@ -355,7 +355,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">library</span>(patchwork)</span>
 <span id="cb1-4"><a href="#cb1-4" aria-label="4"></a><span class="fu">library</span>(rzarr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>sf</strong> (simple features) is the standard R package for points, lines and polygons. We use it here to read a polygon from a shapefile and draw it with ggplot2. <strong>patchwork</strong> places separate ggplot2 figures side by side.</p>
+<p><strong>sf</strong> (simple features) is the standard R package for points, lines and polygons. We use it here to read a polygon from a shapefile and draw it with ggplot2. <strong>patchwork</strong> places separate ggplot2 figures side by side. <a href="https://tangledbank.netlify.app/BCB744/intro_r/11-mapping_rnaturalearth.html">Mapping with Natural Earth</a> introduces sf in more depth.</p>
 <section id="average-over-a-survey-area" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Average over a survey area</h1>
 <p>rzarr includes a polygon outlining part of the shelf off the west coast of South Africa. A <strong>shapefile</strong> is several files with the same name and different extensions (<code>.shp</code>, <code>.shx</code>, <code>.dbf</code> and <code>.prj</code>), and you give R the path to the <code>.shp</code> file. <code>st_read()</code> reads it, and <code>st_transform(4326)</code> converts its coordinates to longitude and latitude in degrees (EPSG code 4326 is the WGS 84 geographic system):</p>
@@ -800,6 +800,26 @@ Figure&nbsp;6: Left: OSTIA sea surface temperature on 15 November 2019 with the 
 <h1 data-number="5"><span class="header-section-number">5</span> Clean up</h1>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-label="1"></a><span class="fu">unlink</span>(<span class="fu">c</span>(sst_store, ostia_store), <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tangled Bank treats polygons, buffers and regridding with sf and dplyr in these chapters:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/11-mapping_rnaturalearth.html">Mapping with Natural Earth</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/buffer_data_extract.html">Extracting gridded data within a buffer</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/regridding.html">Regridding gridded data</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/chl_localisation.html">Spatial localisation, subsetting and aggregation of chlorophyll-<em>a</em> data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/10-mapping_style.html">Mapping with style</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="6">

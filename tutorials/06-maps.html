@@ -351,7 +351,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-4"><a href="#cb1-4" aria-label="4"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-label="5"></a>store <span class="ot">&lt;-</span> <span class="fu">zarr_example</span>(<span class="at">example =</span> <span class="st">"ostia"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p><strong>sf</strong> (simple features) is the standard R package for vector geographic data such as coastlines, country borders and survey polygons. We need it here only to draw the coastline.</p>
+<p><strong>sf</strong> (simple features) is the standard R package for vector geographic data such as coastlines, country borders and survey polygons. We need it here only to draw the coastline. <a href="https://tangledbank.netlify.app/BCB744/intro_r/11-mapping_rnaturalearth.html">Mapping with Natural Earth</a> introduces sf and rnaturalearth for marine maps.</p>
 <section id="read-the-month-into-one-long-table" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> Read the month into one long table</h1>
 <p>The whole example array holds 30 × 80 × 80 = 192,000 temperatures. That’s small enough to read in one request and keep in memory as a table. (For records too large for memory, <a href="./10-delayed.html">Tutorial 10</a> shows how to summarise the store before anything reaches R.)</p>
@@ -422,7 +422,7 @@ Figure&nbsp;2: The layers of the maps in this tutorial, from the bottom of the d
 </section>
 <section id="add-a-coastline" class="level1" data-number="3">
 <h1 data-number="3"><span class="header-section-number">3</span> Add a coastline</h1>
-<p>The OSTIA grid marks land with missing values, which shows the coast only at the resolution of the grid. A coastline from the Natural Earth project draws a smooth land outline instead. The <strong>rnaturalearth</strong> package returns country outlines as an sf object:</p>
+<p>The OSTIA grid marks land with missing values, which shows the coast only at the resolution of the grid. A coastline from the Natural Earth project draws a smooth land outline instead. The <strong>rnaturalearth</strong> package returns country outlines as an sf object (<a href="https://tangledbank.netlify.app/BCB744/intro_r/09-mapping.html">Mapping with ggplot2</a> and <a href="https://tangledbank.netlify.app/BCB744/intro_r/10-mapping_style.html">Mapping with style</a> build a similar coastal map step by step):</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>land <span class="ot">&lt;-</span> rnaturalearth<span class="sc">::</span><span class="fu">ne_countries</span>(<span class="at">scale =</span> <span class="st">"medium"</span>, <span class="at">returnclass =</span> <span class="st">"sf"</span>)</span>
 <span id="cb4-2"><a href="#cb4-2" aria-label="2"></a><span class="fu">class</span>(land)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
@@ -473,7 +473,7 @@ Figure&nbsp;3: OSTIA sea surface temperature on 15 November 2019 with the Natura
 </section>
 <section id="compare-several-days-with-facets" class="level1" data-number="4">
 <h1 data-number="4"><span class="header-section-number">4</span> Compare several days with facets</h1>
-<p>To compare days, keep several dates in the table and let <code>facet_wrap()</code> draw one panel for each:</p>
+<p>To compare days, keep several dates in the table and let <code>facet_wrap()</code> draw one panel for each date (<a href="https://tangledbank.netlify.app/BCB744/intro_r/07-faceting.html">Faceting figures</a> explains facets in more depth):</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a>four_days <span class="ot">&lt;-</span> sst <span class="sc">|&gt;</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-label="2"></a>  <span class="fu">filter</span>(time <span class="sc">%in%</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">"2019-11-01"</span>, <span class="st">"2019-11-10"</span>, <span class="st">"2019-11-20"</span>, <span class="st">"2019-11-30"</span>)))</span>
@@ -628,6 +628,26 @@ Figure&nbsp;6: Weekly mean OSTIA sea surface temperature for 1–28 November 201
 <p>In the first week the 20 °C isotherm crosses the region from west to east near 17.5–18° S, so most of the southern half of the map was cooler than 20 °C. From the second week onwards the isotherm turns and runs north to south a short distance from the coast. Warm water spread south and east, and water cooler than 20 °C was confined to a band against the coast, which is where upwelling keeps the surface cool. The table of warm cells above quantifies that shift, and the share of ocean warmer than 20 °C rose from 62.9% to 85.4% between the first and fourth weeks. One month can’t tell us whether this is a seasonal pattern; <a href="./13-trends.html">Tutorial 13</a> looks at the same boundary over 42 years.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a><span class="fu">unlink</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tangled Bank’s mapping chapters develop the same kind of figure in more detail:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/09-mapping.html">Mapping with ggplot2</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/10-mapping_style.html">Mapping with style</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/11-mapping_rnaturalearth.html">Mapping with Natural Earth</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/07-faceting.html">Faceting figures</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/08-brewing.html">Brewing colours</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="8">

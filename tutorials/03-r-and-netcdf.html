@@ -344,7 +344,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>Most oceanographers meet gridded data first as NetCDF files, and most R users already know vectors, matrices and data frames. Zarr is easier to learn when you can attach each new idea to one of those familiar ones. This tutorial lines the three up side by side. We’ll look at the same kind of temperature grid as an R array, as a NetCDF file and as a Zarr store, move the values from one form to another and confirm that nothing changes on the way.</p>
+<p>Most oceanographers first encounter gridded data as NetCDF files, and most R users already know vectors, matrices and data frames. Zarr is easier to learn when you can attach each new idea to one of those familiar ones. This tutorial lines the three up side by side. We’ll look at the same kind of temperature grid as an R array, as a NetCDF file and as a Zarr store, move the values from one form to another and confirm that nothing changes on the way.</p>
 <p>By the end you’ll know:</p>
 <ul>
 <li>which R object corresponds to a Zarr array, a group and an attribute,</li>
@@ -357,10 +357,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(rzarr)</span>
 <span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">library</span>(ncdf4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>The <strong>ncdf4</strong> package reads and writes NetCDF files from R. rzarr uses it for conversion, so install it with <code>install.packages("ncdf4")</code> if <code>library(ncdf4)</code> gives an error.</p>
+<p>The <strong>ncdf4</strong> package reads and writes NetCDF files from R. <a href="https://tangledbank.netlify.app/vignettes/netCDF_dates.html">Dates from netCDF files</a> uses ncdf4 to decode a NetCDF time axis by hand, a useful comparison with the automatic decoding in rzarr. rzarr uses it for conversion, so install it with <code>install.packages("ncdf4")</code> if <code>library(ncdf4)</code> gives an error.</p>
 <section id="a-gridded-record-in-r" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> A gridded record in R</h1>
-<p>R’s data structures build on each other. A <strong>vector</strong> holds values of one type in a row. A <strong>matrix</strong> is a vector with two dimensions (rows and columns). An <strong>array</strong> is the same idea with any number of dimensions. A <strong>list</strong> holds objects of different kinds together, and a <strong>data frame</strong> is a list of equal-length vectors arranged as columns.</p>
+<p>R’s data structures build on each other. (Tangled Bank covers each one in <a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a>.) A <strong>vector</strong> holds values of one type in a row. A <strong>matrix</strong> is a vector with two dimensions (rows and columns). An <strong>array</strong> is the same idea with any number of dimensions. A <strong>list</strong> holds objects of different kinds together, and a <strong>data frame</strong> is a list of equal-length vectors arranged as columns.</p>
 <p>rzarr includes a small simulated record, <code>sst_grid</code>, stored as an ordinary R array. <code>data()</code> loads it, together with a list called <code>sst_axes</code>:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="fu">data</span>(sst_grid)</span>
@@ -440,7 +440,7 @@ Figure&nbsp;1: Corresponding parts of a gridded record in R, in a NetCDF file an
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-label="1"></a>nc <span class="ot">&lt;-</span> <span class="fu">nc_open</span>(nc_path)</span>
 <span id="cb12-2"><a href="#cb12-2" aria-label="2"></a>nc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>R&gt; File /private/tmp/claude-501/-Users-ajsmit-Projects-rzarr/5f093f7c-6298-4525-b4e6-21257d1f1875/scratchpad/lib/rzarr/extdata/daily-sst.nc (NC_FORMAT_NETCDF4):
+<pre><code>R&gt; File /Library/Frameworks/R.framework/Versions/4.6/Resources/library/rzarr/extdata/daily-sst.nc (NC_FORMAT_NETCDF4):
 R&gt; 
 R&gt;      1 variables (excluding dimension variables):
 R&gt;         double sea_surface_temperature[lon,lat,time]   (Contiguous storage)  
@@ -745,6 +745,26 @@ Figure&nbsp;4: OSTIA sea surface temperature on 30 November 2019, read from the 
 <h1 data-number="9"><span class="header-section-number">9</span> Clean up</h1>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-label="1"></a><span class="fu">unlink</span>(<span class="fu">c</span>(zarr_path, store, nc_copy), <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>For more on R objects and NetCDF files, see these Tangled Bank chapters:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/netCDF_dates.html">Dates from netCDF files</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/gridded_data_intro.html">Global Earth and ocean data</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/prep_NOAA_OISST.html">Downloading and preparing NOAA OISST data</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/download_earthdata.html">Wget download from NASA Earthdata</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="10">

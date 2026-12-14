@@ -484,7 +484,7 @@ Figure&nbsp;2: The five-year array drawn with time across the page and all 6,400
 <span id="cb9-8"><a href="#cb9-8" aria-label="8"></a></span>
 <span id="cb9-9"><a href="#cb9-9" aria-label="9"></a><span class="fu">c</span>(map_from_maps, map_from_series) <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>R&gt; [1] 0.44 5.72</code></pre>
+<pre><code>R&gt; [1] 0.44 5.62</code></pre>
 </div>
 </div>
 <div class="cell">
@@ -498,10 +498,10 @@ Figure&nbsp;2: The five-year array drawn with time across the page and all 6,400
 <span id="cb11-8"><a href="#cb11-8" aria-label="8"></a></span>
 <span id="cb11-9"><a href="#cb11-9" aria-label="9"></a><span class="fu">c</span>(series_from_maps, series_from_series) <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>R&gt; [1] 6.06 0.68</code></pre>
+<pre><code>R&gt; [1] 5.80 0.58</code></pre>
 </div>
 </div>
-<p><code>system.time()</code> reports several times, and <code>[["elapsed"]]</code> keeps the wall-clock time in seconds. Multiplying by 1,000 gives milliseconds. On my computer a map took 0.44 ms from the maps layout and 5.72 ms from the series layout. A series took 6.06 ms from the maps layout and 0.68 ms from the series layout. Each layout is fast for the request that matches its chunk shape and much slower for the other, because the mismatched request must decompress every chunk in the store.</p>
+<p><code>system.time()</code> reports several times, and <code>[["elapsed"]]</code> keeps the wall-clock time in seconds. Multiplying by 1,000 gives milliseconds. On my computer a map took 0.44 ms from the maps layout and 5.62 ms from the series layout. A series took 5.8 ms from the maps layout and 0.58 ms from the series layout. Each layout is fast for the request that matches its chunk shape and much slower for the other, because the mismatched request must decompress every chunk in the store.</p>
 </section>
 <section id="what-about-a-summary-of-the-whole-record" class="level1" data-number="5">
 <h1 data-number="5"><span class="header-section-number">5</span> What about a summary of the whole record?</h1>
@@ -542,7 +542,7 @@ R&gt; For byte counts, save the result as plan and use print(plan, details = TRU
 <span id="cb17-8"><a href="#cb17-8" aria-label="8"></a></span>
 <span id="cb17-9"><a href="#cb17-9" aria-label="9"></a><span class="fu">c</span>(mean_from_maps, mean_from_series) <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>R&gt; [1] 38.4 39.8</code></pre>
+<pre><code>R&gt; [1] 35.6 37.4</code></pre>
 </div>
 </div>
 <p>The two times are similar, because both layouts decompress every value exactly once.</p>
@@ -565,9 +565,9 @@ R&gt; For byte counts, save the result as plan and use print(plan, details = TRU
 <span id="cb19-5"><a href="#cb19-5" aria-label="5"></a>comparison<span class="sc">$</span>timings</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>R&gt;   trial source_s candidate_s
-R&gt; 1     1    0.038       0.040
-R&gt; 2     2    0.037       0.039
-R&gt; 3     3    0.037       0.039</code></pre>
+R&gt; 1     1    0.036       0.038
+R&gt; 2     2    0.037       0.037
+R&gt; 3     3    0.035       0.037</code></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a>comparison<span class="sc">$</span>first_faster_run</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -597,11 +597,11 @@ R&gt; 3     3    0.037       0.039</code></pre>
 R&gt;   request            layout                                  milliseconds chunks
 R&gt;   &lt;fct&gt;              &lt;chr&gt;                                          &lt;dbl&gt;  &lt;dbl&gt;
 R&gt; 1 One map            "Maps layout\n(10 days × all cells)"           0.440      1
-R&gt; 2 One map            "Series layout\n(all days × 8 × 8 cell…        5.72     100
-R&gt; 3 One cell's series  "Maps layout\n(10 days × all cells)"           6.06     183
-R&gt; 4 One cell's series  "Series layout\n(all days × 8 × 8 cell…        0.680      1
-R&gt; 5 Five-year mean map "Maps layout\n(10 days × all cells)"          38.4      183
-R&gt; 6 Five-year mean map "Series layout\n(all days × 8 × 8 cell…       39.8      100</code></pre>
+R&gt; 2 One map            "Series layout\n(all days × 8 × 8 cell…        5.62     100
+R&gt; 3 One cell's series  "Maps layout\n(10 days × all cells)"           5.8      183
+R&gt; 4 One cell's series  "Series layout\n(all days × 8 × 8 cell…        0.580      1
+R&gt; 5 Five-year mean map "Maps layout\n(10 days × all cells)"          35.6      183
+R&gt; 6 Five-year mean map "Series layout\n(all days × 8 × 8 cell…       37.4      100</code></pre>
 </div>
 </div>
 <p><code>rep()</code> repeats values, either <code>each</code> element several times in turn or the whole vector several <code>times</code>. <code>fct_inorder()</code> turns <code>request</code> into a <strong>factor</strong>, R’s type for categories, with the categories in the order they first appear, so ggplot2 keeps that order on the axis.</p>
@@ -628,7 +628,7 @@ Figure&nbsp;3: Time taken to read one map, one cell’s five-year series and to 
 </div>
 </div>
 </div>
-<p>The figure shows the pattern you’ll meet with every Zarr archive. A request that intersects one chunk is fast. A request that cuts across every chunk was 13 (map) and 9 (series) times slower here, because it decompresses the whole array to use a small fraction of the values. A summary of the full record costs about the same in either layout. So, choose chunks that match the requests you’ll make most often:</p>
+<p>The figure shows the pattern you’ll meet with every Zarr archive. A request that intersects one chunk is fast. A request that cuts across every chunk was 13 (map) and 10 (series) times slower here, because it decompresses the whole array to use a small fraction of the values. A summary of the full record costs about the same in either layout. So, choose chunks that match the requests you’ll make most often:</p>
 <ul>
 <li>If you mostly draw maps of individual days (satellite browsing, daily reports), keep a few days of the whole grid in each chunk.</li>
 <li>If you mostly analyse long series at individual sites (trends, heatwave detection at stations), keep many years of a small area in each chunk.</li>
@@ -637,6 +637,24 @@ Figure&nbsp;3: Time taken to read one map, one cell’s five-year series and to 
 <p>The timings here come from files already held in the computer’s memory cache. On a network drive or in cloud storage, each chunk read takes much longer, so the difference between a good and a poor layout grows.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-label="1"></a><span class="fu">unlink</span>(<span class="fu">c</span>(maps_store, series_store), <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tangled Bank’s chapters on ocean datasets explain how large records are produced and downloaded:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/vignettes/gridded_data_intro.html">Global Earth and ocean data</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/prep_NOAA_OISST.html">Downloading and preparing NOAA OISST data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/basic_stats/26-reproducible-workflow.html">Reproducible workflow</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="7">

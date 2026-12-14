@@ -342,7 +342,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>This first tutorial gets R talking to a Zarr store and ends with a map of sea surface temperature off northern Namibia and southern Angola. You don’t need any previous experience with Zarr. If you have used R a little (perhaps in BCB744), you’ll recognise most of the R here, and I explain each new idea as it appears.</p>
+<p>This first tutorial gets R talking to a Zarr store and ends with a map of sea surface temperature off northern Namibia and southern Angola. You don’t need any previous experience with Zarr. If you have used R a little (perhaps in <a href="https://tangledbank.netlify.app/BCB744/BCB744_index.html">BCB744</a>, my biostatistics module on Tangled Bank), you’ll recognise most of the R here, and I explain each new idea as it appears.</p>
 <p>By the end of the tutorial you will have:</p>
 <ul>
 <li>loaded the <strong>rzarr</strong> and <strong>tidyverse</strong> packages,</li>
@@ -381,7 +381,7 @@ Figure&nbsp;1: The route followed in every tutorial. Measurements stay in a Zarr
 <pre><code>R&gt; [1] 21.25</code></pre>
 </div>
 </div>
-<p>Here <code>c()</code> combines four numbers into a <strong>vector</strong>, the simplest kind of R object. <code>mean()</code> then takes that vector as its argument.</p>
+<p>Here <code>c()</code> combines four numbers into a <strong>vector</strong>, the simplest kind of R object. The Tangled Bank chapter <a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a> describes vectors, lists, data frames and the other R objects in more detail. <code>mean()</code> then takes that vector as its argument.</p>
 <p>Most of the functions you’ll use come from <strong>packages</strong>. A package is a collection of functions (and often data) that someone has written and shared. You install a package once, and then load it with <code>library()</code> at the start of every R session. We need two packages throughout these tutorials:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
@@ -403,7 +403,7 @@ Figure&nbsp;1: The route followed in every tutorial. Measurements stay in a Zarr
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a><span class="fu">install.packages</span>(<span class="fu">c</span>(<span class="st">"Rcpp"</span>, <span class="st">"jsonlite"</span>, <span class="st">"filelock"</span>, <span class="st">"ncdf4"</span>))</span>
 <span id="cb6-2"><a href="#cb6-2" aria-label="2"></a><span class="fu">install.packages</span>(<span class="st">"rzarr_3.1.2.tar.gz"</span>, <span class="at">repos =</span> <span class="cn">NULL</span>, <span class="at">type =</span> <span class="st">"source"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<p>rzarr needs GDAL 3.11 or later, built with its Zarr driver. GDAL is a widely used library for reading geographic data, and the <a href="https://ajsmit.github.io/rzarr-pages/">rzarr home page</a> explains the GDAL installation. These tutorials were rendered with rzarr 3.1.2.9006.</p>
+<p>rzarr needs GDAL 3.11 or later, built with its Zarr driver. GDAL is a widely used library for reading geographic data, and the <a href="https://ajsmit.github.io/rzarr-pages/">rzarr home page</a> explains the GDAL installation. These tutorials were rendered with rzarr 3.1.2.9008.</p>
 </div>
 </div>
 </section>
@@ -437,7 +437,7 @@ R&gt; [1] "blosc" "zlib"  "gzip"  "lzma"  "zstd"  "lz4"</code></pre>
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Lines that start with <code>R&gt;</code> in these tutorials are output, namely what R prints back to you. Lines without <code>R&gt;</code> are code you can copy into your own script. The numbers in square brackets, such as <code>[1]</code>, give the position of the first value on that line of output.</p>
+<p>Lines that start with <code>R&gt;</code> in these tutorials are output, namely what R prints back to you. Lines without <code>R&gt;</code> are code you can copy into your own script. <a href="https://tangledbank.netlify.app/BCB744/intro_r/05-workflow.html">R workflows</a> shows how to organise such a script. The numbers in square brackets, such as <code>[1]</code>, give the position of the first value on that line of output.</p>
 </div>
 </div>
 </section>
@@ -449,7 +449,7 @@ R&gt; [1] "blosc" "zlib"  "gzip"  "lzma"  "zstd"  "lz4"</code></pre>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a>store <span class="ot">&lt;-</span> <span class="fu">zarr_example</span>(<span class="at">example =</span> <span class="st">"ostia"</span>)</span>
 <span id="cb9-2"><a href="#cb9-2" aria-label="2"></a>store</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>R&gt; [1] "/var/folders/f0/tvyv0w0n01lgf7htzyzm108w0000gn/T//RtmpEyTIto/daily-sst-51fb703a2b94"</code></pre>
+<pre><code>R&gt; [1] "/var/folders/f0/tvyv0w0n01lgf7htzyzm108w0000gn/T//RtmpGPha9z/daily-sst-cfc92ab882c2"</code></pre>
 </div>
 </div>
 <p>The object <code>store</code> is a <strong>character string</strong>, the path to a folder on your computer. Your path will differ from mine because R chooses a new temporary folder each session. Let’s look inside that folder:</p>
@@ -546,7 +546,7 @@ R&gt; 10 2019-11-15 -18.5  10.0                    21.3
 R&gt; # ℹ 6,390 more rows</code></pre>
 </div>
 </div>
-<p>The symbol <code>|&gt;</code> is the <strong>pipe</strong>. It passes the result on its left into the function on its right, so you can read the code from top to bottom as a sequence of steps: convert the variable to a data frame, <em>then</em> make it a tibble.</p>
+<p>The symbol <code>|&gt;</code> is the <strong>pipe</strong>. <a href="https://tangledbank.netlify.app/BCB744/intro_r/14-tidier.html">Tidier data</a> uses pipes to plan an analysis one step at a time. It passes the result on its left into the function on its right, so you can read the code from top to bottom as a sequence of steps: convert the variable to a data frame, <em>then</em> make it a tibble.</p>
 <p>The table has 6,400 rows, one for each grid cell. Some temperatures are <code>NA</code>, R’s code for a missing value. OSTIA gives no sea temperature over land, so those cells are the coast of Namibia and Angola. Let’s count them with dplyr:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a>day_tbl <span class="sc">|&gt;</span></span>
@@ -564,7 +564,7 @@ R&gt; 1  6400  3294  3106</code></pre>
 </section>
 <section id="draw-the-map" class="level1" data-number="6">
 <h1 data-number="6"><span class="header-section-number">6</span> Draw the map</h1>
-<p>ggplot2 builds a figure from layers. We start with the table, map longitude to the <em>x</em>-axis, latitude to the <em>y</em>-axis and temperature to the fill colour, and then add a raster layer in which each row becomes one coloured square:</p>
+<p>ggplot2 builds a figure from layers. If ggplot2 is new to you, <a href="https://tangledbank.netlify.app/BCB744/intro_r/06-graphics.html">Graphics with ggplot2</a> introduces layers and aesthetics from first principles. We start with the table, map longitude to the <em>x</em>-axis, latitude to the <em>y</em>-axis and temperature to the fill colour, and then add a raster layer in which each row becomes one coloured square:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-label="1"></a><span class="fu">ggplot</span>(day_tbl, <span class="fu">aes</span>(<span class="at">x =</span> lon, <span class="at">y =</span> lat, <span class="at">fill =</span> sea_surface_temperature)) <span class="sc">+</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-label="2"></a>  <span class="fu">geom_raster</span>() <span class="sc">+</span></span>
@@ -584,7 +584,7 @@ Figure&nbsp;2: OSTIA sea surface temperature on 15 November 2019 off northern Na
 </div>
 </div>
 </div>
-<p><code>scale_fill_viridis_c()</code> chooses a continuous colour scale, and <code>na.value = "grey80"</code> colours the land cells light grey. <code>coord_equal()</code> keeps one degree of latitude the same length on screen as one degree of longitude, which is close enough at these low latitudes.</p>
+<p><code>scale_fill_viridis_c()</code> chooses a continuous colour scale, and <code>na.value = "grey80"</code> colours the land cells light grey. <a href="https://tangledbank.netlify.app/BCB744/intro_r/08-brewing.html">Brewing colours</a> explains how to choose a colour palette for continuous data. <code>coord_equal()</code> keeps one degree of latitude the same length on screen as one degree of longitude, which is close enough at these low latitudes.</p>
 <p>The map shows the pattern this region is known for. North of about 16.5° S the offshore water is warmer than 22 °C, and in places warmer than 25 °C, while water cooler than 18 °C lies against the coast south of about 17° S. That cool band is the upwelling cell off northern Namibia, where wind-driven upwelling brings cold subsurface water to the surface. The front separating the two water masses is the subject of several later tutorials.</p>
 <div class="callout callout-style-simple callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -607,6 +607,29 @@ Figure&nbsp;2: OSTIA sea surface temperature on 15 November 2019 off northern Na
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-label="1"></a><span class="fu">unlink</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 <p><code>recursive = TRUE</code> tells <code>unlink()</code> to delete the folder together with all of its files. Use this only on folders you created yourself!</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>These Tangled Bank chapters teach the R and ggplot2 skills used in this tutorial:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/01-RStudio.html">R and RStudio</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/02-working-with-data.html">Working with data and code</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/05-workflow.html">R workflows</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/06-graphics.html">Graphics with ggplot2</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/08-brewing.html">Brewing colours</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/14-tidier.html">Tidier data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/15-tidiest.html">Tidiest data</a></li>
+</ul>
+</div>
+</div>
 </section>
 <section id="exercises" class="level1" data-number="8">
 <h1 data-number="8"><span class="header-section-number">8</span> Exercises</h1>

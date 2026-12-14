@@ -478,7 +478,7 @@ R&gt; [3,] 18.75   NA</code></pre>
 <pre><code>R&gt; [1] 1461    2    3</code></pre>
 </div>
 </div>
-<p>Let’s convert it into a tidy table so we can count missing values with dplyr. We build the table from the four pieces ourselves this time. <code>expand_grid()</code> makes every combination of time, latitude and longitude, in the same order as the values in the array (time changes fastest, then latitude, then longitude), and <code>as.vector()</code> lays the array out in that order:</p>
+<p>Let’s convert it into a tidy table so we can count missing values with dplyr. The ideas behind a tidy table are set out in <a href="https://tangledbank.netlify.app/BCB744/intro_r/13-tidy.html">Tidy data</a>, and <a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a> explains how R represents missing values. We build the table from the four pieces ourselves this time. <code>expand_grid()</code> makes every combination of time, latitude and longitude, in the same order as the values in the array (time changes fastest, then latitude, then longitude), and <code>as.vector()</code> lays the array out in that order:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-label="1"></a>sim_tbl <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">lon =</span> sim<span class="sc">$</span>lon, <span class="at">lat =</span> sim<span class="sc">$</span>lat, <span class="at">time =</span> sim<span class="sc">$</span>time) <span class="sc">|&gt;</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-label="2"></a>  <span class="fu">mutate</span>(<span class="at">temp =</span> <span class="fu">as.vector</span>(sim<span class="sc">$</span>temp))</span>
@@ -751,6 +751,25 @@ Figure&nbsp;5: Fraction of days in November 2019 on which OSTIA sea surface temp
 <p>The map separates three kinds of cell that would look alike in a careless analysis: land with no data, coastal water that was rarely or never warmer than 20 °C, and offshore water that was warmer than 20 °C on about half of the days or more. Upwelling keeps the coastal band south of 16.5° S cool, as the maps in <a href="./06-maps.html">Tutorial 6</a> showed. A coverage of 1 everywhere over the ocean also tells us that OSTIA has no gaps here. OSTIA is a gap-free analysis that combines measurements from several satellites and from ships and buoys by optimal interpolation, so complete coverage is expected, whereas a single-sensor product would show cloud gaps in this coverage map.</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-label="1"></a><span class="fu">unlink</span>(ostia, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Missing values and tidy summaries are covered further in these Tangled Bank chapters:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/basic_stats/02-summarise-and-describe.html">Summarising biological data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/13-tidy.html">Tidy data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/15-tidiest.html">Tidiest data</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="10">

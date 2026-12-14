@@ -356,7 +356,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
 <section id="what-counts-as-a-marine-heatwave" class="level1" data-number="1">
 <h1 data-number="1"><span class="header-section-number">1</span> What counts as a marine heatwave?</h1>
-<p>Most studies follow the definition of Hobday et al.&nbsp;(2016). It compares each day’s temperature with what is usual <em>for that day of the year</em>, so a warm day in winter can be part of a heatwave even when it is cooler than an ordinary summer day. The definition has three parts:</p>
+<p>Most studies follow the definition of Hobday et al.&nbsp;(2016). The same definition underlies heatwaveR, and Tangled Bank’s <a href="https://tangledbank.netlify.app/vignettes/gridded_data.html">Detecting events in gridded data</a> applies heatwaveR to a gridded OISST record with plyr and dplyr. It compares each day’s temperature with what is usual <em>for that day of the year</em>, so a warm day in winter can be part of a heatwave even when it is cooler than an ordinary summer day. The definition has three parts:</p>
 <ol type="1">
 <li><strong>A seasonal climatology.</strong> From a reference period of at least 30 years (here 1991–2020), heatwave3 calculates the mean temperature for each day of the year, using an 11-day window centred on that day and then smoothing the 366 values.</li>
 <li><strong>A threshold.</strong> In the same way, it calculates the 90th percentile for each day of the year. On a given calendar day, only one year in ten is expected to be warmer than the threshold.</li>
@@ -392,7 +392,7 @@ Figure&nbsp;1: The duration and gap rules applied to 22 consecutive days. Orange
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><code>zarr_heatwaves()</code> needs a version of heatwave3 that includes the function <code>detect_array3()</code>. These tutorials used heatwave3 1.6.5.9004. With an older version, <code>zarr_detect()</code> still works but writes its results as NetCDF files.</p>
+<p><code>zarr_heatwaves()</code> needs a version of heatwave3 that includes the function <code>detect_array3()</code>. These tutorials used heatwave3 1.6.5.9005. With an older version, <code>zarr_detect()</code> still works but writes its results as NetCDF files.</p>
 </div>
 </div>
 </section>
@@ -721,6 +721,26 @@ Figure&nbsp;7: Maximum intensity of the April 2003 event in each cell of the sim
 <h1 data-number="10"><span class="header-section-number">10</span> References</h1>
 <p>Hobday AJ, Alexander LV, Perkins SE, Smale DA, Straub SC, Oliver ECJ, Benthuysen JA, Burrows MT, Donat MG, Feng M, Holbrook NJ, Moore PJ, Scannell HA, Sen Gupta A, Wernberg T (2016) A hierarchical approach to defining marine heatwaves. <em>Progress in Oceanography</em> 141: 227–238.</p>
 <p>Hobday AJ, Oliver ECJ, Sen Gupta A, Benthuysen JA, Burrows MT, Donat MG, Holbrook NJ, Moore PJ, Thomsen MS, Wernberg T, Smale DA (2018) Categorizing and naming marine heatwaves. <em>Oceanography</em> 31: 162–173.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Tangled Bank has several pages on marine heatwaves and the heatwaveR package:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/vignettes/gridded_data.html">Detecting events in gridded data</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/MHW_MCS_horizonplots.html">Event horizon plots</a></li>
+<li><a href="https://tangledbank.netlify.app/pages/heatwaveR_publ.html">heatwaveR publications</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/prep_NOAA_OISST.html">Downloading and preparing NOAA OISST data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/15-tidiest.html">Tidiest data</a></li>
+</ul>
+</div>
+</div>
 </section>
 <section id="exercises" class="level1" data-number="11">
 <h1 data-number="11"><span class="header-section-number">11</span> Exercises</h1>

@@ -2,47 +2,47 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/09-chunks.html</loc>
-    <lastmod>2026-12-14T15:37:33.567Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.864Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/03-r-and-netcdf.html</loc>
-    <lastmod>2026-12-14T15:39:15.758Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.862Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/14-heatwaves.html</loc>
-    <lastmod>2026-12-14T15:41:01.107Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.865Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/06-maps.html</loc>
-    <lastmod>2026-12-14T15:37:03.386Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.863Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/08-create-write.html</loc>
-    <lastmod>2026-12-14T15:34:29.994Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.864Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/11-time.html</loc>
-    <lastmod>2026-12-14T15:35:57.091Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.864Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/12-space.html</loc>
-    <lastmod>2026-12-14T15:39:20.307Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.865Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/07-packed-missing.html</loc>
-    <lastmod>2026-12-14T15:39:45.162Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.864Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/05-reading-data.html</loc>
-    <lastmod>2026-12-14T15:39:45.162Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.863Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/04-coordinates.html</loc>
-    <lastmod>2026-12-14T15:39:39.509Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.863Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/01-first-steps.html</loc>
-    <lastmod>2026-12-14T15:31:00.679Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.862Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/index.html</loc>
@@ -50,18 +50,18 @@
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/13-trends.html</loc>
-    <lastmod>2026-12-14T15:41:16.825Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.865Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/10-delayed.html</loc>
-    <lastmod>2026-12-14T15:40:27.806Z</lastmod>
+    <lastmod>2026-12-14T16:31:33.784Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/15-water-column.html</loc>
-    <lastmod>2026-12-14T15:41:30.867Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.865Z</lastmod>
   </url>
   <url>
     <loc>https://ajsmit.github.io/rzarr-pages/tutorials/02-zarr-store.html</loc>
-    <lastmod>2026-12-14T15:39:15.758Z</lastmod>
+    <lastmod>2026-12-14T16:31:27.862Z</lastmod>
   </url>
 </urlset>

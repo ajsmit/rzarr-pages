@@ -407,7 +407,7 @@ R&gt; [6] "2019-11-06"</code></pre>
 <pre><code>R&gt; [1] "days since 2019-11-01"</code></pre>
 </div>
 </div>
-<p>The time array holds the integers 0 to 29, and its <code>units</code> attribute, “days since 2019-11-01”, explains what they mean. This is the Climate and Forecast (CF) convention for time (<a href="./03-r-and-netcdf.html">Tutorial 3</a>). rzarr applies the conversion for you, but it’s worth doing once by hand so you can check a dataset whose time axis looks wrong:</p>
+<p>The time array holds the integers 0 to 29, and its <code>units</code> attribute, “days since 2019-11-01”, explains what they mean. This is the Climate and Forecast (CF) convention for time (<a href="./03-r-and-netcdf.html">Tutorial 3</a>). Tangled Bank’s <a href="https://tangledbank.netlify.app/vignettes/netCDF_dates.html">Dates from netCDF files</a> decodes the same kind of time axis with ncdf4. rzarr applies the conversion for you, but it’s worth doing once by hand so you can check a dataset whose time axis looks wrong:</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-label="1"></a><span class="fu">as.Date</span>(<span class="st">"2019-11-01"</span>) <span class="sc">+</span> raw_coords<span class="sc">$</span>time[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">15</span>, <span class="dv">30</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -713,6 +713,25 @@ Figure&nbsp;4: Daily sea surface temperature in November 2019 at the offshore (1
 <h1 data-number="8"><span class="header-section-number">8</span> Clean up</h1>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-label="1"></a><span class="fu">unlink</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Further reading in Tangled Bank
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Indexing, dates and coordinates also appear in these Tangled Bank chapters:</p>
+<ul>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/04-data-in-R.html">Data classes and structures</a></li>
+<li><a href="https://tangledbank.netlify.app/vignettes/netCDF_dates.html">Dates from netCDF files</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/14-tidier.html">Tidier data</a></li>
+<li><a href="https://tangledbank.netlify.app/BCB744/intro_r/18-base_r.html">R without training wheels</a></li>
+</ul>
+</div>
 </div>
 </section>
 <section id="exercises" class="level1" data-number="9">
