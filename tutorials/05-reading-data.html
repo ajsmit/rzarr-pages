@@ -1,0 +1,1318 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>5. Reading only what you need – rzarr tutorials</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./06-maps.html" rel="next">
+<link href="./04-coordinates.html" rel="prev">
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-86bb287a0734e2fdc93cfec78a819547.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">rzarr tutorials</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/"> 
+<span class="menu-text">rzarr home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/reference/"> 
+<span class="menu-text">Function reference</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/articles/"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-first-steps.html">Beginners</a></li><li class="breadcrumb-item"><a href="./05-reading-data.html">5. Reading only what you need</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">rzarr tutorials</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Beginners</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-first-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. First steps with R and rzarr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-zarr-store.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. What is a Zarr store?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-and-netcdf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Zarr, R objects and NetCDF</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-coordinates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Coordinates, dimensions and positions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-reading-data.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">5. Reading only what you need</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Building analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-maps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. From arrays to maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-packed-missing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Packed values, fill values and missing data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-create-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Creating and writing a store</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-chunks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Chunks and speed</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-delayed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Delayed calculations on large records</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Applied analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Climatologies, anomalies and time aggregation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Regions, polygons, areas and new grids</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-trends.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Trends across 42 years at the Angola–Benguela front</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-heatwaves.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Marine heatwaves with heatwave3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-water-column.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Through the water column: depth as a fourth dimension</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#four-ways-to-ask-for-values" id="toc-four-ways-to-ask-for-values" class="nav-link active" data-scroll-target="#four-ways-to-ask-for-values"><span class="header-section-number">1</span> Four ways to ask for values</a></li>
+  <li><a href="#read-by-position-with-zarr_read" id="toc-read-by-position-with-zarr_read" class="nav-link" data-scroll-target="#read-by-position-with-zarr_read"><span class="header-section-number">2</span> Read by position with <code>zarr_read()</code></a></li>
+  <li><a href="#read-by-coordinate-with-zarr_read_variable" id="toc-read-by-coordinate-with-zarr_read_variable" class="nav-link" data-scroll-target="#read-by-coordinate-with-zarr_read_variable"><span class="header-section-number">3</span> Read by coordinate with <code>zarr_read_variable()</code></a>
+  <ul class="collapse">
+  <li><a href="#turn-the-variable-into-a-tibble" id="toc-turn-the-variable-into-a-tibble" class="nav-link" data-scroll-target="#turn-the-variable-into-a-tibble"><span class="header-section-number">3.1</span> Turn the variable into a tibble</a></li>
+  </ul></li>
+  <li><a href="#read-several-variables-with-zarr_read_dataset" id="toc-read-several-variables-with-zarr_read_dataset" class="nav-link" data-scroll-target="#read-several-variables-with-zarr_read_dataset"><span class="header-section-number">4</span> Read several variables with <code>zarr_read_dataset()</code></a></li>
+  <li><a href="#read-named-sites-with-zarr_read_stations" id="toc-read-named-sites-with-zarr_read_stations" class="nav-link" data-scroll-target="#read-named-sites-with-zarr_read_stations"><span class="header-section-number">5</span> Read named sites with <code>zarr_read_stations()</code></a>
+  <ul class="collapse">
+  <li><a href="#reshape-the-station-series" id="toc-reshape-the-station-series" class="nav-link" data-scroll-target="#reshape-the-station-series"><span class="header-section-number">5.1</span> Reshape the station series</a></li>
+  </ul></li>
+  <li><a href="#how-many-chunks-does-each-request-touch" id="toc-how-many-chunks-does-each-request-touch" class="nav-link" data-scroll-target="#how-many-chunks-does-each-request-touch"><span class="header-section-number">6</span> How many chunks does each request touch?</a></li>
+  <li><a href="#two-views-of-the-front" id="toc-two-views-of-the-front" class="nav-link" data-scroll-target="#two-views-of-the-front"><span class="header-section-number">7</span> Two views of the front</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">8</span> Exercises</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-first-steps.html">Beginners</a></li><li class="breadcrumb-item"><a href="./05-reading-data.html">5. Reading only what you need</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">5. Reading only what you need</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>How did sea surface temperature change along 18° S during November 2019, and how different were the records at an offshore site, a coastal site and a site on the Angola–Benguela front? Both questions need only a small part of the OSTIA example store. In this tutorial you’ll learn four ways to ask rzarr for that part, from a single number to a set of named stations, and you’ll turn each result into a tidy tibble that ggplot2 can draw.</p>
+<p>The choice of request also decides how much work happens on disk. rzarr can’t read half a chunk, because each chunk file is compressed as one piece (see <a href="./02-zarr-store.html">Tutorial 2</a>). A request that touches four chunk files costs more than one that touches a single file, even when both return the same number of values. Keep that idea in mind as we go.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(rzarr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a>store <span class="ot">&lt;-</span> <span class="fu">zarr_example</span>(<span class="at">example =</span> <span class="st">"ostia"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="four-ways-to-ask-for-values" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Four ways to ask for values</h1>
+<p>rzarr gives you four reading functions. They differ in how you describe the part you want and in what comes back:</p>
+<div id="tbl-readers" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-readers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: The four reading functions used in this tutorial.
+</figcaption>
+<div aria-describedby="tbl-readers-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>You describe the part by</th>
+<th>You get back</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>zarr_read()</code></td>
+<td>positions (row, column, layer numbers)</td>
+<td>a bare R array of stored values</td>
+</tr>
+<tr class="even">
+<td><code>zarr_read_variable()</code></td>
+<td>coordinate values (dates, degrees)</td>
+<td>one labelled variable</td>
+</tr>
+<tr class="odd">
+<td><code>zarr_read_dataset()</code></td>
+<td>coordinate values</td>
+<td>several labelled variables at once</td>
+</tr>
+<tr class="even">
+<td><code>zarr_read_stations()</code></td>
+<td>latitude and longitude of named sites</td>
+<td>one time series per site</td>
+</tr>
+</tbody>
+</table>
+</div>
+</figure>
+</div>
+<p>The first is the lowest level and the last is the most specialised. Most of the time you’ll reach for <code>zarr_read_variable()</code>, but the others are worth knowing because each one saves you work in a particular situation.</p>
+</section>
+<section id="read-by-position-with-zarr_read" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Read by position with <code>zarr_read()</code></h1>
+<p><code>zarr_read()</code> takes a <code>start</code> position and a <code>count</code> of values along each dimension. The dimensions come in storage order, which for this store is time, latitude and longitude (<a href="./04-coordinates.html">Tutorial 4</a> explains how to check the order). Positions count from one, as everywhere else in R.</p>
+<p>Let’s read a single temperature: the 15th day, the 61st latitude and the 5th longitude.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>one <span class="ot">&lt;-</span> <span class="fu">zarr_read</span>(store, <span class="st">"sea_surface_temperature"</span>,</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a>                 <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">15</span>, <span class="dv">61</span>, <span class="dv">5</span>), <span class="at">count =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a>one</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; , , 1
+R&gt; 
+R&gt;          [,1]
+R&gt; [1,] 23.01999</code></pre>
+</div>
+</div>
+<p>The result is a three-dimensional array that holds a single temperature. It has no labels, so it doesn’t tell us where or when that value applies. We have to look the positions up in the coordinate arrays ourselves:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>coords <span class="ot">&lt;-</span> <span class="fu">zarr_coords</span>(store, <span class="st">"sea_surface_temperature"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>coords<span class="sc">$</span>time[<span class="dv">15</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "2019-11-15"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>coords<span class="sc">$</span>lat[<span class="dv">61</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] -15.975</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-label="1"></a>coords<span class="sc">$</span>lon[<span class="dv">5</span>]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 10.225</code></pre>
+</div>
+</div>
+<p>So 23.019989 °C was the temperature on 15 November 2019 at -15.9750004° N, 10.2250004° E. Square brackets with a single number, as in <code>coords$lat[61]</code>, extract the element at that position of a vector.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>When positions are useful
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Positions are handy when you loop through a store systematically (every tenth day, every chunk in turn) or when you already know the indices from another array. For most scientific questions you think in dates and degrees, and the labelled reading functions below save you the look-up step.</p>
+</div>
+</div>
+</section>
+<section id="read-by-coordinate-with-zarr_read_variable" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Read by coordinate with <code>zarr_read_variable()</code></h1>
+<p><code>zarr_read_variable()</code> accepts a <code>subset</code> list. Each element names a dimension and gives either one exact coordinate value or a pair of values marking the lower and upper bounds of a range. Dimensions you leave out are read in full.</p>
+<p>Here we request a box of 0.5° by 0.5° for the first week of November:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-label="1"></a>box <span class="ot">&lt;-</span> <span class="fu">zarr_read_variable</span>(</span>
+<span id="cb10-2"><a href="#cb10-2" aria-label="2"></a>  store, <span class="st">"sea_surface_temperature"</span>,</span>
+<span id="cb10-3"><a href="#cb10-3" aria-label="3"></a>  <span class="at">subset =</span> <span class="fu">list</span>(<span class="at">time =</span> <span class="fu">as.Date</span>(<span class="fu">c</span>(<span class="st">"2019-11-01"</span>, <span class="st">"2019-11-07"</span>)),</span>
+<span id="cb10-4"><a href="#cb10-4" aria-label="4"></a>                <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">17.5</span>, <span class="sc">-</span><span class="dv">17</span>),</span>
+<span id="cb10-5"><a href="#cb10-5" aria-label="5"></a>                <span class="at">lon =</span> <span class="fu">c</span>(<span class="dv">11</span>, <span class="fl">11.5</span>))</span>
+<span id="cb10-6"><a href="#cb10-6" aria-label="6"></a>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-label="7"></a><span class="fu">dim</span>(box<span class="sc">$</span>data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1]  7 10 10</code></pre>
+</div>
+</div>
+<p>The bounds are inclusive, so any grid centre that falls between them is kept. The box contains 7 days, 10 latitudes and 10 longitudes. Unlike <code>zarr_read()</code>, the result carries its own labels:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-label="1"></a><span class="fu">names</span>(box)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "data"       "coords"     "dimensions" "name"       "units"     
+R&gt; [6] "attributes"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-label="1"></a><span class="fu">range</span>(box<span class="sc">$</span>coords<span class="sc">$</span>lat)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] -17.475 -17.025</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a>box<span class="sc">$</span>units</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "degree_Celsius"</code></pre>
+</div>
+</div>
+<p>The <code>coords</code> element holds the coordinate vectors for the cells you received, so you never need to match positions to coordinates by hand.</p>
+<section id="turn-the-variable-into-a-tibble" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="turn-the-variable-into-a-tibble"><span class="header-section-number">3.1</span> Turn the variable into a tibble</h2>
+<p>An R array is compact, but ggplot2 and dplyr work with tables. <code>zarr_as_data_frame()</code> writes one row for every combination of coordinates and one column for each coordinate and for the measurement (<a href="#fig-array-to-table" class="quarto-xref">Figure&nbsp;1</a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-array-to-table" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A stack of seven small grids on the left, an arrow labelled zarr_as_data_frame, and a table on the right with columns time, lat, lon and sea_surface_temperature.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-array-to-table-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-reading-data_files/figure-html/fig-array-to-table-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="A stack of seven small grids on the left, an arrow labelled zarr_as_data_frame, and a table on the right with columns time, lat, lon and sea_surface_temperature.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-array-to-table-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: From a labelled array to a tidy tibble. Each cell of the 7 × 10 × 10 array becomes one row, with its time, latitude and longitude written alongside the temperature.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-label="1"></a>box_tbl <span class="ot">&lt;-</span> <span class="fu">zarr_as_data_frame</span>(box) <span class="sc">|&gt;</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-label="2"></a>  <span class="fu">as_tibble</span>()</span>
+<span id="cb18-3"><a href="#cb18-3" aria-label="3"></a>box_tbl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 700 × 4
+R&gt;    time         lat   lon sea_surface_temperature
+R&gt;    &lt;date&gt;     &lt;dbl&gt; &lt;dbl&gt;                   &lt;dbl&gt;
+R&gt;  1 2019-11-01 -17.5  11.0                    18.4
+R&gt;  2 2019-11-02 -17.5  11.0                    18.8
+R&gt;  3 2019-11-03 -17.5  11.0                    19.4
+R&gt;  4 2019-11-04 -17.5  11.0                    19.6
+R&gt;  5 2019-11-05 -17.5  11.0                    20.0
+R&gt;  6 2019-11-06 -17.5  11.0                    22.1
+R&gt;  7 2019-11-07 -17.5  11.0                    23.7
+R&gt;  8 2019-11-01 -17.4  11.0                    18.5
+R&gt;  9 2019-11-02 -17.4  11.0                    19.2
+R&gt; 10 2019-11-03 -17.4  11.0                    19.9
+R&gt; # ℹ 690 more rows</code></pre>
+</div>
+</div>
+<p>The box has 700 rows (7 × 10 × 10). From here on, everything is ordinary dplyr. For example, the daily mean over the box:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-label="1"></a>box_tbl <span class="sc">|&gt;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-label="2"></a>  <span class="fu">group_by</span>(time) <span class="sc">|&gt;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">mean_sst =</span> <span class="fu">mean</span>(sea_surface_temperature, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 7 × 2
+R&gt;   time       mean_sst
+R&gt;   &lt;date&gt;        &lt;dbl&gt;
+R&gt; 1 2019-11-01     18.9
+R&gt; 2 2019-11-02     20.4
+R&gt; 3 2019-11-03     21.1
+R&gt; 4 2019-11-04     21.6
+R&gt; 5 2019-11-05     22.1
+R&gt; 6 2019-11-06     23.5
+R&gt; 7 2019-11-07     24.1</code></pre>
+</div>
+</div>
+<p><code>group_by()</code> tells dplyr to treat each date separately, and <code>summarise()</code> then returns one row per date. <code>na.rm = TRUE</code> asks <code>mean()</code> to ignore missing values (this box lies offshore, so it has none, but it’s a good habit with satellite data).</p>
+</section>
+</section>
+<section id="read-several-variables-with-zarr_read_dataset" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Read several variables with <code>zarr_read_dataset()</code></h1>
+<p>Many stores hold more than one measured variable on the same grid, for example temperature, salinity and an uncertainty estimate. <code>zarr_read_dataset()</code> applies one <code>subset</code> to all of them and returns a named list of labelled variables. The OSTIA example contains only temperature, so the list has a single element:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-label="1"></a>fields <span class="ot">&lt;-</span> <span class="fu">zarr_read_dataset</span>(store, <span class="at">subset =</span> <span class="fu">list</span>(<span class="at">time =</span> <span class="fu">as.Date</span>(<span class="st">"2019-11-15"</span>)))</span>
+<span id="cb22-2"><a href="#cb22-2" aria-label="2"></a><span class="fu">names</span>(fields)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "sea_surface_temperature"</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb24"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" aria-label="1"></a><span class="fu">dim</span>(fields<span class="sc">$</span>sea_surface_temperature<span class="sc">$</span>data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1]  1 80 80</code></pre>
+</div>
+</div>
+<p>You extract one variable with <code>$</code>, as with any named list. When a store has several variables on the same grid, <code>zarr_as_data_frame(fields)</code> places them side by side as columns of one table, which is the layout you need to compare, for instance, wind speed with wave height at every cell and time.</p>
+</section>
+<section id="read-named-sites-with-zarr_read_stations" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Read named sites with <code>zarr_read_stations()</code></h1>
+<p>Fieldwork rarely happens at grid centres. <code>zarr_read_stations()</code> takes a data frame of site names with latitudes and longitudes, finds the nearest grid centre to each site and returns the full time series at those centres. Let’s choose three sites: two on the 18° S line (one offshore and one against the coast) and one on the Angola–Benguela front farther north.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-label="1"></a>sites <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">station =</span> <span class="fu">c</span>(<span class="st">"Offshore"</span>, <span class="st">"Front"</span>, <span class="st">"Coast"</span>),</span>
+<span id="cb26-2"><a href="#cb26-2" aria-label="2"></a>                <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">18.02</span>, <span class="sc">-</span><span class="fl">16.60</span>, <span class="sc">-</span><span class="fl">18.02</span>),</span>
+<span id="cb26-3"><a href="#cb26-3" aria-label="3"></a>                <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">10.22</span>, <span class="fl">11.50</span>, <span class="fl">11.82</span>))</span>
+<span id="cb26-4"><a href="#cb26-4" aria-label="4"></a></span>
+<span id="cb26-5"><a href="#cb26-5" aria-label="5"></a>series <span class="ot">&lt;-</span> <span class="fu">zarr_read_stations</span>(store, <span class="at">stations =</span> sites)</span>
+<span id="cb26-6"><a href="#cb26-6" aria-label="6"></a><span class="fu">names</span>(series)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "data"     "time"     "stations" "units"    "temp"</code></pre>
+</div>
+</div>
+<p><code>tibble()</code> builds a small table column by column. The result, <code>series</code>, is a list. Its <code>stations</code> element tells you which grid cell was used for each site and how far it lies from the position you asked for:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-label="1"></a>series<span class="sc">$</span>stations <span class="sc">|&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-label="2"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-label="3"></a>  <span class="fu">select</span>(station, requested_lat, requested_lon, lat, lon, distance_km)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 3 × 6
+R&gt;   station  requested_lat requested_lon   lat   lon distance_km
+R&gt;   &lt;chr&gt;            &lt;dbl&gt;         &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt;
+R&gt; 1 Offshore         -18.0          10.2 -18.0  10.2       0.767
+R&gt; 2 Front            -16.6          11.5 -16.6  11.5       3.85 
+R&gt; 3 Coast            -18.0          11.8 -18.0  11.8       0.767</code></pre>
+</div>
+</div>
+<p><code>select()</code> keeps only the named columns. Every site lies within 3.9 km of its grid centre, which is small next to the 0.05° grid spacing (about 5.5 km in latitude). Check this distance whenever you compare grid cells with measurements at sea. A station close to the coast can be matched to a cell that is mostly land, or to a cell some distance offshore.</p>
+<section id="reshape-the-station-series" class="level2" data-number="5.1">
+<h2 data-number="5.1" class="anchored" data-anchor-id="reshape-the-station-series"><span class="header-section-number">5.1</span> Reshape the station series</h2>
+<p>The temperatures come back as a matrix in <code>series$data</code>, with one column per station and one row per day:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-label="1"></a><span class="fu">head</span>(series<span class="sc">$</span>data, <span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt;      Offshore    Front    Coast
+R&gt; [1,] 18.76999 18.42999 15.88000
+R&gt; [2,] 19.42001 19.19000 16.20999
+R&gt; [3,] 19.66000 20.48001 16.28000</code></pre>
+</div>
+</div>
+<p>That <strong>wide</strong> layout is convenient for comparing stations day by day, but ggplot2 needs the <strong>long</strong> layout, with one row per station and day. <code>pivot_longer()</code> from tidyr does that conversion (<a href="#fig-wide-long" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-wide-long" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A wide table with columns time, Offshore, Front and Coast, an arrow labelled pivot_longer to a long table with columns time, station and sst, and a return arrow labelled pivot_wider.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-wide-long-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-reading-data_files/figure-html/fig-wide-long-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="A wide table with columns time, Offshore, Front and Coast, an arrow labelled pivot_longer to a long table with columns time, station and sst, and a return arrow labelled pivot_wider.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-wide-long-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Wide and long layouts of the same station series. pivot_longer() stacks the station columns into a station column and a value column, and pivot_wider() reverses the step.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-label="1"></a>station_tbl <span class="ot">&lt;-</span> <span class="fu">as_tibble</span>(series<span class="sc">$</span>data) <span class="sc">|&gt;</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-label="2"></a>  <span class="fu">mutate</span>(<span class="at">time =</span> series<span class="sc">$</span>time) <span class="sc">|&gt;</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-label="3"></a>  <span class="fu">pivot_longer</span>(<span class="at">cols =</span> <span class="sc">-</span>time, <span class="at">names_to =</span> <span class="st">"station"</span>, <span class="at">values_to =</span> <span class="st">"sst"</span>)</span>
+<span id="cb32-4"><a href="#cb32-4" aria-label="4"></a>station_tbl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 90 × 3
+R&gt;    time       station    sst
+R&gt;    &lt;date&gt;     &lt;chr&gt;    &lt;dbl&gt;
+R&gt;  1 2019-11-01 Offshore  18.8
+R&gt;  2 2019-11-01 Front     18.4
+R&gt;  3 2019-11-01 Coast     15.9
+R&gt;  4 2019-11-02 Offshore  19.4
+R&gt;  5 2019-11-02 Front     19.2
+R&gt;  6 2019-11-02 Coast     16.2
+R&gt;  7 2019-11-03 Offshore  19.7
+R&gt;  8 2019-11-03 Front     20.5
+R&gt;  9 2019-11-03 Coast     16.3
+R&gt; 10 2019-11-04 Offshore  20.2
+R&gt; # ℹ 80 more rows</code></pre>
+</div>
+</div>
+<p><code>mutate()</code> adds the dates as a new column. In <code>pivot_longer()</code>, <code>cols = -time</code> means “every column except <code>time</code>”. The former column names go into <code>station</code> and the values into <code>sst</code>.</p>
+<p>The long table makes per-station summaries straightforward:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-label="1"></a>station_summary <span class="ot">&lt;-</span> station_tbl <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-label="2"></a>  <span class="fu">group_by</span>(station) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">mean =</span> <span class="fu">mean</span>(sst), <span class="at">min =</span> <span class="fu">min</span>(sst), <span class="at">max =</span> <span class="fu">max</span>(sst)) <span class="sc">|&gt;</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-label="4"></a>  <span class="fu">mutate</span>(<span class="at">range =</span> max <span class="sc">-</span> min)</span>
+<span id="cb34-5"><a href="#cb34-5" aria-label="5"></a>station_summary</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 3 × 5
+R&gt;   station   mean   min   max range
+R&gt;   &lt;chr&gt;    &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt; &lt;dbl&gt;
+R&gt; 1 Coast     17.2  15.9  19.1  3.26
+R&gt; 2 Front     22.2  18.4  25.1  6.72
+R&gt; 3 Offshore  21.4  18.8  22.4  3.67</code></pre>
+</div>
+</div>
+<p>The wide layout returns when you want a day-by-day difference between two stations. Here <code>pivot_wider()</code> rebuilds one column per station, and <code>mutate()</code> subtracts the coastal temperature from the offshore one:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-label="1"></a>contrast <span class="ot">&lt;-</span> station_tbl <span class="sc">|&gt;</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-label="2"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> station, <span class="at">values_from =</span> sst) <span class="sc">|&gt;</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">offshore_minus_coast =</span> Offshore <span class="sc">-</span> Coast)</span>
+<span id="cb36-4"><a href="#cb36-4" aria-label="4"></a>contrast <span class="sc">|&gt;</span></span>
+<span id="cb36-5"><a href="#cb36-5" aria-label="5"></a>  <span class="fu">summarise</span>(<span class="at">mean_difference =</span> <span class="fu">mean</span>(offshore_minus_coast),</span>
+<span id="cb36-6"><a href="#cb36-6" aria-label="6"></a>            <span class="at">smallest =</span> <span class="fu">min</span>(offshore_minus_coast),</span>
+<span id="cb36-7"><a href="#cb36-7" aria-label="7"></a>            <span class="at">largest =</span> <span class="fu">max</span>(offshore_minus_coast))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 1 × 3
+R&gt;   mean_difference smallest largest
+R&gt;             &lt;dbl&gt;    &lt;dbl&gt;   &lt;dbl&gt;
+R&gt; 1            4.14     1.31    5.61</code></pre>
+</div>
+</div>
+<p>On the 18° S line, the offshore cell was on average 4.1 °C warmer than the coastal cell during November.</p>
+</section>
+</section>
+<section id="how-many-chunks-does-each-request-touch" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> How many chunks does each request touch?</h1>
+<p>This store keeps its temperatures in chunks of 10 days × 40 latitudes × 40 longitudes, so the 30 × 80 × 80 array is cut into 3 × 2 × 2 = 12 chunk files. A request touches a chunk file whenever any of the requested values falls inside that chunk. We can work out which chunks each request touches from the first and last positions it needs along each dimension. Dividing a position by the chunk length and rounding up with <code>ceiling()</code> gives the chunk number, counted from one.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-label="1"></a>requests <span class="ot">&lt;-</span> <span class="fu">tribble</span>(</span>
+<span id="cb38-2"><a href="#cb38-2" aria-label="2"></a>  <span class="sc">~</span>request,              <span class="sc">~</span>t1, <span class="sc">~</span>t2, <span class="sc">~</span>y1, <span class="sc">~</span>y2, <span class="sc">~</span>x1, <span class="sc">~</span>x2,</span>
+<span id="cb38-3"><a href="#cb38-3" aria-label="3"></a>  <span class="st">"one day (15 Nov)"</span>,     <span class="dv">15</span>,  <span class="dv">15</span>,   <span class="dv">1</span>,  <span class="dv">80</span>,   <span class="dv">1</span>,  <span class="dv">80</span>,</span>
+<span id="cb38-4"><a href="#cb38-4" aria-label="4"></a>  <span class="st">"one cell, all days"</span>,    <span class="dv">1</span>,  <span class="dv">30</span>,  <span class="dv">20</span>,  <span class="dv">20</span>,   <span class="dv">5</span>,   <span class="dv">5</span>,</span>
+<span id="cb38-5"><a href="#cb38-5" aria-label="5"></a>  <span class="st">"box, first week"</span>,       <span class="dv">1</span>,   <span class="dv">7</span>,  <span class="dv">31</span>,  <span class="dv">40</span>,  <span class="dv">21</span>,  <span class="dv">30</span>,</span>
+<span id="cb38-6"><a href="#cb38-6" aria-label="6"></a>  <span class="st">"18° S line, all days"</span>,  <span class="dv">1</span>,  <span class="dv">30</span>,  <span class="dv">20</span>,  <span class="dv">20</span>,   <span class="dv">1</span>,  <span class="dv">80</span></span>
+<span id="cb38-7"><a href="#cb38-7" aria-label="7"></a>)</span>
+<span id="cb38-8"><a href="#cb38-8" aria-label="8"></a></span>
+<span id="cb38-9"><a href="#cb38-9" aria-label="9"></a>requests <span class="sc">|&gt;</span></span>
+<span id="cb38-10"><a href="#cb38-10" aria-label="10"></a>  <span class="fu">mutate</span>(<span class="at">values =</span> (t2 <span class="sc">-</span> t1 <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span> (y2 <span class="sc">-</span> y1 <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span> (x2 <span class="sc">-</span> x1 <span class="sc">+</span> <span class="dv">1</span>),</span>
+<span id="cb38-11"><a href="#cb38-11" aria-label="11"></a>         <span class="at">chunk_files =</span> (<span class="fu">ceiling</span>(t2 <span class="sc">/</span> <span class="dv">10</span>) <span class="sc">-</span> <span class="fu">ceiling</span>(t1 <span class="sc">/</span> <span class="dv">10</span>) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span></span>
+<span id="cb38-12"><a href="#cb38-12" aria-label="12"></a>                       (<span class="fu">ceiling</span>(y2 <span class="sc">/</span> <span class="dv">40</span>) <span class="sc">-</span> <span class="fu">ceiling</span>(y1 <span class="sc">/</span> <span class="dv">40</span>) <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">*</span></span>
+<span id="cb38-13"><a href="#cb38-13" aria-label="13"></a>                       (<span class="fu">ceiling</span>(x2 <span class="sc">/</span> <span class="dv">40</span>) <span class="sc">-</span> <span class="fu">ceiling</span>(x1 <span class="sc">/</span> <span class="dv">40</span>) <span class="sc">+</span> <span class="dv">1</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb38-14"><a href="#cb38-14" aria-label="14"></a>  <span class="fu">select</span>(request, values, chunk_files)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 4 × 3
+R&gt;   request              values chunk_files
+R&gt;   &lt;chr&gt;                 &lt;dbl&gt;       &lt;dbl&gt;
+R&gt; 1 one day (15 Nov)       6400           4
+R&gt; 2 one cell, all days       30           3
+R&gt; 3 box, first week         700           1
+R&gt; 4 18° S line, all days   2400           6</code></pre>
+</div>
+</div>
+<p><code>tribble()</code> lets you type a small table row by row, which is easier to read than column by column for a list of cases like this one. The columns <code>t1</code> to <code>x2</code> hold the first and last positions of each request along time, latitude and longitude. <a href="#fig-requests" class="quarto-xref">Figure&nbsp;3</a> shows the same four requests drawn against the chunk grid.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-requests" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four rows of panels. One day touches four chunks in the middle time block. One cell for all days touches one chunk in each of the three time blocks. The first-week box touches one chunk. The 18 degrees south line touches two chunks in each time block.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-requests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-reading-data_files/figure-html/fig-requests-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="Four rows of panels. One day touches four chunks in the middle time block. One cell for all days touches one chunk in each of the three time blocks. The first-week box touches one chunk. The 18 degrees south line touches two chunks in each time block.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-requests-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Chunk files touched by four requests to the OSTIA example store. Each small square is one chunk of 40 × 40 cells, shown for each of the three 10-day time chunks. Orange chunks must be read and decompressed; the dark marks show the values that were requested.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The two time-series requests show the cost of the chunk layout most clearly. A single cell for all 30 days returns only 30 values, but rzarr must open three chunk files, one per 10-day block, to collect those 30 values. The map for one day returns 6,400 values from four files. This store was chunked with maps in mind. <a href="./09-chunks.html">Tutorial 9</a> shows how to choose a chunk shape for the requests you make most often, and how much time the right choice saves.</p>
+</section>
+<section id="two-views-of-the-front" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Two views of the front</h1>
+<p>We can now answer the two questions from the introduction. First, read every day along the 18° S line. The grid centre lies at −18.025°, so a narrow range around it selects exactly one latitude:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-label="1"></a>line <span class="ot">&lt;-</span> <span class="fu">zarr_read_variable</span>(store, <span class="st">"sea_surface_temperature"</span>,</span>
+<span id="cb40-2"><a href="#cb40-2" aria-label="2"></a>                           <span class="at">subset =</span> <span class="fu">list</span>(<span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">18.04</span>, <span class="sc">-</span><span class="fl">18.01</span>)))</span>
+<span id="cb40-3"><a href="#cb40-3" aria-label="3"></a><span class="fu">dim</span>(line<span class="sc">$</span>data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 30  1 80</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-label="1"></a>line_tbl <span class="ot">&lt;-</span> <span class="fu">zarr_as_data_frame</span>(line) <span class="sc">|&gt;</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-label="2"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-label="3"></a>  <span class="fu">filter</span>(<span class="sc">!</span><span class="fu">is.na</span>(sea_surface_temperature))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Asking for a narrow range rather than the exact value avoids a common problem with decimal coordinates. A latitude stored as −18.025 may differ from the number you type in the last few decimal places, so an exact match can fail (<a href="./04-coordinates.html">Tutorial 4</a> explains why). <code>filter(!is.na(...))</code> drops the land cells east of the coast.</p>
+<p>A <strong>Hovmöller diagram</strong> plots one coordinate against time, with colour showing the measurement. It’s a compact way to see whether features move or persist (<a href="#fig-hovmoller" class="quarto-xref">Figure&nbsp;4</a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-label="1"></a><span class="fu">ggplot</span>(line_tbl, <span class="fu">aes</span>(<span class="at">x =</span> lon, <span class="at">y =</span> time, <span class="at">fill =</span> sea_surface_temperature)) <span class="sc">+</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-label="2"></a>  <span class="fu">geom_raster</span>() <span class="sc">+</span></span>
+<span id="cb43-3"><a href="#cb43-3" aria-label="3"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"turbo"</span>) <span class="sc">+</span></span>
+<span id="cb43-4"><a href="#cb43-4" aria-label="4"></a>  <span class="fu">scale_y_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 week"</span>, <span class="at">date_labels =</span> <span class="st">"%d %b"</span>, <span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb43-5"><a href="#cb43-5" aria-label="5"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">expand =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>)) <span class="sc">+</span></span>
+<span id="cb43-6"><a href="#cb43-6" aria-label="6"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Longitude (°E)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">fill =</span> <span class="st">"SST (°C)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-hovmoller" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Longitude on the x-axis from 10 to 11.8 degrees east and date on the y-axis. Water warmer than 21 degrees offshore turns to water below 18 degrees in the easternmost cells for most of the month.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-hovmoller-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-reading-data_files/figure-html/fig-hovmoller-1.png" class="img-fluid figure-img" style="width:85.0%" alt="Longitude on the x-axis from 10 to 11.8 degrees east and date on the y-axis. Water warmer than 21 degrees offshore turns to water below 18 degrees in the easternmost cells for most of the month.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-hovmoller-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Hovmöller diagram of OSTIA sea surface temperature along 18.025° S in November 2019. Each column of cells is one longitude and each row is one day. The coast lies at the right-hand edge.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-label="1"></a>line_means <span class="ot">&lt;-</span> line_tbl <span class="sc">|&gt;</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-label="2"></a>  <span class="fu">group_by</span>(lon) <span class="sc">|&gt;</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">mean_sst =</span> <span class="fu">mean</span>(sea_surface_temperature))</span>
+<span id="cb44-4"><a href="#cb44-4" aria-label="4"></a>line_means <span class="sc">|&gt;</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-label="5"></a>  <span class="fu">slice</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="fu">n</span>()))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 2
+R&gt;     lon mean_sst
+R&gt;   &lt;dbl&gt;    &lt;dbl&gt;
+R&gt; 1  10.0     21.5
+R&gt; 2  11.8     17.2</code></pre>
+</div>
+</div>
+<p><code>slice(c(1, n()))</code> keeps the first and last rows, namely the westernmost and easternmost ocean cells. Averaged over the month, the cell at 10.0249996° E was 21.5 °C and the cell beside the coast at 11.8249998° E was 17.2 °C. For most of the month, water cooler than 18 °C occupies the easternmost few tenths of a degree, which is consistent with coastal upwelling. Around 8 to 10 November a pulse of water warmer than 22 °C crossed the line near 11.3° E, and from the second week onwards the western half of the line stayed warmer than 21 °C.</p>
+<p>Now the three stations (<a href="#fig-stations" class="quarto-xref">Figure&nbsp;5</a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-label="1"></a><span class="fu">ggplot</span>(station_tbl, <span class="fu">aes</span>(<span class="at">x =</span> time, <span class="at">y =</span> sst, <span class="at">colour =</span> station)) <span class="sc">+</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-label="2"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-label="3"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">Offshore =</span> <span class="st">"#AF522D"</span>, <span class="at">Front =</span> <span class="st">"#006B71"</span>, <span class="at">Coast =</span> <span class="st">"#145067"</span>)) <span class="sc">+</span></span>
+<span id="cb46-4"><a href="#cb46-4" aria-label="4"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"1 week"</span>, <span class="at">date_labels =</span> <span class="st">"%d %b"</span>) <span class="sc">+</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-label="5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"SST (°C)"</span>, <span class="at">colour =</span> <span class="st">"Station"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-stations" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Three lines. The front site varies most, from about 18 to 25 degrees. The offshore site stays between about 19 and 22.5 degrees. The coastal site stays lowest, mostly below 18 degrees.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-stations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="05-reading-data_files/figure-html/fig-stations-1.png" class="img-fluid figure-img" style="width:85.0%" alt="Three lines. The front site varies most, from about 18 to 25 degrees. The offshore site stays between about 19 and 22.5 degrees. The coastal site stays lowest, mostly below 18 degrees.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-stations-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: Daily OSTIA sea surface temperature in November 2019 at the grid cells nearest three sites: offshore and at the coast on the 18° S line, and on the Angola–Benguela front near 16.6° S.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The station on the front changed the most, with a range of 6.7 °C over the month, compared with 3.7 °C offshore and 3.3 °C at the coast. A front separates two water masses, so a small shift in its position swaps warm water for cool water at a fixed site. A single station on a front therefore records the movement of the front as much as any warming or cooling of the water itself.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-label="1"></a><span class="fu">unlink</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="exercises" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Exercises</h1>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Try these yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Use <code>zarr_read()</code> to read the whole time series at position 20 (latitude) and 37 (longitude). Check with <code>zarr_coords()</code> that this is the coastal cell, and confirm that its values match the <code>Coast</code> column of <code>series$data</code>.</li>
+<li>Draw a Hovmöller diagram along 16.575° S instead. Does the front move east and west during the month?</li>
+<li>Add a fourth station of your own to <code>sites</code>. Before you plot it, check <code>distance_km</code>. What happens if you place the station on land?</li>
+<li>Extend the chunk table with a request for the whole area from 9 to 12 November. How many chunk files does it touch, and why is the count larger than for the 15 November request?</li>
+</ol>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ajsmit\.github\.io\/rzarr-pages\/tutorials\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+            // default icon
+            link.classList.add("external");
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./04-coordinates.html" class="pagination-link" aria-label="4. Coordinates, dimensions and positions">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">4. Coordinates, dimensions and positions</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./06-maps.html" class="pagination-link" aria-label="6. From arrays to maps">
+        <span class="nav-page-text">6. From arrays to maps</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

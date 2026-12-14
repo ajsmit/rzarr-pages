@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>12. Regions, polygons, areas and new grids – rzarr tutorials</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./13-trends.html" rel="next">
+<link href="./11-time.html" rel="prev">
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-86bb287a0734e2fdc93cfec78a819547.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">rzarr tutorials</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/"> 
+<span class="menu-text">rzarr home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/reference/"> 
+<span class="menu-text">Function reference</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/articles/"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./11-time.html">Applied analyses</a></li><li class="breadcrumb-item"><a href="./12-space.html">12. Regions, polygons, areas and new grids</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">rzarr tutorials</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Beginners</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-first-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. First steps with R and rzarr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-zarr-store.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. What is a Zarr store?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-and-netcdf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Zarr, R objects and NetCDF</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-coordinates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Coordinates, dimensions and positions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-reading-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Reading only what you need</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Building analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-maps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. From arrays to maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-packed-missing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Packed values, fill values and missing data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-create-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Creating and writing a store</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-chunks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Chunks and speed</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-delayed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Delayed calculations on large records</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Applied analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Climatologies, anomalies and time aggregation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-space.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">12. Regions, polygons, areas and new grids</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-trends.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Trends across 42 years at the Angola–Benguela front</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-heatwaves.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Marine heatwaves with heatwave3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-water-column.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Through the water column: depth as a fourth dimension</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#average-over-a-survey-area" id="toc-average-over-a-survey-area" class="nav-link active" data-scroll-target="#average-over-a-survey-area"><span class="header-section-number">1</span> Average over a survey area</a>
+  <ul class="collapse">
+  <li><a href="#which-cells-are-inside-the-polygon" id="toc-which-cells-are-inside-the-polygon" class="nav-link" data-scroll-target="#which-cells-are-inside-the-polygon"><span class="header-section-number">1.1</span> Which cells are inside the polygon?</a></li>
+  </ul></li>
+  <li><a href="#why-cell-area-changes-with-latitude" id="toc-why-cell-area-changes-with-latitude" class="nav-link" data-scroll-target="#why-cell-area-changes-with-latitude"><span class="header-section-number">2</span> Why cell area changes with latitude</a></li>
+  <li><a href="#move-a-map-onto-a-coarser-grid" id="toc-move-a-map-onto-a-coarser-grid" class="nav-link" data-scroll-target="#move-a-map-onto-a-coarser-grid"><span class="header-section-number">3</span> Move a map onto a coarser grid</a>
+  <ul class="collapse">
+  <li><a href="#compare-the-two-grids" id="toc-compare-the-two-grids" class="nav-link" data-scroll-target="#compare-the-two-grids"><span class="header-section-number">3.1</span> Compare the two grids</a></li>
+  <li><a href="#values-at-points" id="toc-values-at-points" class="nav-link" data-scroll-target="#values-at-points"><span class="header-section-number">3.2</span> Values at points</a></li>
+  </ul></li>
+  <li><a href="#a-section-across-the-front" id="toc-a-section-across-the-front" class="nav-link" data-scroll-target="#a-section-across-the-front"><span class="header-section-number">4</span> A section across the front</a></li>
+  <li><a href="#clean-up" id="toc-clean-up" class="nav-link" data-scroll-target="#clean-up"><span class="header-section-number">5</span> Clean up</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">6</span> Exercises</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./11-time.html">Applied analyses</a></li><li class="breadcrumb-item"><a href="./12-space.html">12. Regions, polygons, areas and new grids</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">12. Regions, polygons, areas and new grids</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Field work rarely follows the rows and columns of a satellite grid. A survey covers an irregular area of shelf, a mooring sits between grid centres, and a ship steams along a line that cuts across the grid at an angle. This tutorial is about matching gridded measurements to those shapes. You’ll average temperature over a survey polygon, see why grid cells near the poles count for less than cells near the equator, move a map onto a coarser grid, estimate values at points and, finally, sample temperature along a line across the Angola–Benguela front.</p>
+<p>The tutorial ends with two conclusion figures, namely a pair of maps comparing the native 0.05° OSTIA grid with a 0.25° grid, and a temperature section across the front on three dates in November 2019.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(sf)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-label="4"></a><span class="fu">library</span>(rzarr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>sf</strong> (simple features) is the standard R package for points, lines and polygons. We use it here to read a polygon from a shapefile and draw it with ggplot2. <strong>patchwork</strong> places separate ggplot2 figures side by side.</p>
+<section id="average-over-a-survey-area" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Average over a survey area</h1>
+<p>rzarr includes a polygon outlining part of the shelf off the west coast of South Africa. A <strong>shapefile</strong> is several files with the same name and different extensions (<code>.shp</code>, <code>.shx</code>, <code>.dbf</code> and <code>.prj</code>), and you give R the path to the <code>.shp</code> file. <code>st_read()</code> reads it, and <code>st_transform(4326)</code> converts its coordinates to longitude and latitude in degrees (EPSG code 4326 is the WGS 84 geographic system):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>shelf_file <span class="ot">&lt;-</span> <span class="fu">system.file</span>(<span class="st">"extdata"</span>, <span class="st">"region"</span>, <span class="st">"shelf.shp"</span>, <span class="at">package =</span> <span class="st">"rzarr"</span>)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a>shelf <span class="ot">&lt;-</span> <span class="fu">st_read</span>(shelf_file, <span class="at">quiet =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a>  <span class="fu">st_transform</span>(<span class="dv">4326</span>)</span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a><span class="fu">st_bbox</span>(shelf)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt;   xmin   ymin   xmax   ymax 
+R&gt;  14.75 -33.25  17.25 -31.75</code></pre>
+</div>
+</div>
+<p><code>system.file()</code> finds a file installed with a package, and <code>st_bbox()</code> gives the rectangle enclosing the polygon. The polygon spans 14.75° to 17.25° E and 31.75° to 33.25° S.</p>
+<p>The daily temperature example covers the same area with six grid cells, at 32° and 33° S and at 15°, 16° and 17° E, for 15 February to 16 March 2020. Each value is the OSTIA estimate at the grid centre nearest to those positions. Convert the file to a Zarr store and open the temperature as a delayed field:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>sst_store <span class="ot">&lt;-</span> <span class="fu">zarr_from_netcdf</span>(<span class="fu">zarr_example_netcdf</span>(<span class="st">"daily-sst"</span>), <span class="fu">tempfile</span>())</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a>sst <span class="ot">&lt;-</span> <span class="fu">zarr_lazy</span>(sst_store, <span class="st">"sea_surface_temperature"</span>)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a><span class="fu">zarr_coords</span>(sst_store, <span class="st">"sea_surface_temperature"</span>)[<span class="fu">c</span>(<span class="st">"lat"</span>, <span class="st">"lon"</span>)]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; $lat
+R&gt; [1] -31.975 -33.025
+R&gt; 
+R&gt; $lon
+R&gt; [1] 14.975 15.975 16.975</code></pre>
+</div>
+</div>
+<section id="which-cells-are-inside-the-polygon" class="level2" data-number="1.1">
+<h2 data-number="1.1" class="anchored" data-anchor-id="which-cells-are-inside-the-polygon"><span class="header-section-number">1.1</span> Which cells are inside the polygon?</h2>
+<p>There are two ways to decide which cells belong to a region (<a href="#fig-polygon-weights" class="quarto-xref">Figure&nbsp;1</a>). The <strong>centre test</strong> keeps a cell when its centre falls inside the polygon, and every kept cell counts equally. <strong>Area weighting</strong> uses the area of the overlap between each cell and the polygon, so a cell that is mostly outside the polygon contributes less to the mean.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-polygon-weights" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A grid of two rows and three columns with an L-shaped polygon. Five centres are inside the polygon. The south-eastern cell has zero overlap, and the north-eastern cell overlaps by 4,060 square kilometres.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-polygon-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="12-space_files/figure-html/fig-polygon-weights-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="A grid of two rows and three columns with an L-shaped polygon. Five centres are inside the polygon. The south-eastern cell has zero overlap, and the north-eastern cell overlaps by 4,060 square kilometres.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-polygon-weights-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The shelf polygon (orange outline) over the six cells of the daily temperature example. Dots mark cell centres; a filled dot passes the centre test. The number in each cell is the area (km²) shared by the cell and the polygon, as returned by <code>zarr_region_weights()</code>.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>zarr_extract()</code> applies the centre test. With <code>as = "data.frame"</code> it returns one row per selected cell and day:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>inside <span class="ot">&lt;-</span> <span class="fu">zarr_extract</span>(sst_store, <span class="st">"sea_surface_temperature"</span>, shelf_file,</span>
+<span id="cb6-2"><a href="#cb6-2" aria-label="2"></a>                       <span class="at">as =</span> <span class="st">"data.frame"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-label="3"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-label="4"></a>  <span class="fu">rename</span>(<span class="at">sst =</span> sea_surface_temperature)</span>
+<span id="cb6-5"><a href="#cb6-5" aria-label="5"></a>inside <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-label="6"></a>  <span class="fu">distinct</span>(lat, lon)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 5 × 2
+R&gt;     lat   lon
+R&gt;   &lt;dbl&gt; &lt;dbl&gt;
+R&gt; 1 -32.0  15.0
+R&gt; 2 -33.0  15.0
+R&gt; 3 -32.0  16.0
+R&gt; 4 -33.0  16.0
+R&gt; 5 -32.0  17.0</code></pre>
+</div>
+</div>
+<p><code>distinct()</code> keeps one row for each unique combination of the named columns, so this lists the 5 cells that passed the test. The simple regional mean gives each of them equal weight:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-label="1"></a>simple <span class="ot">&lt;-</span> inside <span class="sc">|&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-label="2"></a>  <span class="fu">group_by</span>(time) <span class="sc">|&gt;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">simple =</span> <span class="fu">mean</span>(sst))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>zarr_region_weights()</code> calculates the overlap areas, and <code>zarr_zonal()</code> uses them to make an area-weighted mean for each day:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a>weights <span class="ot">&lt;-</span> <span class="fu">zarr_region_weights</span>(sst, shelf)</span>
+<span id="cb9-2"><a href="#cb9-2" aria-label="2"></a>areas <span class="ot">&lt;-</span> weights<span class="sc">$</span>weights[[<span class="dv">1</span>]]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-label="3"></a><span class="fu">tibble</span>(<span class="at">lat =</span> <span class="fu">rep</span>(weights<span class="sc">$</span>coords<span class="sc">$</span>lat[areas<span class="sc">$</span>lat], <span class="at">times =</span> <span class="dv">3</span>),</span>
+<span id="cb9-4"><a href="#cb9-4" aria-label="4"></a>       <span class="at">lon =</span> <span class="fu">rep</span>(weights<span class="sc">$</span>coords<span class="sc">$</span>lon[areas<span class="sc">$</span>lon], <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb9-5"><a href="#cb9-5" aria-label="5"></a>       <span class="at">area_km2 =</span> <span class="fu">as.vector</span>(areas<span class="sc">$</span>area))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 6 × 3
+R&gt;     lat   lon area_km2
+R&gt;   &lt;dbl&gt; &lt;dbl&gt;    &lt;dbl&gt;
+R&gt; 1 -33.0  15.0    5643.
+R&gt; 2 -32.0  15.0    5690.
+R&gt; 3 -33.0  16.0    6033.
+R&gt; 4 -32.0  16.0    7261.
+R&gt; 5 -33.0  17.0       0 
+R&gt; 6 -32.0  17.0    4060.</code></pre>
+</div>
+</div>
+<p>The weights object is a list. <code>areas$area</code> is a matrix of overlap areas, and <code>areas$lat</code> and <code>areas$lon</code> say which coordinates its rows and columns belong to. R reads a matrix one column at a time, which is why the latitudes repeat with <code>times</code> and the longitudes with <code>each</code>. These are the numbers in <a href="#fig-polygon-weights" class="quarto-xref">Figure&nbsp;1</a>.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-label="1"></a>zonal <span class="ot">&lt;-</span> <span class="fu">zarr_zonal</span>(sst, weights) <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-label="2"></a>  <span class="fu">as_tibble</span>()</span>
+<span id="cb11-3"><a href="#cb11-3" aria-label="3"></a>zonal</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 31 × 5
+R&gt;    region time        mean area_km2 coverage
+R&gt;     &lt;int&gt; &lt;date&gt;     &lt;dbl&gt;    &lt;dbl&gt;    &lt;dbl&gt;
+R&gt;  1      1 2020-02-15  20.0   28687.        1
+R&gt;  2      1 2020-02-16  20.2   28687.        1
+R&gt;  3      1 2020-02-17  20.2   28687.        1
+R&gt;  4      1 2020-02-18  20.1   28687.        1
+R&gt;  5      1 2020-02-19  20.1   28687.        1
+R&gt;  6      1 2020-02-20  20.0   28687.        1
+R&gt;  7      1 2020-02-21  19.9   28687.        1
+R&gt;  8      1 2020-02-22  20.2   28687.        1
+R&gt;  9      1 2020-02-23  20.0   28687.        1
+R&gt; 10      1 2020-02-24  19.9   28687.        1
+R&gt; # ℹ 21 more rows</code></pre>
+</div>
+</div>
+<p><code>zarr_zonal()</code> returns the weighted <code>mean</code>, the area of the polygon with valid data (<code>area_km2</code>) and the fraction of the polygon covered by valid data (<code>coverage</code>). Coverage is 1 on every day here, because none of the six cells has missing values.</p>
+<p>Now join the two means by date and compare them:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-label="1"></a>regional <span class="ot">&lt;-</span> zonal <span class="sc">|&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-label="2"></a>  <span class="fu">select</span>(time, <span class="at">weighted =</span> mean) <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-label="3"></a>  <span class="fu">left_join</span>(simple, <span class="at">by =</span> <span class="st">"time"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-label="4"></a>  <span class="fu">mutate</span>(<span class="at">difference =</span> weighted <span class="sc">-</span> simple)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-label="5"></a>regional <span class="sc">|&gt;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-label="6"></a>  <span class="fu">summarise</span>(<span class="at">mean_difference =</span> <span class="fu">mean</span>(difference),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-label="7"></a>            <span class="at">largest_difference =</span> <span class="fu">max</span>(<span class="fu">abs</span>(difference)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 1 × 2
+R&gt;   mean_difference largest_difference
+R&gt;             &lt;dbl&gt;              &lt;dbl&gt;
+R&gt; 1          0.0544              0.119</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a>regional <span class="sc">|&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-label="2"></a>  <span class="fu">pivot_longer</span>(<span class="fu">c</span>(weighted, simple), <span class="at">names_to =</span> <span class="st">"method"</span>, <span class="at">values_to =</span> <span class="st">"sst"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-label="3"></a>  <span class="fu">ggplot</span>(<span class="fu">aes</span>(<span class="at">x =</span> time, <span class="at">y =</span> sst, <span class="at">colour =</span> method)) <span class="sc">+</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-label="4"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-label="5"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="at">simple =</span> <span class="st">"#AF522D"</span>, <span class="at">weighted =</span> <span class="st">"#145067"</span>),</span>
+<span id="cb15-6"><a href="#cb15-6" aria-label="6"></a>                      <span class="at">labels =</span> <span class="fu">c</span>(<span class="st">"centre test"</span>, <span class="st">"area weighted"</span>)) <span class="sc">+</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-label="7"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"SST (°C)"</span>, <span class="at">colour =</span> <span class="cn">NULL</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-regional-means" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two lines that follow each other closely, with the area-weighted mean usually slightly above the simple mean.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-regional-means-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="12-space_files/figure-html/fig-regional-means-1.png" class="img-fluid figure-img" style="width:85.0%" alt="Two lines that follow each other closely, with the area-weighted mean usually slightly above the simple mean.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regional-means-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Daily mean SST over the shelf polygon, 15 February to 16 March 2020, from the centre test with equal weights and from area weighting.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>pivot_longer()</code> from tidyr stacks the two mean columns into one <code>sst</code> column, with a new <code>method</code> column saying where each value came from. ggplot2 can then colour the lines by method.</p>
+<p>The two means differ by up to 0.12 °C on a single day. The weighted mean gives the north-eastern cell (32° S, 17° E) 4,060 km² of weight, even though its centre is near the polygon’s edge, and it gives the south-eastern cell none. Six cells is a coarse description of a polygon of this size, and with a finer grid the two methods converge.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What area does a value represent?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>rzarr places cell edges halfway between neighbouring centres. In this small example each value therefore represents a cell about 1° across, although OSTIA itself has 0.05° cells. That’s fine for learning how the functions work, but for real work, extract the region from the full-resolution grid so that each value represents the area it was estimated for.</p>
+</div>
+</div>
+</section>
+</section>
+<section id="why-cell-area-changes-with-latitude" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Why cell area changes with latitude</h1>
+<p>A grid cell 0.05° wide in longitude and 0.05° high in latitude is not the same size everywhere. Lines of longitude converge towards the poles, so the east–west width of a cell shrinks in proportion to the cosine of the latitude. <code>zarr_cell_area()</code> calculates cell areas on a spherical Earth:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a>lat <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">89.975</span>, <span class="sc">-</span><span class="fl">0.025</span>, <span class="at">by =</span> <span class="fl">0.05</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-label="2"></a>cell_areas <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">lat =</span> lat,</span>
+<span id="cb16-3"><a href="#cb16-3" aria-label="3"></a>                     <span class="at">area_km2 =</span> <span class="fu">zarr_cell_area</span>(<span class="fu">c</span>(<span class="fl">10.025</span>, <span class="fl">10.075</span>), lat)[, <span class="dv">1</span>])</span>
+<span id="cb16-4"><a href="#cb16-4" aria-label="4"></a>cell_areas <span class="sc">|&gt;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-label="5"></a>  <span class="fu">filter</span>(<span class="fu">near</span>(lat, <span class="sc">-</span><span class="fl">0.025</span>) <span class="sc">|</span> <span class="fu">near</span>(lat, <span class="sc">-</span><span class="fl">30.025</span>) <span class="sc">|</span> <span class="fu">near</span>(lat, <span class="sc">-</span><span class="fl">60.025</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 3 × 2
+R&gt;       lat area_km2
+R&gt;     &lt;dbl&gt;    &lt;dbl&gt;
+R&gt; 1 -60.0       15.4
+R&gt; 2 -30.0       26.8
+R&gt; 3  -0.025     30.9</code></pre>
+</div>
+</div>
+<p><code>zarr_cell_area()</code> returns a matrix with latitudes in rows and longitudes in columns. <code>[, 1]</code> takes the first column, since every column has the same areas. <code>near()</code> compares numbers while allowing for the tiny rounding errors in decimal fractions such as 0.05, and <code>|</code> means <em>or</em>. A plain <code>==</code> would miss some of these latitudes, because <code>seq()</code> accumulates rounding errors as it counts in steps of 0.05.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-label="1"></a><span class="fu">ggplot</span>(cell_areas, <span class="fu">aes</span>(<span class="at">x =</span> lat, <span class="at">y =</span> area_km2)) <span class="sc">+</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-label="2"></a>  <span class="fu">annotate</span>(<span class="st">"rect"</span>, <span class="at">xmin =</span> <span class="sc">-</span><span class="dv">19</span>, <span class="at">xmax =</span> <span class="sc">-</span><span class="dv">15</span>, <span class="at">ymin =</span> <span class="sc">-</span><span class="cn">Inf</span>, <span class="at">ymax =</span> <span class="cn">Inf</span>,</span>
+<span id="cb18-3"><a href="#cb18-3" aria-label="3"></a>           <span class="at">fill =</span> <span class="st">"#E9F6F4"</span>) <span class="sc">+</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-label="4"></a>  <span class="fu">geom_line</span>(<span class="at">colour =</span> <span class="st">"#145067"</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-label="5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Latitude (°N)"</span>, <span class="at">y =</span> <span class="st">"Cell area (km²)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-cell-area" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A curve falling from about 31 square kilometres at the equator to zero at the South Pole. The shaded band near 15 to 19 degrees south covers areas just under 30 square kilometres.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-cell-area-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="12-space_files/figure-html/fig-cell-area-1.png" class="img-fluid figure-img" style="width:85.0%" alt="A curve falling from about 31 square kilometres at the equator to zero at the South Pole. The shaded band near 15 to 19 degrees south covers areas just under 30 square kilometres.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-cell-area-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Area of a 0.05° by 0.05° grid cell against latitude in the Southern Hemisphere. The shaded band marks the latitudes of the OSTIA example (15–19° S).
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Over the 4° of latitude in the OSTIA example the cell area changes by only about 2%. An unweighted mean over that grid is therefore very close to the area-weighted mean. <code>zarr_weighted()</code> calculates the area-weighted mean over <code>lat</code> and <code>lon</code> for each day, and <code>zarr_reduce()</code> gives the unweighted mean:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a>ostia_store <span class="ot">&lt;-</span> <span class="fu">zarr_example</span>(<span class="at">example =</span> <span class="st">"ostia"</span>)</span>
+<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a>ostia <span class="ot">&lt;-</span> <span class="fu">zarr_dataset</span>(ostia_store)<span class="sc">$</span>sea_surface_temperature</span>
+<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-label="4"></a>area_mean <span class="ot">&lt;-</span> <span class="fu">zarr_weighted</span>(ostia, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-label="5"></a>  <span class="fu">zarr_as_data_frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-label="6"></a>  <span class="fu">as_tibble</span>()</span>
+<span id="cb19-7"><a href="#cb19-7" aria-label="7"></a>plain_mean <span class="ot">&lt;-</span> <span class="fu">zarr_reduce</span>(ostia, <span class="at">along =</span> <span class="fu">c</span>(<span class="st">"lat"</span>, <span class="st">"lon"</span>),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-label="8"></a>                          <span class="at">statistic =</span> <span class="st">"mean"</span>, <span class="at">na.rm =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-label="9"></a>  <span class="fu">zarr_as_data_frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-label="10"></a>  <span class="fu">as_tibble</span>()</span>
+<span id="cb19-11"><a href="#cb19-11" aria-label="11"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-label="12"></a><span class="fu">left_join</span>(area_mean, plain_mean, <span class="at">by =</span> <span class="st">"time"</span>, <span class="at">suffix =</span> <span class="fu">c</span>(<span class="st">"_area"</span>, <span class="st">"_plain"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-label="13"></a>  <span class="fu">mutate</span>(<span class="at">difference =</span> sea_surface_temperature_mean_area <span class="sc">-</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-label="14"></a>           sea_surface_temperature_mean_plain) <span class="sc">|&gt;</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-label="15"></a>  <span class="fu">summarise</span>(<span class="at">largest_difference =</span> <span class="fu">max</span>(<span class="fu">abs</span>(difference)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 1 × 1
+R&gt;   largest_difference
+R&gt;                &lt;dbl&gt;
+R&gt; 1             0.0144</code></pre>
+</div>
+</div>
+<p><code>na.rm = TRUE</code> leaves out the land cells. The <code>suffix</code> argument of <code>left_join()</code> keeps the two columns with the same name apart. The largest daily difference is about 0.01 °C. For a global or hemispheric mean the weighting is essential, since cells near 60° have half the area of cells at the equator (<a href="#fig-cell-area" class="quarto-xref">Figure&nbsp;3</a>).</p>
+</section>
+<section id="move-a-map-onto-a-coarser-grid" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Move a map onto a coarser grid</h1>
+<p>Models, other satellite products and ecological surveys often work on coarser grids than OSTIA. <strong>Regridding</strong> estimates values on a new set of cell centres. For temperature averaged over a cell, the appropriate method is an <strong>area mean</strong>, in which each new cell is the area-weighted mean of the old cells it overlaps (<a href="#fig-regrid" class="quarto-xref">Figure&nbsp;4</a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-regrid" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Left, a 10 by 10 grid of small cells with a grey land area in the lower right. Right, the same area as a 2 by 2 grid of large cells. Arrows connect each block of 25 small cells to one large cell. The large cell overlapping land is marked missing or ocean mean depending on na.rm.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-regrid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="12-space_files/figure-html/fig-regrid-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="Left, a 10 by 10 grid of small cells with a grey land area in the lower right. Right, the same area as a 2 by 2 grid of large cells. Arrows connect each block of 25 small cells to one large cell. The large cell overlapping land is marked missing or ocean mean depending on na.rm.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-regrid-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: Area-mean regridding from 0.05° to 0.25° cells. Each coarse cell (right) averages the 25 fine cells it contains (left). Grey fine cells are land. With <code>na.rm = FALSE</code> a coarse cell containing any land is missing; with <code>na.rm = TRUE</code> it averages the ocean cells only.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Read the map for 15 November and define the centres of the new grid. A 0.25° grid over 15–19° S and 10–14° E has 16 centres along each axis, starting 0.125° inside the edge:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a>day <span class="ot">&lt;-</span> <span class="fu">zarr_read_variable</span>(ostia_store, <span class="st">"sea_surface_temperature"</span>,</span>
+<span id="cb21-2"><a href="#cb21-2" aria-label="2"></a>                          <span class="at">subset =</span> <span class="fu">list</span>(<span class="at">time =</span> <span class="fu">as.Date</span>(<span class="st">"2019-11-15"</span>)))</span>
+<span id="cb21-3"><a href="#cb21-3" aria-label="3"></a>lon_coarse <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="fl">10.125</span>, <span class="fl">13.875</span>, <span class="at">by =</span> <span class="fl">0.25</span>)</span>
+<span id="cb21-4"><a href="#cb21-4" aria-label="4"></a>lat_coarse <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="sc">-</span><span class="fl">18.875</span>, <span class="sc">-</span><span class="fl">15.125</span>, <span class="at">by =</span> <span class="fl">0.25</span>)</span>
+<span id="cb21-5"><a href="#cb21-5" aria-label="5"></a></span>
+<span id="cb21-6"><a href="#cb21-6" aria-label="6"></a>coarse <span class="ot">&lt;-</span> <span class="fu">zarr_regrid</span>(day, lon_coarse, lat_coarse, <span class="at">method =</span> <span class="st">"area"</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" aria-label="7"></a>coarse_ocean <span class="ot">&lt;-</span> <span class="fu">zarr_regrid</span>(day, lon_coarse, lat_coarse, <span class="at">method =</span> <span class="st">"area"</span>,</span>
+<span id="cb21-8"><a href="#cb21-8" aria-label="8"></a>                            <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb21-9"><a href="#cb21-9" aria-label="9"></a><span class="fu">dim</span>(coarse<span class="sc">$</span>data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1]  1 16 16</code></pre>
+</div>
+</div>
+<p><code>seq()</code> makes a regular sequence of numbers from a start to an end value. Count the missing cells in the two versions:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a><span class="fu">tibble</span>(<span class="at">version =</span> <span class="fu">c</span>(<span class="st">"na.rm = FALSE"</span>, <span class="st">"na.rm = TRUE"</span>),</span>
+<span id="cb23-2"><a href="#cb23-2" aria-label="2"></a>       <span class="at">missing =</span> <span class="fu">c</span>(<span class="fu">sum</span>(<span class="fu">is.na</span>(coarse<span class="sc">$</span>data)), <span class="fu">sum</span>(<span class="fu">is.na</span>(coarse_ocean<span class="sc">$</span>data))),</span>
+<span id="cb23-3"><a href="#cb23-3" aria-label="3"></a>       <span class="at">cells =</span> <span class="fu">length</span>(coarse<span class="sc">$</span>data))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 3
+R&gt;   version       missing cells
+R&gt;   &lt;chr&gt;           &lt;int&gt; &lt;int&gt;
+R&gt; 1 na.rm = FALSE     138   256
+R&gt; 2 na.rm = TRUE      122   256</code></pre>
+</div>
+</div>
+<p>The 16 cells that differ lie along the coast. With <code>na.rm = FALSE</code> they are missing, because at least one of their 25 fine cells is land. With <code>na.rm = TRUE</code> they hold the mean of their ocean cells only. Neither choice is always right. If you need coastal values, keep them, but remember that a coastal coarse cell describes a smaller area of ocean than its offshore neighbours.</p>
+<section id="compare-the-two-grids" class="level2" data-number="3.1">
+<h2 data-number="3.1" class="anchored" data-anchor-id="compare-the-two-grids"><span class="header-section-number">3.1</span> Compare the two grids</h2>
+<p>To draw both maps with one ggplot2 call, stack the two tables and add a column naming the grid. <code>bind_rows()</code> stacks tables with the same columns, and its <code>.id</code> argument records which table each row came from:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a>grids <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb25-2"><a href="#cb25-2" aria-label="2"></a>  <span class="st">"0.05° (native)"</span> <span class="ot">=</span> <span class="fu">zarr_as_data_frame</span>(day),</span>
+<span id="cb25-3"><a href="#cb25-3" aria-label="3"></a>  <span class="st">"0.25° (area mean)"</span> <span class="ot">=</span> <span class="fu">zarr_as_data_frame</span>(coarse_ocean),</span>
+<span id="cb25-4"><a href="#cb25-4" aria-label="4"></a>  <span class="at">.id =</span> <span class="st">"grid"</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-label="5"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-label="6"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-label="7"></a>  <span class="fu">mutate</span>(<span class="at">grid =</span> <span class="fu">factor</span>(grid, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"0.05° (native)"</span>, <span class="st">"0.25° (area mean)"</span>)))</span>
+<span id="cb25-8"><a href="#cb25-8" aria-label="8"></a><span class="fu">count</span>(grids, grid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 2
+R&gt;   grid                  n
+R&gt;   &lt;fct&gt;             &lt;int&gt;
+R&gt; 1 0.05° (native)     6400
+R&gt; 2 0.25° (area mean)   256</code></pre>
+</div>
+</div>
+<p><code>count()</code> gives the number of rows in each group, which confirms that the coarse map has 25 times fewer cells (6400 against 256).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-label="1"></a><span class="fu">ggplot</span>(grids, <span class="fu">aes</span>(<span class="at">x =</span> lon, <span class="at">y =</span> lat, <span class="at">fill =</span> sea_surface_temperature)) <span class="sc">+</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-label="2"></a>  <span class="fu">geom_raster</span>() <span class="sc">+</span></span>
+<span id="cb27-3"><a href="#cb27-3" aria-label="3"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> grid) <span class="sc">+</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-label="4"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"turbo"</span>, <span class="at">na.value =</span> <span class="st">"grey80"</span>) <span class="sc">+</span></span>
+<span id="cb27-5"><a href="#cb27-5" aria-label="5"></a>  <span class="fu">coord_equal</span>(<span class="at">expand =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-label="6"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Longitude (°E)"</span>, <span class="at">y =</span> <span class="st">"Latitude (°N)"</span>, <span class="at">fill =</span> <span class="st">"SST (°C)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-grids" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two maps of the same area. The right-hand map is blockier, but both show warm water in the north and a cool coastal band south of 17 degrees south.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-grids-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="12-space_files/figure-html/fig-grids-1.png" class="img-fluid figure-img" style="width:100.0%" alt="Two maps of the same area. The right-hand map is blockier, but both show warm water in the north and a cool coastal band south of 17 degrees south.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-grids-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;5: OSTIA sea surface temperature on 15 November 2019 on the native 0.05° grid (left) and as area means on a 0.25° grid with land cells left out of each mean (right). Grey cells have no ocean value.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The 0.25° map keeps the large-scale pattern, namely the warm water to the north and the cool band along the coast. It loses the narrow structures, though. The cool upwelled water against the coast south of 17° S is only a few fine cells wide, so its sharp offshore edge becomes a step of one or two coarse cells, and the warm tongues near 16° S merge into broad blocks.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb28"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" aria-label="1"></a>grids <span class="sc">|&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-label="2"></a>  <span class="fu">group_by</span>(grid) <span class="sc">|&gt;</span></span>
+<span id="cb28-3"><a href="#cb28-3" aria-label="3"></a>  <span class="fu">summarise</span>(<span class="at">coldest =</span> <span class="fu">min</span>(sea_surface_temperature, <span class="at">na.rm =</span> <span class="cn">TRUE</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" aria-label="4"></a>            <span class="at">warmest =</span> <span class="fu">max</span>(sea_surface_temperature, <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 3
+R&gt;   grid              coldest warmest
+R&gt;   &lt;fct&gt;               &lt;dbl&gt;   &lt;dbl&gt;
+R&gt; 1 0.05° (native)       16.2    27.1
+R&gt; 2 0.25° (area mean)    16.5    26.7</code></pre>
+</div>
+</div>
+<p>Averaging always narrows the range of values. Here the coldest coarse cell is 0.2 °C warmer than the coldest fine cell, which bears directly on any comparison of a coarse model with the upwelling cell.</p>
+</section>
+<section id="values-at-points" class="level2" data-number="3.2">
+<h2 data-number="3.2" class="anchored" data-anchor-id="values-at-points"><span class="header-section-number">3.2</span> Values at points</h2>
+<p>For positions that don’t fall on grid centres, <code>zarr_sample()</code> estimates values from the surrounding cells. Give it a table with one row per point and a column for each dimension. <code>method = "nearest"</code> takes the closest centre, and <code>method = "bilinear"</code> interpolates between the four surrounding centres:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-label="1"></a>stations <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">station =</span> <span class="fu">c</span>(<span class="st">"offshore"</span>, <span class="st">"inshore"</span>),</span>
+<span id="cb30-2"><a href="#cb30-2" aria-label="2"></a>                   <span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">10.31</span>, <span class="fl">11.73</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">18.01</span>, <span class="sc">-</span><span class="fl">18.01</span>),</span>
+<span id="cb30-3"><a href="#cb30-3" aria-label="3"></a>                   <span class="at">time =</span> <span class="fu">as.Date</span>(<span class="st">"2019-11-15"</span>))</span>
+<span id="cb30-4"><a href="#cb30-4" aria-label="4"></a>nearest <span class="ot">&lt;-</span> <span class="fu">zarr_sample</span>(ostia, stations, <span class="at">method =</span> <span class="st">"nearest"</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-label="5"></a>bilinear <span class="ot">&lt;-</span> <span class="fu">zarr_sample</span>(ostia, stations, <span class="at">method =</span> <span class="st">"bilinear"</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-label="6"></a>point_values <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">station =</span> stations<span class="sc">$</span>station,</span>
+<span id="cb30-7"><a href="#cb30-7" aria-label="7"></a>                       <span class="at">nearest =</span> nearest<span class="sc">$</span>sea_surface_temperature,</span>
+<span id="cb30-8"><a href="#cb30-8" aria-label="8"></a>                       <span class="at">bilinear =</span> bilinear<span class="sc">$</span>sea_surface_temperature) <span class="sc">|&gt;</span></span>
+<span id="cb30-9"><a href="#cb30-9" aria-label="9"></a>  <span class="fu">mutate</span>(<span class="at">difference =</span> bilinear <span class="sc">-</span> nearest)</span>
+<span id="cb30-10"><a href="#cb30-10" aria-label="10"></a>point_values</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 4
+R&gt;   station  nearest bilinear difference
+R&gt;   &lt;chr&gt;      &lt;dbl&gt;    &lt;dbl&gt;      &lt;dbl&gt;
+R&gt; 1 offshore    22.2     22.2   -0.00811
+R&gt; 2 inshore     16.8     16.8   -0.0449</code></pre>
+</div>
+</div>
+<p>On the 0.05° grid the two estimates differ by at most 0.045 °C, because neighbouring centres are only about 5 km apart and the temperature changes little between neighbouring cells. On a coarse grid, or near a sharp front, the choice of method has a larger effect.</p>
+</section>
+</section>
+<section id="a-section-across-the-front" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> A section across the front</h1>
+<p>A ship that steams south along 11.25° E from 15.1° S to 18.9° S crosses from warm Angolan water into the cooler water of the northern Benguela. <code>zarr_transect()</code> samples a field along such a path. The path is a table of vertices, and <code>spacing_km</code> sets the largest distance between samples along each segment:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-label="1"></a>line <span class="ot">&lt;-</span> <span class="fu">tibble</span>(<span class="at">lon =</span> <span class="fu">c</span>(<span class="fl">11.25</span>, <span class="fl">11.25</span>), <span class="at">lat =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="fl">15.1</span>, <span class="sc">-</span><span class="fl">18.9</span>))</span>
+<span id="cb32-2"><a href="#cb32-2" aria-label="2"></a>three_days <span class="ot">&lt;-</span> <span class="fu">zarr_isel</span>(ostia, <span class="at">time =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">15</span>, <span class="dv">30</span>))</span>
+<span id="cb32-3"><a href="#cb32-3" aria-label="3"></a>section <span class="ot">&lt;-</span> <span class="fu">zarr_transect</span>(three_days, line, <span class="at">spacing_km =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb32-4"><a href="#cb32-4" aria-label="4"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb32-5"><a href="#cb32-5" aria-label="5"></a>  <span class="fu">rename</span>(<span class="at">sst =</span> sea_surface_temperature)</span>
+<span id="cb32-6"><a href="#cb32-6" aria-label="6"></a>section</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 258 × 5
+R&gt;      lon   lat distance_km time         sst
+R&gt;    &lt;dbl&gt; &lt;dbl&gt;       &lt;dbl&gt; &lt;date&gt;     &lt;dbl&gt;
+R&gt;  1  11.2 -15.1        0    2019-11-01  22.4
+R&gt;  2  11.2 -15.1        4.97 2019-11-01  22.5
+R&gt;  3  11.2 -15.2        9.94 2019-11-01  22.6
+R&gt;  4  11.2 -15.2       14.9  2019-11-01  22.8
+R&gt;  5  11.2 -15.3       19.9  2019-11-01  23.0
+R&gt;  6  11.2 -15.3       24.9  2019-11-01  23.2
+R&gt;  7  11.2 -15.4       29.8  2019-11-01  23.3
+R&gt;  8  11.2 -15.4       34.8  2019-11-01  23.4
+R&gt;  9  11.2 -15.5       39.8  2019-11-01  23.5
+R&gt; 10  11.2 -15.5       44.7  2019-11-01  23.6
+R&gt; # ℹ 248 more rows</code></pre>
+</div>
+</div>
+<p><code>zarr_isel()</code> selects by position, here the 1st, 15th and 30th days of November. The section has a row for every sample point on each date, with the distance from the start of the line in <code>distance_km</code>.</p>
+<p>Where is the front on each date? One simple definition is the place where temperature falls fastest along the line. <code>lag()</code> gives the previous value in a column, so the gradient between neighbouring samples is the change in temperature divided by the change in distance:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-label="1"></a>front <span class="ot">&lt;-</span> section <span class="sc">|&gt;</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-label="2"></a>  <span class="fu">group_by</span>(time) <span class="sc">|&gt;</span></span>
+<span id="cb34-3"><a href="#cb34-3" aria-label="3"></a>  <span class="fu">arrange</span>(distance_km, <span class="at">.by_group =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb34-4"><a href="#cb34-4" aria-label="4"></a>  <span class="fu">mutate</span>(<span class="at">gradient =</span> (sst <span class="sc">-</span> <span class="fu">lag</span>(sst)) <span class="sc">/</span> (distance_km <span class="sc">-</span> <span class="fu">lag</span>(distance_km))) <span class="sc">|&gt;</span></span>
+<span id="cb34-5"><a href="#cb34-5" aria-label="5"></a>  <span class="fu">slice_min</span>(gradient, <span class="at">n =</span> <span class="dv">1</span>) <span class="sc">|&gt;</span></span>
+<span id="cb34-6"><a href="#cb34-6" aria-label="6"></a>  <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
+<span id="cb34-7"><a href="#cb34-7" aria-label="7"></a>  <span class="fu">select</span>(time, lat, distance_km, gradient)</span>
+<span id="cb34-8"><a href="#cb34-8" aria-label="8"></a>front</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 3 × 4
+R&gt;   time         lat distance_km gradient
+R&gt;   &lt;date&gt;     &lt;dbl&gt;       &lt;dbl&gt;    &lt;dbl&gt;
+R&gt; 1 2019-11-01 -16.4        144.  -0.0769
+R&gt; 2 2019-11-15 -17.0        209.  -0.197 
+R&gt; 3 2019-11-30 -16.9        199.  -0.102</code></pre>
+</div>
+</div>
+<p><code>arrange(..., .by_group = TRUE)</code> sorts the samples within each date, <code>slice_min()</code> keeps the row with the most negative gradient (the fastest fall in temperature towards the south) and <code>ungroup()</code> removes the grouping before the table is used again.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-label="1"></a>section_map <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(<span class="fu">zarr_as_data_frame</span>(day),</span>
+<span id="cb36-2"><a href="#cb36-2" aria-label="2"></a>                      <span class="fu">aes</span>(<span class="at">x =</span> lon, <span class="at">y =</span> lat, <span class="at">fill =</span> sea_surface_temperature)) <span class="sc">+</span></span>
+<span id="cb36-3"><a href="#cb36-3" aria-label="3"></a>  <span class="fu">geom_raster</span>() <span class="sc">+</span></span>
+<span id="cb36-4"><a href="#cb36-4" aria-label="4"></a>  <span class="fu">geom_path</span>(<span class="at">data =</span> line, <span class="fu">aes</span>(<span class="at">x =</span> lon, <span class="at">y =</span> lat), <span class="at">inherit.aes =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb36-5"><a href="#cb36-5" aria-label="5"></a>            <span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb36-6"><a href="#cb36-6" aria-label="6"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"turbo"</span>, <span class="at">na.value =</span> <span class="st">"grey80"</span>) <span class="sc">+</span></span>
+<span id="cb36-7"><a href="#cb36-7" aria-label="7"></a>  <span class="fu">coord_equal</span>(<span class="at">expand =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb36-8"><a href="#cb36-8" aria-label="8"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Longitude (°E)"</span>, <span class="at">y =</span> <span class="st">"Latitude (°N)"</span>, <span class="at">fill =</span> <span class="st">"SST (°C)"</span>)</span>
+<span id="cb36-9"><a href="#cb36-9" aria-label="9"></a></span>
+<span id="cb36-10"><a href="#cb36-10" aria-label="10"></a>section_plot <span class="ot">&lt;-</span> <span class="fu">ggplot</span>(section, <span class="fu">aes</span>(<span class="at">x =</span> lat, <span class="at">y =</span> sst, <span class="at">colour =</span> <span class="fu">factor</span>(time))) <span class="sc">+</span></span>
+<span id="cb36-11"><a href="#cb36-11" aria-label="11"></a>  <span class="fu">geom_vline</span>(<span class="at">data =</span> front, <span class="fu">aes</span>(<span class="at">xintercept =</span> lat, <span class="at">colour =</span> <span class="fu">factor</span>(time)),</span>
+<span id="cb36-12"><a href="#cb36-12" aria-label="12"></a>             <span class="at">linetype =</span> <span class="st">"dotted"</span>) <span class="sc">+</span></span>
+<span id="cb36-13"><a href="#cb36-13" aria-label="13"></a>  <span class="fu">geom_line</span>(<span class="at">linewidth =</span> <span class="fl">0.8</span>) <span class="sc">+</span></span>
+<span id="cb36-14"><a href="#cb36-14" aria-label="14"></a>  <span class="fu">scale_x_reverse</span>() <span class="sc">+</span></span>
+<span id="cb36-15"><a href="#cb36-15" aria-label="15"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#7AA6C2"</span>, <span class="st">"#006B71"</span>, <span class="st">"#AF522D"</span>)) <span class="sc">+</span></span>
+<span id="cb36-16"><a href="#cb36-16" aria-label="16"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Latitude (°N)"</span>, <span class="at">y =</span> <span class="st">"SST (°C)"</span>, <span class="at">colour =</span> <span class="st">"Date"</span>)</span>
+<span id="cb36-17"><a href="#cb36-17" aria-label="17"></a></span>
+<span id="cb36-18"><a href="#cb36-18" aria-label="18"></a>section_map <span class="sc">+</span> section_plot <span class="sc">+</span> <span class="fu">plot_layout</span>(<span class="at">widths =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">1.2</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-section" class="quarto-float quarto-figure quarto-figure-center anchored" alt="The map shows a vertical line from 15.1 to 18.9 degrees south through warm northern water and cooler southern water. The section plot shows temperature falling from 22 to 26 degrees in the north to 18 to 21 degrees in the south, with a steep drop between about 16.4 and 17 degrees south on all three dates.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-section-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="12-space_files/figure-html/fig-section-1.png" class="img-fluid figure-img" style="width:100.0%" alt="The map shows a vertical line from 15.1 to 18.9 degrees south through warm northern water and cooler southern water. The section plot shows temperature falling from 22 to 26 degrees in the north to 18 to 21 degrees in the south, with a steep drop between about 16.4 and 17 degrees south on all three dates.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-section-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6: Left: OSTIA sea surface temperature on 15 November 2019 with the section along 11.25° E (black line). Right: SST along the section on 1, 15 and 30 November 2019. Dotted lines mark the latitude of the steepest southward temperature decrease on each date.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>scale_x_reverse()</code> puts north on the left, so the section reads in the direction the ship travels. With patchwork, <code>+</code> places two ggplot2 figures side by side.</p>
+<p>On average the section warmed by 1.3 °C between 1 and 30 November, though not at every latitude, since near 16° S the water on the 30th was cooler than on the 1st. The fastest southward fall in temperature was at 16.40° S, 16.98° S, 16.89° S on the three dates (in date order). A gradient taken between neighbouring samples is sensitive to small-scale noise, so treat these positions as estimates and inspect the curves before trusting a single number.</p>
+</section>
+<section id="clean-up" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> Clean up</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb37"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="#cb37-1" aria-label="1"></a><span class="fu">unlink</span>(<span class="fu">c</span>(sst_store, ostia_store), <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="exercises" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Exercises</h1>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Try these yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Repeat the shelf comparison with the wind speed example (<code>zarr_example_netcdf("wind")</code>). Do the two regional means differ more or less than they did for temperature, and why might that be?</li>
+<li>Regrid the 15 November map to 0.5° cells. How many ocean cells remain, and does the coastal upwelling band still appear?</li>
+<li>Use <code>method = "bilinear"</code> in <code>zarr_regrid()</code> and compare the result with the area mean. Which method gives the colder coastal values, and why?</li>
+<li>Draw a second section running from 10.2° E, 18° S to 11.8° E, 18° S, across the upwelling band, and plot temperature against distance from the coast.</li>
+</ol>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ajsmit\.github\.io\/rzarr-pages\/tutorials\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+            // default icon
+            link.classList.add("external");
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./11-time.html" class="pagination-link" aria-label="11. Climatologies, anomalies and time aggregation">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">11. Climatologies, anomalies and time aggregation</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./13-trends.html" class="pagination-link" aria-label="13. Trends across 42 years at the Angola–Benguela front">
+        <span class="nav-page-text">13. Trends across 42 years at the Angola–Benguela front</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

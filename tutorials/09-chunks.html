@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>9. Chunks and speed – rzarr tutorials</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./10-delayed.html" rel="next">
+<link href="./08-create-write.html" rel="prev">
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-86bb287a0734e2fdc93cfec78a819547.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">rzarr tutorials</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/"> 
+<span class="menu-text">rzarr home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/reference/"> 
+<span class="menu-text">Function reference</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/articles/"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-maps.html">Building analyses</a></li><li class="breadcrumb-item"><a href="./09-chunks.html">9. Chunks and speed</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">rzarr tutorials</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Beginners</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-first-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. First steps with R and rzarr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-zarr-store.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. What is a Zarr store?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-and-netcdf.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">3. Zarr, R objects and NetCDF</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-coordinates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Coordinates, dimensions and positions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-reading-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Reading only what you need</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Building analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-maps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. From arrays to maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-packed-missing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Packed values, fill values and missing data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-create-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Creating and writing a store</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-chunks.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">9. Chunks and speed</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-delayed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Delayed calculations on large records</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Applied analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Climatologies, anomalies and time aggregation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Regions, polygons, areas and new grids</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-trends.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Trends across 42 years at the Angola–Benguela front</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-heatwaves.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Marine heatwaves with heatwave3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-water-column.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Through the water column: depth as a fourth dimension</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#make-a-five-year-record" id="toc-make-a-five-year-record" class="nav-link active" data-scroll-target="#make-a-five-year-record"><span class="header-section-number">1</span> Make a five-year record</a></li>
+  <li><a href="#layout-1-a-chunk-for-every-ten-days-of-maps" id="toc-layout-1-a-chunk-for-every-ten-days-of-maps" class="nav-link" data-scroll-target="#layout-1-a-chunk-for-every-ten-days-of-maps"><span class="header-section-number">2</span> Layout 1: a chunk for every ten days of maps</a></li>
+  <li><a href="#layout-2-a-chunk-for-every-small-square-of-series" id="toc-layout-2-a-chunk-for-every-small-square-of-series" class="nav-link" data-scroll-target="#layout-2-a-chunk-for-every-small-square-of-series"><span class="header-section-number">3</span> Layout 2: a chunk for every small square of series</a></li>
+  <li><a href="#time-the-two-requests" id="toc-time-the-two-requests" class="nav-link" data-scroll-target="#time-the-two-requests"><span class="header-section-number">4</span> Time the two requests</a></li>
+  <li><a href="#what-about-a-summary-of-the-whole-record" id="toc-what-about-a-summary-of-the-whole-record" class="nav-link" data-scroll-target="#what-about-a-summary-of-the-whole-record"><span class="header-section-number">5</span> What about a summary of the whole record?</a></li>
+  <li><a href="#which-layout-is-right-for-you" id="toc-which-layout-is-right-for-you" class="nav-link" data-scroll-target="#which-layout-is-right-for-you"><span class="header-section-number">6</span> Which layout is right for you?</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">7</span> Exercises</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./06-maps.html">Building analyses</a></li><li class="breadcrumb-item"><a href="./09-chunks.html">9. Chunks and speed</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">9. Chunks and speed</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Why does one Zarr store give you a map in a fraction of a millisecond but take many times longer to return the time series at a single cell, while a second store holding exactly the same numbers does the opposite? The answer lies in how each store divides its array into <strong>chunks</strong>. In this tutorial you’ll make a five-year daily record, store it in two chunk layouts, time the same requests against both and learn how to choose a layout for the analyses you plan to run.</p>
+<p>You met chunks in <a href="./02-zarr-store.html">Tutorial 2</a> as the separate files under an array’s folder. The rule that explains everything below is simple. <strong>rzarr always reads whole chunks.</strong> To return even one value, it must find the chunk file that contains it, read the file from disk, decompress all of it and then pick out the values you asked for (<a href="#fig-read-cost" class="quarto-xref">Figure&nbsp;1</a>).</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-read-cost" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Four boxes joined by arrows: a request for some values, the list of chunks it intersects, each whole chunk read and decompressed, and finally the requested values extracted into R.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-read-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-chunks_files/figure-html/fig-read-cost-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="Four boxes joined by arrows: a request for some values, the list of chunks it intersects, each whole chunk read and decompressed, and finally the requested values extracted into R.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-read-cost-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: The work behind every request to a Zarr array. The cost depends on how many chunks the request intersects, because each intersected chunk is read and decompressed in full.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(rzarr)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<section id="make-a-five-year-record" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> Make a five-year record</h1>
+<p>We need an array large enough for differences in speed to show, so we’ll simulate five years of daily temperature on an 80 × 80 grid, the same size as the OSTIA example. The simulation adds a seasonal cycle, a smooth difference from place to place and some day-to-day noise:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a>n_time <span class="ot">&lt;-</span> <span class="dv">1825</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a>n_lat <span class="ot">&lt;-</span> <span class="dv">80</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a>n_lon <span class="ot">&lt;-</span> <span class="dv">80</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a></span>
+<span id="cb2-5"><a href="#cb2-5" aria-label="5"></a><span class="fu">set.seed</span>(<span class="dv">13</span>)</span>
+<span id="cb2-6"><a href="#cb2-6" aria-label="6"></a>day <span class="ot">&lt;-</span> <span class="dv">1</span><span class="sc">:</span>n_time</span>
+<span id="cb2-7"><a href="#cb2-7" aria-label="7"></a>seasonal <span class="ot">&lt;-</span> <span class="dv">18</span> <span class="sc">+</span> <span class="dv">3</span> <span class="sc">*</span> <span class="fu">cos</span>(<span class="dv">2</span> <span class="sc">*</span> pi <span class="sc">*</span> (day <span class="sc">-</span> <span class="dv">30</span>) <span class="sc">/</span> <span class="fl">365.25</span>)</span>
+<span id="cb2-8"><a href="#cb2-8" aria-label="8"></a>place <span class="ot">&lt;-</span> <span class="fu">outer</span>(<span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="at">length.out =</span> n_lat), <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">2</span>, <span class="dv">2</span>, <span class="at">length.out =</span> n_lon), <span class="st">"+"</span>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-label="9"></a>temp <span class="ot">&lt;-</span> <span class="fu">outer</span>(seasonal, place, <span class="st">"+"</span>) <span class="sc">+</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-label="10"></a>  <span class="fu">rnorm</span>(n_time <span class="sc">*</span> n_lat <span class="sc">*</span> n_lon, <span class="at">sd =</span> <span class="fl">0.3</span>)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-label="11"></a><span class="fu">dim</span>(temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 1825   80   80</code></pre>
+</div>
+</div>
+<p><code>set.seed()</code> makes the random numbers the same each time you run the code, so your results match mine. <code>outer()</code> combines every element of its first argument with every element of its second, so <code>outer(seasonal, place, "+")</code> adds each day’s seasonal value to each cell’s spatial offset and returns a three-dimensional array of 11,680,000 temperatures. <code>rnorm()</code> draws the noise from a normal distribution with a standard deviation of 0.3 °C.</p>
+</section>
+<section id="layout-1-a-chunk-for-every-ten-days-of-maps" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> Layout 1: a chunk for every ten days of maps</h1>
+<p>Now we write the record to a store, with chunks of 10 days by the whole grid. Each chunk is a stack of ten complete maps. The coordinate arrays follow the pattern from <a href="./08-create-write.html">Tutorial 8</a>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a>maps_store <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".zarr"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a><span class="fu">zarr_create</span>(maps_store)</span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a><span class="fu">zarr_create_array</span>(maps_store, <span class="st">"time"</span>, <span class="at">shape =</span> n_time, <span class="at">chunks =</span> n_time,</span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a>                  <span class="at">dtype =</span> <span class="st">"int32"</span>, <span class="at">dimensions =</span> <span class="st">"time"</span>,</span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a>                  <span class="at">attributes =</span> <span class="fu">list</span>(<span class="at">units =</span> <span class="st">"days since 2015-01-01"</span>))</span>
+<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a><span class="fu">zarr_create_array</span>(maps_store, <span class="st">"lat"</span>, <span class="at">shape =</span> n_lat, <span class="at">dtype =</span> <span class="st">"float64"</span>,</span>
+<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a>                  <span class="at">dimensions =</span> <span class="st">"lat"</span>, <span class="at">attributes =</span> <span class="fu">list</span>(<span class="at">units =</span> <span class="st">"degrees_north"</span>))</span>
+<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a><span class="fu">zarr_create_array</span>(maps_store, <span class="st">"lon"</span>, <span class="at">shape =</span> n_lon, <span class="at">dtype =</span> <span class="st">"float64"</span>,</span>
+<span id="cb4-9"><a href="#cb4-9" aria-label="9"></a>                  <span class="at">dimensions =</span> <span class="st">"lon"</span>, <span class="at">attributes =</span> <span class="fu">list</span>(<span class="at">units =</span> <span class="st">"degrees_east"</span>))</span>
+<span id="cb4-10"><a href="#cb4-10" aria-label="10"></a><span class="fu">zarr_create_array</span>(maps_store, <span class="st">"sst"</span>, <span class="at">shape =</span> <span class="fu">c</span>(n_time, n_lat, n_lon),</span>
+<span id="cb4-11"><a href="#cb4-11" aria-label="11"></a>                  <span class="at">chunks =</span> <span class="fu">c</span>(<span class="dv">10</span>, n_lat, n_lon), <span class="at">dtype =</span> <span class="st">"float32"</span>,</span>
+<span id="cb4-12"><a href="#cb4-12" aria-label="12"></a>                  <span class="at">dimensions =</span> <span class="fu">c</span>(<span class="st">"time"</span>, <span class="st">"lat"</span>, <span class="st">"lon"</span>), <span class="at">fill_value =</span> <span class="cn">NaN</span>,</span>
+<span id="cb4-13"><a href="#cb4-13" aria-label="13"></a>                  <span class="at">attributes =</span> <span class="fu">list</span>(<span class="at">units =</span> <span class="st">"degree_Celsius"</span>))</span>
+<span id="cb4-14"><a href="#cb4-14" aria-label="14"></a><span class="fu">zarr_write</span>(maps_store, <span class="st">"time"</span>, <span class="dv">0</span><span class="sc">:</span>(n_time <span class="sc">-</span> <span class="dv">1</span>))</span>
+<span id="cb4-15"><a href="#cb4-15" aria-label="15"></a><span class="fu">zarr_write</span>(maps_store, <span class="st">"lat"</span>, <span class="fu">seq</span>(<span class="sc">-</span><span class="dv">19</span>, <span class="sc">-</span><span class="dv">15</span>, <span class="at">length.out =</span> n_lat))</span>
+<span id="cb4-16"><a href="#cb4-16" aria-label="16"></a><span class="fu">zarr_write</span>(maps_store, <span class="st">"lon"</span>, <span class="fu">seq</span>(<span class="dv">10</span>, <span class="dv">14</span>, <span class="at">length.out =</span> n_lon))</span>
+<span id="cb4-17"><a href="#cb4-17" aria-label="17"></a><span class="fu">zarr_write</span>(maps_store, <span class="st">"sst"</span>, temp)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><code>0:(n_time - 1)</code> counts the days from zero, matching the <code>days since 2015-01-01</code> units.</p>
+</section>
+<section id="layout-2-a-chunk-for-every-small-square-of-series" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Layout 2: a chunk for every small square of series</h1>
+<p><code>zarr_rechunk()</code> copies an array into a new store with a different chunk shape. It reads the source in blocks, so it also works on arrays larger than your computer’s memory. We give it a delayed field from <code>zarr_lazy()</code> (explained fully in <a href="./10-delayed.html">Tutorial 10</a>), which makes rzarr copy the coordinate arrays and check every value before it finishes. The new chunks hold all 1,825 days for a square of 8 × 8 cells:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a>maps <span class="ot">&lt;-</span> <span class="fu">zarr_lazy</span>(maps_store, <span class="st">"sst"</span>)</span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a>series_store <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".zarr"</span>)</span>
+<span id="cb5-3"><a href="#cb5-3" aria-label="3"></a>series <span class="ot">&lt;-</span> <span class="fu">zarr_rechunk</span>(maps, <span class="at">destination =</span> series_store,</span>
+<span id="cb5-4"><a href="#cb5-4" aria-label="4"></a>                       <span class="at">chunks =</span> <span class="fu">c</span>(n_time, <span class="dv">8</span>, <span class="dv">8</span>))</span>
+<span id="cb5-5"><a href="#cb5-5" aria-label="5"></a><span class="fu">zarr_variables</span>(series_store)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt;   name   dtype                 units   dimensions        shape     chunks
+R&gt; 1  lat float64         degrees_north          lat           80         80
+R&gt; 2  lon float64          degrees_east          lon           80         80
+R&gt; 3  sst float32        degree_Celsius time, la.... 1825, 80, 80 1825, 8, 8
+R&gt; 4 time   int32 days since 2015-01-01         time         1825       1825</code></pre>
+</div>
+</div>
+<p>The <code>chunks</code> column confirms the new layout. Both stores hold the same values, but they group them very differently on disk (<a href="#fig-layouts" class="quarto-xref">Figure&nbsp;2</a>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-label="1"></a><span class="fu">tibble</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" aria-label="2"></a>  <span class="at">layout =</span> <span class="fu">c</span>(<span class="st">"maps"</span>, <span class="st">"series"</span>),</span>
+<span id="cb7-3"><a href="#cb7-3" aria-label="3"></a>  <span class="at">files =</span> <span class="fu">c</span>(<span class="fu">length</span>(<span class="fu">list.files</span>(<span class="fu">file.path</span>(maps_store, <span class="st">"sst"</span>, <span class="st">"c"</span>), <span class="at">recursive =</span> <span class="cn">TRUE</span>)),</span>
+<span id="cb7-4"><a href="#cb7-4" aria-label="4"></a>            <span class="fu">length</span>(<span class="fu">list.files</span>(<span class="fu">file.path</span>(series_store, <span class="st">"sst"</span>, <span class="st">"c"</span>), <span class="at">recursive =</span> <span class="cn">TRUE</span>))),</span>
+<span id="cb7-5"><a href="#cb7-5" aria-label="5"></a>  <span class="at">megabytes =</span> <span class="fu">c</span>(<span class="fu">sum</span>(<span class="fu">file.size</span>(<span class="fu">list.files</span>(maps_store, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>))),</span>
+<span id="cb7-6"><a href="#cb7-6" aria-label="6"></a>                <span class="fu">sum</span>(<span class="fu">file.size</span>(<span class="fu">list.files</span>(series_store, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">full.names =</span> <span class="cn">TRUE</span>)))) <span class="sc">/</span> <span class="dv">2</span><span class="sc">^</span><span class="dv">20</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-label="7"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 3
+R&gt;   layout files megabytes
+R&gt;   &lt;chr&gt;  &lt;int&gt;     &lt;dbl&gt;
+R&gt; 1 maps     183      36.7
+R&gt; 2 series   100      36.5</code></pre>
+</div>
+</div>
+<p><code>list.files(..., full.names = TRUE)</code> returns the full path of every file in a store, <code>file.size()</code> gives each size in bytes, and dividing by 2<sup>20</sup> converts bytes to mebibytes. The map layout needs ceiling(1,825 / 10) = 183 chunk files. The series layout needs (80 / 8) × (80 / 8) = 100. The total size is almost identical because the same numbers are compressed either way.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-layouts" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Left, the maps layout: many narrow vertical chunks. The map request touches one chunk; the series request crosses every chunk. Right, the series layout: wide horizontal chunks. The map request crosses every chunk; the series request touches one.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-layouts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-chunks_files/figure-html/fig-layouts-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="Left, the maps layout: many narrow vertical chunks. The map request touches one chunk; the series request crosses every chunk. Right, the series layout: wide horizontal chunks. The map request crosses every chunk; the series request touches one.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-layouts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The five-year array drawn with time across the page and all 6,400 cells stacked down the page, divided into chunks under the two layouts. A request for one map (vertical orange line) and for one cell’s series (horizontal blue line) are shown in each layout, with the chunks they intersect shaded.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>The diagram is a simplification
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>A real chunk in the series layout covers an 8 × 8 square of cells, not a strip, but the counting is the same. A map needs every cell, so it intersects all 100 squares. A single cell’s series sits inside exactly one square.</p>
+</div>
+</div>
+</section>
+<section id="time-the-two-requests" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> Time the two requests</h1>
+<p>We’ll ask each store for the same two things: the whole map on day 900, and the full five-year series at the cell in row 40, column 40. <code>zarr_read()</code> takes the one-based <code>start</code> position and the <code>count</code> of values along each axis (see <a href="./05-reading-data.html">Tutorial 5</a>).</p>
+<p>A single read takes so little time that the computer’s clock can barely measure it, so we repeat each read 50 times inside <code>system.time()</code> and divide by 50. A <code>for</code> loop runs the code inside it once for each value of <code>i</code> from 1 to 50:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-label="1"></a>map_from_maps <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb9-2"><a href="#cb9-2" aria-label="2"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>) <span class="fu">zarr_read</span>(maps_store, <span class="st">"sst"</span>, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">900</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">count =</span> <span class="fu">c</span>(<span class="dv">1</span>, n_lat, n_lon))</span>
+<span id="cb9-3"><a href="#cb9-3" aria-label="3"></a>)[[<span class="st">"elapsed"</span>]] <span class="sc">/</span> <span class="dv">50</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-label="4"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-label="5"></a>map_from_series <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-label="6"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>) <span class="fu">zarr_read</span>(series_store, <span class="st">"sst"</span>, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">900</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="at">count =</span> <span class="fu">c</span>(<span class="dv">1</span>, n_lat, n_lon))</span>
+<span id="cb9-7"><a href="#cb9-7" aria-label="7"></a>)[[<span class="st">"elapsed"</span>]] <span class="sc">/</span> <span class="dv">50</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-label="8"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-label="9"></a><span class="fu">c</span>(map_from_maps, map_from_series) <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 0.44 5.72</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-label="1"></a>series_from_maps <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb11-2"><a href="#cb11-2" aria-label="2"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>) <span class="fu">zarr_read</span>(maps_store, <span class="st">"sst"</span>, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">40</span>, <span class="dv">40</span>), <span class="at">count =</span> <span class="fu">c</span>(n_time, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-label="3"></a>)[[<span class="st">"elapsed"</span>]] <span class="sc">/</span> <span class="dv">50</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-label="4"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-label="5"></a>series_from_series <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb11-6"><a href="#cb11-6" aria-label="6"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>) <span class="fu">zarr_read</span>(series_store, <span class="st">"sst"</span>, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">40</span>, <span class="dv">40</span>), <span class="at">count =</span> <span class="fu">c</span>(n_time, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb11-7"><a href="#cb11-7" aria-label="7"></a>)[[<span class="st">"elapsed"</span>]] <span class="sc">/</span> <span class="dv">50</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-label="8"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-label="9"></a><span class="fu">c</span>(series_from_maps, series_from_series) <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 6.06 0.68</code></pre>
+</div>
+</div>
+<p><code>system.time()</code> reports several times, and <code>[["elapsed"]]</code> keeps the wall-clock time in seconds. Multiplying by 1,000 gives milliseconds. On my computer a map took 0.44 ms from the maps layout and 5.72 ms from the series layout. A series took 6.06 ms from the maps layout and 0.68 ms from the series layout. Each layout is fast for the request that matches its chunk shape and much slower for the other, because the mismatched request must decompress every chunk in the store.</p>
+</section>
+<section id="what-about-a-summary-of-the-whole-record" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> What about a summary of the whole record?</h1>
+<p>Many analyses use every value, for example the mean temperature of each cell over five years. Such a calculation must read all chunks whatever their shape. <code>zarr_explain()</code> describes how rzarr will carry out a summary before it reads any measurements:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-label="1"></a><span class="fu">zarr_explain</span>(maps, <span class="at">along =</span> <span class="st">"time"</span>, <span class="at">statistic =</span> <span class="st">"mean"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; Selected dimensions: time 1825, lat 80, lon 80
+R&gt; Results: mean (lat 80, lon 80)
+R&gt; Blocks: 183   Maximum threads: 1
+R&gt; Estimated working memory: 1.08 MiB
+R&gt; Numeric output: 50 KiB
+R&gt; Full selection as an R array: 89.11 MiB
+R&gt; R session and library memory are additional.
+R&gt; For byte counts, save the result as plan and use print(plan, details = TRUE).</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-label="1"></a><span class="fu">zarr_explain</span>(series, <span class="at">along =</span> <span class="st">"time"</span>, <span class="at">statistic =</span> <span class="st">"mean"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; Selected dimensions: time 1825, lat 80, lon 80
+R&gt; Results: mean (lat 80, lon 80)
+R&gt; Blocks: 100   Maximum threads: 1
+R&gt; Estimated working memory: 1.89 MiB
+R&gt; Numeric output: 50 KiB
+R&gt; Full selection as an R array: 89.11 MiB
+R&gt; R session and library memory are additional.
+R&gt; For byte counts, save the result as plan and use print(plan, details = TRUE).</code></pre>
+</div>
+</div>
+<p>Both plans read the whole array in blocks, 183 for the maps layout and 100 for the series layout, and the working memory stays below two mebibytes (MiB) either way. Let’s time the summary under both layouts:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-label="1"></a>mean_from_maps <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-label="2"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) <span class="fu">zarr_reduce</span>(maps, <span class="at">along =</span> <span class="st">"time"</span>, <span class="at">statistic =</span> <span class="st">"mean"</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-label="3"></a>)[[<span class="st">"elapsed"</span>]] <span class="sc">/</span> <span class="dv">5</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-label="4"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-label="5"></a>mean_from_series <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb17-6"><a href="#cb17-6" aria-label="6"></a>  <span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>) <span class="fu">zarr_reduce</span>(series, <span class="at">along =</span> <span class="st">"time"</span>, <span class="at">statistic =</span> <span class="st">"mean"</span>)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-label="7"></a>)[[<span class="st">"elapsed"</span>]] <span class="sc">/</span> <span class="dv">5</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-label="8"></a></span>
+<span id="cb17-9"><a href="#cb17-9" aria-label="9"></a><span class="fu">c</span>(mean_from_maps, mean_from_series) <span class="sc">*</span> <span class="dv">1000</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 38.4 39.8</code></pre>
+</div>
+</div>
+<p>The two times are similar, because both layouts decompress every value exactly once.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Will a new layout pay for itself?
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Rechunking a large archive takes time and doubles the disk space while both copies exist. <code>zarr_compare_layouts()</code> copies a field, checks that the copy is identical and times your own calculation against both layouts. It then estimates how many repeats of the calculation are needed before the saving exceeds the cost of copying:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-label="1"></a>comparison <span class="ot">&lt;-</span> <span class="fu">zarr_compare_layouts</span>(maps, <span class="at">chunks =</span> <span class="fu">c</span>(n_time, <span class="dv">8</span>, <span class="dv">8</span>),</span>
+<span id="cb19-2"><a href="#cb19-2" aria-label="2"></a>                                   <span class="at">FUN =</span> zarr_reduce,</span>
+<span id="cb19-3"><a href="#cb19-3" aria-label="3"></a>                                   <span class="at">along =</span> <span class="st">"time"</span>, <span class="at">statistic =</span> <span class="st">"mean"</span>,</span>
+<span id="cb19-4"><a href="#cb19-4" aria-label="4"></a>                                   <span class="at">runs =</span> <span class="dv">10</span>, <span class="at">trials =</span> <span class="dv">3</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-label="5"></a>comparison<span class="sc">$</span>timings</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt;   trial source_s candidate_s
+R&gt; 1     1    0.038       0.040
+R&gt; 2     2    0.037       0.039
+R&gt; 3     3    0.037       0.039</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-label="1"></a>comparison<span class="sc">$</span>first_faster_run</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] Inf</code></pre>
+</div>
+</div>
+<p>An answer of <code>Inf</code> (infinity) means the new layout never repays its cost for this calculation, which is what we expect for a summary that reads every value.</p>
+</div>
+</div>
+</section>
+<section id="which-layout-is-right-for-you" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> Which layout is right for you?</h1>
+<p>Let’s gather the measurements into one table. For each request we also count the chunks it intersects, which follows from the chunk shapes: a map intersects 1 of the 183 map-shaped chunks but all 100 series-shaped chunks, and a series does the reverse.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a>timings <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb23-2"><a href="#cb23-2" aria-label="2"></a>  <span class="at">request =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"One map"</span>, <span class="st">"One cell's series"</span>, <span class="st">"Five-year mean map"</span>), <span class="at">each =</span> <span class="dv">2</span>),</span>
+<span id="cb23-3"><a href="#cb23-3" aria-label="3"></a>  <span class="at">layout =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Maps layout</span><span class="sc">\n</span><span class="st">(10 days × all cells)"</span>, <span class="st">"Series layout</span><span class="sc">\n</span><span class="st">(all days × 8 × 8 cells)"</span>), <span class="at">times =</span> <span class="dv">3</span>),</span>
+<span id="cb23-4"><a href="#cb23-4" aria-label="4"></a>  <span class="at">milliseconds =</span> <span class="dv">1000</span> <span class="sc">*</span> <span class="fu">c</span>(map_from_maps, map_from_series,</span>
+<span id="cb23-5"><a href="#cb23-5" aria-label="5"></a>                          series_from_maps, series_from_series,</span>
+<span id="cb23-6"><a href="#cb23-6" aria-label="6"></a>                          mean_from_maps, mean_from_series),</span>
+<span id="cb23-7"><a href="#cb23-7" aria-label="7"></a>  <span class="at">chunks =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">100</span>, <span class="dv">183</span>, <span class="dv">1</span>, <span class="dv">183</span>, <span class="dv">100</span>)</span>
+<span id="cb23-8"><a href="#cb23-8" aria-label="8"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-label="9"></a>  <span class="fu">mutate</span>(<span class="at">request =</span> <span class="fu">fct_inorder</span>(request))</span>
+<span id="cb23-10"><a href="#cb23-10" aria-label="10"></a>timings</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 6 × 4
+R&gt;   request            layout                                  milliseconds chunks
+R&gt;   &lt;fct&gt;              &lt;chr&gt;                                          &lt;dbl&gt;  &lt;dbl&gt;
+R&gt; 1 One map            "Maps layout\n(10 days × all cells)"           0.440      1
+R&gt; 2 One map            "Series layout\n(all days × 8 × 8 cell…        5.72     100
+R&gt; 3 One cell's series  "Maps layout\n(10 days × all cells)"           6.06     183
+R&gt; 4 One cell's series  "Series layout\n(all days × 8 × 8 cell…        0.680      1
+R&gt; 5 Five-year mean map "Maps layout\n(10 days × all cells)"          38.4      183
+R&gt; 6 Five-year mean map "Series layout\n(all days × 8 × 8 cell…       39.8      100</code></pre>
+</div>
+</div>
+<p><code>rep()</code> repeats values, either <code>each</code> element several times in turn or the whole vector several <code>times</code>. <code>fct_inorder()</code> turns <code>request</code> into a <strong>factor</strong>, R’s type for categories, with the categories in the order they first appear, so ggplot2 keeps that order on the axis.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a><span class="fu">ggplot</span>(timings, <span class="fu">aes</span>(<span class="at">x =</span> milliseconds, <span class="at">y =</span> request, <span class="at">colour =</span> layout)) <span class="sc">+</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-label="2"></a>  <span class="fu">geom_point</span>(<span class="at">size =</span> <span class="dv">3</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.5</span>, <span class="at">orientation =</span> <span class="st">"y"</span>)) <span class="sc">+</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-label="3"></a>  <span class="fu">geom_text</span>(<span class="fu">aes</span>(<span class="at">label =</span> <span class="fu">paste</span>(<span class="st">"chunks read:"</span>, chunks)), <span class="at">hjust =</span> <span class="sc">-</span><span class="fl">0.2</span>,</span>
+<span id="cb25-4"><a href="#cb25-4" aria-label="4"></a>            <span class="at">size =</span> <span class="dv">3</span>, <span class="at">position =</span> <span class="fu">position_dodge</span>(<span class="at">width =</span> <span class="fl">0.5</span>, <span class="at">orientation =</span> <span class="st">"y"</span>),</span>
+<span id="cb25-5"><a href="#cb25-5" aria-label="5"></a>            <span class="at">show.legend =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-label="6"></a>  <span class="fu">scale_x_log10</span>(<span class="at">limits =</span> <span class="fu">c</span>(<span class="fl">0.3</span>, <span class="dv">300</span>)) <span class="sc">+</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-label="7"></a>  <span class="fu">scale_colour_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">"#006B71"</span>, <span class="st">"#AF522D"</span>)) <span class="sc">+</span></span>
+<span id="cb25-8"><a href="#cb25-8" aria-label="8"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Time per request (ms, log scale)"</span>, <span class="at">y =</span> <span class="cn">NULL</span>, <span class="at">colour =</span> <span class="cn">NULL</span>) <span class="sc">+</span></span>
+<span id="cb25-9"><a href="#cb25-9" aria-label="9"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-timings" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Dot chart with a logarithmic time axis. For one map, the maps layout is about ten times faster. For one series, the series layout is about ten times faster. For the mean map, both layouts take similar times.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-timings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="09-chunks_files/figure-html/fig-timings-1.png" class="img-fluid figure-img" style="width:85.0%" alt="Dot chart with a logarithmic time axis. For one map, the maps layout is about ten times faster. For one series, the series layout is about ten times faster. For the mean map, both layouts take similar times.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-timings-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Time taken to read one map, one cell’s five-year series and to calculate the five-year mean map from the same simulated record stored in two chunk layouts. Labels give the number of chunks each request intersects. Times are the mean of 50 reads (5 for the mean map) with the files already in the computer’s memory cache.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The figure shows the pattern you’ll meet with every Zarr archive. A request that intersects one chunk is fast. A request that cuts across every chunk was 13 (map) and 9 (series) times slower here, because it decompresses the whole array to use a small fraction of the values. A summary of the full record costs about the same in either layout. So, choose chunks that match the requests you’ll make most often:</p>
+<ul>
+<li>If you mostly draw maps of individual days (satellite browsing, daily reports), keep a few days of the whole grid in each chunk.</li>
+<li>If you mostly analyse long series at individual sites (trends, heatwave detection at stations), keep many years of a small area in each chunk.</li>
+<li>If you need both, a compromise such as a year of 20 × 20 cells keeps both requests reasonably quick. Aim for chunks of roughly 1 to 10 MB before compression, since very small chunks create a large number of files and very large ones waste effort on values you don’t need.</li>
+</ul>
+<p>The timings here come from files already held in the computer’s memory cache. On a network drive or in cloud storage, each chunk read takes much longer, so the difference between a good and a poor layout grows.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-label="1"></a><span class="fu">unlink</span>(<span class="fu">c</span>(maps_store, series_store), <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="exercises" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Exercises</h1>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Try these yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Rechunk the maps store to <code>chunks = c(365, 20, 20)</code> and time the map and series requests again. Where does the compromise layout fall in <a href="#fig-timings" class="quarto-xref">Figure&nbsp;3</a>?</li>
+<li>Time a request for one month of maps over a 10 × 10 area under all three layouts. Before you run it, predict how many chunks each layout must read.</li>
+<li>Open the OSTIA example with <code>zarr_example(example = "ostia")</code> and look at its chunks with <code>zarr_variables()</code>. Which kind of request was that layout designed for?</li>
+</ol>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ajsmit\.github\.io\/rzarr-pages\/tutorials\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+            // default icon
+            link.classList.add("external");
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./08-create-write.html" class="pagination-link" aria-label="8. Creating and writing a store">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">8. Creating and writing a store</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./10-delayed.html" class="pagination-link" aria-label="10. Delayed calculations on large records">
+        <span class="nav-page-text">10. Delayed calculations on large records</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

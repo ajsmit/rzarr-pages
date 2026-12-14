@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.11.9">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="dcterms.date" content="2026-12-14">
+
+<title>3. Zarr, R objects and NetCDF – rzarr tutorials</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/quarto-nav/headroom.min.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<link href="./04-coordinates.html" rel="next">
+<link href="./02-zarr-store.html" rel="prev">
+<link href="./favicon.svg" rel="icon" type="image/svg+xml">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-5de16f5e46225c21e2daa90d340bf64f.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-86bb287a0734e2fdc93cfec78a819547.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="./index.html">
+    <span class="navbar-title">rzarr tutorials</span>
+    </a>
+  </div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/"> 
+<span class="menu-text">rzarr home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link active" href="./index.html" aria-current="page"> 
+<span class="menu-text">Tutorials</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/reference/"> 
+<span class="menu-text">Function reference</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="https://ajsmit.github.io/rzarr-pages/articles/"> 
+<span class="menu-text">Guides</span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+            <div id="quarto-search" class="" title="Search"></div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav" aria-label="Toolbar">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-first-steps.html">Beginners</a></li><li class="breadcrumb-item"><a href="./03-r-and-netcdf.html">3. Zarr, R objects and NetCDF</a></li></ol></nav>
+        <a class="flex-grow-1" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Section">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">rzarr tutorials</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" aria-controls="quarto-sidebar-section-1" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-1-label">Beginners</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-1" aria-labelledby="quarto-sidebar-section-1-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./01-first-steps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">1. First steps with R and rzarr</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./02-zarr-store.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">2. What is a Zarr store?</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./03-r-and-netcdf.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">3. Zarr, R objects and NetCDF</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./04-coordinates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">4. Coordinates, dimensions and positions</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./05-reading-data.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">5. Reading only what you need</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" aria-controls="quarto-sidebar-section-2" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-2-label">Building analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-2" aria-labelledby="quarto-sidebar-section-2-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./06-maps.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">6. From arrays to maps</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./07-packed-missing.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">7. Packed values, fill values and missing data</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./08-create-write.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">8. Creating and writing a store</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./09-chunks.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">9. Chunks and speed</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./10-delayed.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">10. Delayed calculations on large records</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <button type="button" class="sidebar-item-text sidebar-item-toggle sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" aria-controls="quarto-sidebar-section-3" aria-expanded="true">
+ <span class="menu-text" id="quarto-sidebar-section-3-label">Applied analyses</span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <ul id="quarto-sidebar-section-3" aria-labelledby="quarto-sidebar-section-3-label" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./11-time.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">11. Climatologies, anomalies and time aggregation</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./12-space.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">12. Regions, polygons, areas and new grids</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./13-trends.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">13. Trends across 42 years at the Angola–Benguela front</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./14-heatwaves.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">14. Marine heatwaves with heatwave3</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./15-water-column.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">15. Through the water column: depth as a fourth dimension</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#a-gridded-record-in-r" id="toc-a-gridded-record-in-r" class="nav-link active" data-scroll-target="#a-gridded-record-in-r"><span class="header-section-number">1</span> A gridded record in R</a></li>
+  <li><a href="#the-same-ideas-in-three-places" id="toc-the-same-ideas-in-three-places" class="nav-link" data-scroll-target="#the-same-ideas-in-three-places"><span class="header-section-number">2</span> The same ideas in three places</a></li>
+  <li><a href="#inside-a-netcdf-file" id="toc-inside-a-netcdf-file" class="nav-link" data-scroll-target="#inside-a-netcdf-file"><span class="header-section-number">3</span> Inside a NetCDF file</a></li>
+  <li><a href="#from-netcdf-to-zarr" id="toc-from-netcdf-to-zarr" class="nav-link" data-scroll-target="#from-netcdf-to-zarr"><span class="header-section-number">4</span> From NetCDF to Zarr</a></li>
+  <li><a href="#one-file-or-many" id="toc-one-file-or-many" class="nav-link" data-scroll-target="#one-file-or-many"><span class="header-section-number">5</span> One file or many</a></li>
+  <li><a href="#from-zarr-back-to-netcdf" id="toc-from-zarr-back-to-netcdf" class="nav-link" data-scroll-target="#from-zarr-back-to-netcdf"><span class="header-section-number">6</span> From Zarr back to NetCDF</a></li>
+  <li><a href="#do-the-values-survive-the-journey" id="toc-do-the-values-survive-the-journey" class="nav-link" data-scroll-target="#do-the-values-survive-the-journey"><span class="header-section-number">7</span> Do the values survive the journey?</a></li>
+  <li><a href="#which-format-should-you-use" id="toc-which-format-should-you-use" class="nav-link" data-scroll-target="#which-format-should-you-use"><span class="header-section-number">8</span> Which format should you use?</a></li>
+  <li><a href="#clean-up" id="toc-clean-up" class="nav-link" data-scroll-target="#clean-up"><span class="header-section-number">9</span> Clean up</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">10</span> Exercises</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content" tabindex="-1">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="Breadcrumbs"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./01-first-steps.html">Beginners</a></li><li class="breadcrumb-item"><a href="./03-r-and-netcdf.html">3. Zarr, R objects and NetCDF</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">3. Zarr, R objects and NetCDF</h1>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">December 14, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>Most oceanographers meet gridded data first as NetCDF files, and most R users already know vectors, matrices and data frames. Zarr is easier to learn when you can attach each new idea to one of those familiar ones. This tutorial lines the three up side by side. We’ll look at the same kind of temperature grid as an R array, as a NetCDF file and as a Zarr store, move the values from one form to another and confirm that nothing changes on the way.</p>
+<p>By the end you’ll know:</p>
+<ul>
+<li>which R object corresponds to a Zarr array, a group and an attribute,</li>
+<li>how the parts of a NetCDF file (dimensions, variables and attributes) correspond to the parts of a Zarr store,</li>
+<li>how to convert NetCDF to Zarr with <code>zarr_from_netcdf()</code> and back again with <code>zarr_to_netcdf()</code>, and</li>
+<li>when each format is the better choice.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-label="1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-label="2"></a><span class="fu">library</span>(rzarr)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-label="3"></a><span class="fu">library</span>(ncdf4)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>The <strong>ncdf4</strong> package reads and writes NetCDF files from R. rzarr uses it for conversion, so install it with <code>install.packages("ncdf4")</code> if <code>library(ncdf4)</code> gives an error.</p>
+<section id="a-gridded-record-in-r" class="level1" data-number="1">
+<h1 data-number="1"><span class="header-section-number">1</span> A gridded record in R</h1>
+<p>R’s data structures build on each other. A <strong>vector</strong> holds values of one type in a row. A <strong>matrix</strong> is a vector with two dimensions (rows and columns). An <strong>array</strong> is the same idea with any number of dimensions. A <strong>list</strong> holds objects of different kinds together, and a <strong>data frame</strong> is a list of equal-length vectors arranged as columns.</p>
+<p>rzarr includes a small simulated record, <code>sst_grid</code>, stored as an ordinary R array. <code>data()</code> loads it, together with a list called <code>sst_axes</code>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="fu">data</span>(sst_grid)</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a><span class="fu">data</span>(sst_axes)</span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a><span class="fu">dim</span>(sst_grid)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 1461    2    3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="fu">str</span>(sst_axes)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; List of 3
+R&gt;  $ time: Date[1:1461], format: "2000-01-01" "2000-01-02" ...
+R&gt;  $ lat : num [1:2] -31 -32
+R&gt;  $ lon : num [1:3] 16 17 18</code></pre>
+</div>
+</div>
+<p><code>sst_grid</code> has 1,461 days (four years, 2000 to 2003), two latitudes and three longitudes. The array itself knows only its <strong>shape</strong>, the length of each dimension. It doesn’t know that row 1 is 1 January 2000 or that the first column is 31° S. Those labels are kept separately, as the three vectors in <code>sst_axes</code>. To find the temperature on 15 March 2001 at 32° S, 17° E, we must look up the positions ourselves:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-label="1"></a>day <span class="ot">&lt;-</span> <span class="fu">which</span>(sst_axes<span class="sc">$</span>time <span class="sc">==</span> <span class="fu">as.Date</span>(<span class="st">"2001-03-15"</span>))</span>
+<span id="cb6-2"><a href="#cb6-2" aria-label="2"></a>row_lat <span class="ot">&lt;-</span> <span class="fu">which</span>(sst_axes<span class="sc">$</span>lat <span class="sc">==</span> <span class="sc">-</span><span class="dv">32</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-label="3"></a>col_lon <span class="ot">&lt;-</span> <span class="fu">which</span>(sst_axes<span class="sc">$</span>lon <span class="sc">==</span> <span class="dv">17</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-label="4"></a><span class="fu">c</span>(day, row_lat, col_lon)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 440   2   2</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-label="1"></a>sst_grid[day, row_lat, col_lon]</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 17.79</code></pre>
+</div>
+</div>
+<p><code>which()</code> returns the position of every element for which a test is <code>TRUE</code>. Square brackets then extract one value by its three positions, in the order time, latitude, longitude.</p>
+<p>Keeping values and labels in separate objects works in a small script, but it’s fragile. Sort one object and forget the other, and every temperature acquires the wrong date. NetCDF and Zarr avoid that problem by saving the labels inside the same file or store as the values. The labels are stored as <strong>coordinate variables</strong> (NetCDF) or <strong>coordinate arrays</strong> (Zarr): one-dimensional arrays named after the dimension they label.</p>
+</section>
+<section id="the-same-ideas-in-three-places" class="level1" data-number="2">
+<h1 data-number="2"><span class="header-section-number">2</span> The same ideas in three places</h1>
+<p><a href="#fig-concepts" class="quarto-xref">Figure&nbsp;1</a> lines up the corresponding parts. The names differ, but the structure is the same in all three.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-concepts" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A table-like diagram with columns R, NetCDF and Zarr. Rows: whole dataset (list of objects; .nc file; store and root group), measurements (array; variable; array folder), dimension (dim; dimension; dimension name), labels (separate vectors; coordinate variable; coordinate array), description (attributes; variable attributes; array attributes in .zattrs or zarr.json), dataset description (none built in; global attributes; group attributes).">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-concepts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-r-and-netcdf_files/figure-html/fig-concepts-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="A table-like diagram with columns R, NetCDF and Zarr. Rows: whole dataset (list of objects; .nc file; store and root group), measurements (array; variable; array folder), dimension (dim; dimension; dimension name), labels (separate vectors; coordinate variable; coordinate array), description (attributes; variable attributes; array attributes in .zattrs or zarr.json), dataset description (none built in; global attributes; group attributes).">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-concepts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Corresponding parts of a gridded record in R, in a NetCDF file and in a Zarr store. Each row names the same idea in the three systems.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>CF conventions
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>NetCDF and Zarr say <em>how</em> to store a named array and its attributes, but not <em>which</em> attributes to use. The Climate and Forecast (CF) conventions fill that gap. They define standard attribute names such as <code>units</code>, <code>long_name</code>, <code>calendar</code>, <code>_FillValue</code>, <code>scale_factor</code> and <code>add_offset</code>, and they describe how to write a time axis as “days since 2020-02-15”. Both formats use CF attributes, which is why rzarr can move a variable between them without losing its meaning. <a href="./07-packed-missing.html">Tutorial 7</a> explains the packing attributes.</p>
+</div>
+</div>
+</section>
+<section id="inside-a-netcdf-file" class="level1" data-number="3">
+<h1 data-number="3"><span class="header-section-number">3</span> Inside a NetCDF file</h1>
+<p>rzarr ships a small NetCDF file of OSTIA temperatures off western South Africa. <code>zarr_example_netcdf()</code> returns its path:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-label="1"></a>nc_path <span class="ot">&lt;-</span> <span class="fu">zarr_example_netcdf</span>(<span class="st">"daily-sst"</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-label="2"></a><span class="fu">basename</span>(nc_path)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "daily-sst.nc"</code></pre>
+</div>
+</div>
+<p><code>basename()</code> drops the folders and keeps only the file name. <code>nc_open()</code> opens the file and returns a connection object. Printing that object gives a summary of everything the file contains, often called the file’s <strong>header</strong>:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-label="1"></a>nc <span class="ot">&lt;-</span> <span class="fu">nc_open</span>(nc_path)</span>
+<span id="cb12-2"><a href="#cb12-2" aria-label="2"></a>nc</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; File /private/tmp/claude-501/-Users-ajsmit-Projects-rzarr/5f093f7c-6298-4525-b4e6-21257d1f1875/scratchpad/lib/rzarr/extdata/daily-sst.nc (NC_FORMAT_NETCDF4):
+R&gt; 
+R&gt;      1 variables (excluding dimension variables):
+R&gt;         double sea_surface_temperature[lon,lat,time]   (Contiguous storage)  
+R&gt;             units: degree_Celsius
+R&gt;             long_name: Foundation sea surface temperature
+R&gt;             afroce_variable: sst
+R&gt; 
+R&gt;      3 dimensions:
+R&gt;         lon  Size:3 
+R&gt;             units: degrees_east
+R&gt;             long_name: lon
+R&gt;         lat  Size:2 
+R&gt;             units: degrees_north
+R&gt;             long_name: lat
+R&gt;         time  Size:31 
+R&gt;             units: days since 2020-02-15
+R&gt;             long_name: time
+R&gt;             calendar: proleptic_gregorian
+R&gt; 
+R&gt;     6 global attributes:
+R&gt;         title: OSTIA reprocessed foundation sea surface temperature off western South Africa
+R&gt;         Conventions: CF-1.8
+R&gt;         source: OSTIA reprocessed foundation sea surface temperature
+R&gt;         credit: UK Met Office (2023), GHRSST OSTIA-REP v2.0, PO.DAAC.
+R&gt;         references: https://doi.org/10.5067/GHOST-4RM02
+R&gt;         history: 2026-12-12 UTC. Subset via https://afroce.uwc.ac.za/api/v1 GET /sst/daily/2020-03-16/point. Daily values in Celsius.</code></pre>
+</div>
+</div>
+<p>Read the header from the bottom up. The six <strong>global attributes</strong> describe the whole file: its title, the CF version it follows (<code>Conventions</code>), the source and how it was made (<code>history</code>). The three <strong>dimensions</strong> are <code>lon</code> (3), <code>lat</code> (2) and <code>time</code> (31), and each has a coordinate variable of the same name with its units. Finally, the one data <strong>variable</strong>, <code>sea_surface_temperature</code>, lists the dimensions it uses and has attributes of its own, including <code>units</code>.</p>
+<p><code>ncvar_get()</code> reads a variable into an R array:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-label="1"></a>nc_sst <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(nc, <span class="st">"sea_surface_temperature"</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" aria-label="2"></a><span class="fu">dim</span>(nc_sst)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1]  3  2 31</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-label="1"></a>nc_lon <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(nc, <span class="st">"lon"</span>)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-label="2"></a>nc_lat <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(nc, <span class="st">"lat"</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" aria-label="3"></a>nc_time <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(nc, <span class="st">"time"</span>)</span>
+<span id="cb16-4"><a href="#cb16-4" aria-label="4"></a>nc_lon</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 14.975 15.975 16.975</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-label="1"></a>nc_lat</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] -31.975 -33.025</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-label="1"></a><span class="fu">range</span>(nc_time)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1]  0 30</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-label="1"></a><span class="fu">nc_close</span>(nc)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Two details here catch almost everyone. First, the time coordinate is a number of days since 15 February 2020, so 0 is 15 February and 30 is 16 March. You must apply the <code>units</code> attribute yourself. Second, ncdf4 returns the dimensions in <strong>reverse order</strong>: <code>lon</code>, <code>lat</code>, <code>time</code>. NetCDF files are written with the last dimension varying fastest (the convention of the C language), and R arrays vary the first dimension fastest, so ncdf4 reverses the order to keep the values in place. <code>nc_close()</code> closes the connection when we’re done.</p>
+</section>
+<section id="from-netcdf-to-zarr" class="level1" data-number="4">
+<h1 data-number="4"><span class="header-section-number">4</span> From NetCDF to Zarr</h1>
+<p><code>zarr_from_netcdf()</code> copies every data variable, its coordinates and all attributes into a new Zarr store. We give it the NetCDF file and a path for the new store:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-label="1"></a>zarr_path <span class="ot">&lt;-</span> <span class="fu">zarr_from_netcdf</span>(nc_path, <span class="fu">tempfile</span>())</span>
+<span id="cb23-2"><a href="#cb23-2" aria-label="2"></a><span class="fu">list.files</span>(zarr_path, <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "lat/c/0"                           "lat/zarr.json"                    
+R&gt; [3] "lon/c/0"                           "lon/zarr.json"                    
+R&gt; [5] "sea_surface_temperature/c/0/0/0"   "sea_surface_temperature/zarr.json"
+R&gt; [7] "time/c/0"                          "time/zarr.json"                   
+R&gt; [9] "zarr.json"</code></pre>
+</div>
+</div>
+<p><code>tempfile()</code> invents a path in R’s temporary folder that doesn’t exist yet. The new store uses Zarr format 3, so each array folder has a <code>zarr.json</code> description and a <code>c/</code> folder of chunks (<a href="./02-zarr-store.html">Tutorial 2</a>). The record is tiny, so each array fits in a single chunk.</p>
+<p>The global attributes became attributes of the root group:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-label="1"></a><span class="fu">zarr_info</span>(zarr_path, <span class="st">""</span>)<span class="sc">$</span>attributes <span class="sc">|&gt;</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-label="2"></a>  <span class="fu">names</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] "title"       "Conventions" "source"      "credit"      "references" 
+R&gt; [6] "history"</code></pre>
+</div>
+</div>
+<p><code>zarr_info()</code> returns the description of one node in the store, and <code>""</code> names the root group. All six global attributes have arrived.</p>
+<p>Now compare the values. <code>zarr_read_variable()</code> returns the dimensions in <strong>file order</strong> (time, latitude, longitude), the same order Python and the NetCDF header use. To compare with the ncdf4 array we reverse the ncdf4 dimensions with <code>aperm()</code>, which permutes (reorders) the dimensions of an array:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-label="1"></a>zarr_sst <span class="ot">&lt;-</span> <span class="fu">zarr_read_variable</span>(zarr_path, <span class="st">"sea_surface_temperature"</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-label="2"></a><span class="fu">dim</span>(zarr_sst<span class="sc">$</span>data)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 31  2  3</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-label="1"></a><span class="fu">all.equal</span>(<span class="fu">aperm</span>(nc_sst, <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">2</span>, <span class="dv">1</span>)), <span class="fu">unclass</span>(zarr_sst<span class="sc">$</span>data),</span>
+<span id="cb29-2"><a href="#cb29-2" aria-label="2"></a>          <span class="at">check.attributes =</span> <span class="cn">FALSE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] TRUE</code></pre>
+</div>
+</div>
+<p><code>c(3, 2, 1)</code> asks for the third dimension first and the first dimension last. <code>unclass()</code> and <code>check.attributes = FALSE</code> tell <code>all.equal()</code> to compare only the numbers, not the extra labels rzarr attaches. The result <code>TRUE</code> confirms that all 186 temperatures were copied exactly.</p>
+<p>rzarr also decodes the time axis for us. The coordinates arrive as R dates, with no arithmetic on “days since”:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-label="1"></a><span class="fu">zarr_coords</span>(zarr_path, <span class="st">"sea_surface_temperature"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="#cb31-2" aria-label="2"></a>  <span class="fu">str</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; List of 3
+R&gt;  $ time: Date[1:31], format: "2020-02-15" "2020-02-16" ...
+R&gt;  $ lat : num [1:2] -32 -33
+R&gt;  $ lon : num [1:3] 15 16 17</code></pre>
+</div>
+</div>
+</section>
+<section id="one-file-or-many" class="level1" data-number="5">
+<h1 data-number="5"><span class="header-section-number">5</span> One file or many</h1>
+<p>The two formats store the same structure in different physical shapes (<a href="#fig-file-folder" class="quarto-xref">Figure&nbsp;2</a>). A NetCDF file is a single file. Internally it can be divided into chunks, but a program must read the file’s internal index to locate a chunk. A Zarr store places each chunk in its own file and each description in its own small text file.</p>
+<div class="cell">
+<div class="cell-output-display">
+<div id="fig-file-folder" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Left: one tall rectangle labelled sst.nc containing a header block and a block of values. Right: a folder labelled sst.zarr containing a zarr.json file and an array folder with a zarr.json and four separate chunk files.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-file-folder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-r-and-netcdf_files/figure-html/fig-file-folder-1.svg" class="img-fluid figure-img" style="width:85.0%" alt="Left: one tall rectangle labelled sst.nc containing a header block and a block of values. Right: a folder labelled sst.zarr containing a zarr.json file and an array folder with a zarr.json and four separate chunk files.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-file-folder-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: The same three-dimensional temperature array stored as one NetCDF file (left) and as a Zarr store (right). In the NetCDF file the header and the values share one file; in the Zarr store each description and each chunk is a separate file.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>Each layout has strengths. A single file is easy to email, download and archive. Separate chunk files suit cloud object storage, where every request has a cost in time, and they let several programs write different chunks of the same array at once, because no two writers need to change the same file.</p>
+</section>
+<section id="from-zarr-back-to-netcdf" class="level1" data-number="6">
+<h1 data-number="6"><span class="header-section-number">6</span> From Zarr back to NetCDF</h1>
+<p>The conversion works in both directions. Let’s export the OSTIA store from <a href="./01-first-steps.html">Tutorial 1</a>, with its 30 days of 80 × 80 maps, to a NetCDF file. Naming the variable in <code>variables</code> keeps the original storage type and attributes:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb33"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="#cb33-1" aria-label="1"></a>store <span class="ot">&lt;-</span> <span class="fu">zarr_example</span>(<span class="at">example =</span> <span class="st">"ostia"</span>)</span>
+<span id="cb33-2"><a href="#cb33-2" aria-label="2"></a>nc_copy <span class="ot">&lt;-</span> <span class="fu">tempfile</span>(<span class="at">fileext =</span> <span class="st">".nc"</span>)</span>
+<span id="cb33-3"><a href="#cb33-3" aria-label="3"></a><span class="fu">zarr_to_netcdf</span>(store, nc_copy, <span class="at">variables =</span> <span class="st">"sea_surface_temperature"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Open the new file with ncdf4 and read the last day, 30 November. <code>ncvar_get()</code> accepts <code>start</code> and <code>count</code>, given in ncdf4’s reversed order (longitude, latitude, time), so we start at the first longitude and latitude and on day 30, and read all 80 longitudes, all 80 latitudes and one day:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-label="1"></a>copy <span class="ot">&lt;-</span> <span class="fu">nc_open</span>(nc_copy)</span>
+<span id="cb34-2"><a href="#cb34-2" aria-label="2"></a>copy_lon <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(copy, <span class="st">"lon"</span>)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-label="3"></a>copy_lat <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(copy, <span class="st">"lat"</span>)</span>
+<span id="cb34-4"><a href="#cb34-4" aria-label="4"></a>day30 <span class="ot">&lt;-</span> <span class="fu">ncvar_get</span>(copy, <span class="st">"sea_surface_temperature"</span>,</span>
+<span id="cb34-5"><a href="#cb34-5" aria-label="5"></a>                   <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">30</span>), <span class="at">count =</span> <span class="fu">c</span>(<span class="dv">80</span>, <span class="dv">80</span>, <span class="dv">1</span>))</span>
+<span id="cb34-6"><a href="#cb34-6" aria-label="6"></a><span class="fu">nc_close</span>(copy)</span>
+<span id="cb34-7"><a href="#cb34-7" aria-label="7"></a><span class="fu">dim</span>(day30)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; [1] 80 80</code></pre>
+</div>
+</div>
+<p>The result is an 80 × 80 matrix with longitude in the rows and latitude in the columns. To draw it with ggplot2 we need a table. <code>expand_grid()</code> from tidyr makes every combination of latitude and longitude, varying the last column fastest. That matches the order in which <code>as.vector()</code> unrolls the matrix (down the rows first, so longitude changes fastest):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-label="1"></a>nc_map <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">lat =</span> copy_lat, <span class="at">lon =</span> copy_lon) <span class="sc">|&gt;</span></span>
+<span id="cb36-2"><a href="#cb36-2" aria-label="2"></a>  <span class="fu">mutate</span>(<span class="at">sst =</span> <span class="fu">as.vector</span>(day30))</span>
+<span id="cb36-3"><a href="#cb36-3" aria-label="3"></a>nc_map</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 6,400 × 3
+R&gt;          lat       lon   sst
+R&gt;    &lt;dbl[1d]&gt; &lt;dbl[1d]&gt; &lt;dbl&gt;
+R&gt;  1     -19.0      10.0  20.2
+R&gt;  2     -19.0      10.1  20.3
+R&gt;  3     -19.0      10.1  20.4
+R&gt;  4     -19.0      10.2  20.5
+R&gt;  5     -19.0      10.2  20.5
+R&gt;  6     -19.0      10.3  20.5
+R&gt;  7     -19.0      10.3  20.6
+R&gt;  8     -19.0      10.4  20.5
+R&gt;  9     -19.0      10.4  20.5
+R&gt; 10     -19.0      10.5  20.4
+R&gt; # ℹ 6,390 more rows</code></pre>
+</div>
+</div>
+<p>For comparison, read the same day straight from the Zarr store and join the two tables by position:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-label="1"></a>zarr_map <span class="ot">&lt;-</span> <span class="fu">zarr_read_variable</span>(store, <span class="st">"sea_surface_temperature"</span>,</span>
+<span id="cb38-2"><a href="#cb38-2" aria-label="2"></a>                               <span class="at">subset =</span> <span class="fu">list</span>(<span class="at">time =</span> <span class="fu">as.Date</span>(<span class="st">"2019-11-30"</span>))) <span class="sc">|&gt;</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-label="3"></a>  <span class="fu">zarr_as_data_frame</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-4"><a href="#cb38-4" aria-label="4"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb38-5"><a href="#cb38-5" aria-label="5"></a>  <span class="fu">select</span>(lat, lon, <span class="at">zarr_sst =</span> sea_surface_temperature)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-label="6"></a></span>
+<span id="cb38-7"><a href="#cb38-7" aria-label="7"></a>both <span class="ot">&lt;-</span> nc_map <span class="sc">|&gt;</span></span>
+<span id="cb38-8"><a href="#cb38-8" aria-label="8"></a>  <span class="fu">left_join</span>(zarr_map, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"lat"</span>, <span class="st">"lon"</span>))</span>
+<span id="cb38-9"><a href="#cb38-9" aria-label="9"></a></span>
+<span id="cb38-10"><a href="#cb38-10" aria-label="10"></a>both <span class="sc">|&gt;</span></span>
+<span id="cb38-11"><a href="#cb38-11" aria-label="11"></a>  <span class="fu">summarise</span>(<span class="at">cells =</span> <span class="fu">n</span>(),</span>
+<span id="cb38-12"><a href="#cb38-12" aria-label="12"></a>            <span class="at">same_missing =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(sst) <span class="sc">==</span> <span class="fu">is.na</span>(zarr_sst)),</span>
+<span id="cb38-13"><a href="#cb38-13" aria-label="13"></a>            <span class="at">largest_difference =</span> <span class="fu">max</span>(<span class="fu">abs</span>(sst <span class="sc">-</span> zarr_sst), <span class="at">na.rm =</span> <span class="cn">TRUE</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 1 × 3
+R&gt;   cells same_missing largest_difference
+R&gt;   &lt;int&gt;        &lt;int&gt;              &lt;dbl&gt;
+R&gt; 1  6400         6400                  0</code></pre>
+</div>
+</div>
+<p><code>select()</code> keeps and renames columns, and <code>left_join()</code> matches rows that have the same latitude and longitude. Every one of the 6,400 cells agrees: land is missing in both copies, and the largest difference between ocean temperatures is 0 °C.</p>
+<p>The two copies differ only in how much disk space they need:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-label="1"></a>store_files <span class="ot">&lt;-</span> <span class="fu">list.files</span>(store, <span class="at">recursive =</span> <span class="cn">TRUE</span>, <span class="at">all.files =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb40-2"><a href="#cb40-2" aria-label="2"></a>                          <span class="at">full.names =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb40-3"><a href="#cb40-3" aria-label="3"></a><span class="fu">tibble</span>(<span class="at">copy =</span> <span class="fu">c</span>(<span class="st">"Zarr store (Blosc LZ4)"</span>, <span class="st">"NetCDF file (uncompressed)"</span>),</span>
+<span id="cb40-4"><a href="#cb40-4" aria-label="4"></a>       <span class="at">kib =</span> <span class="fu">c</span>(<span class="fu">sum</span>(<span class="fu">file.size</span>(store_files)), <span class="fu">file.size</span>(nc_copy)) <span class="sc">/</span> <span class="dv">1024</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 2 × 2
+R&gt;   copy                         kib
+R&gt;   &lt;chr&gt;                      &lt;dbl&gt;
+R&gt; 1 Zarr store (Blosc LZ4)      287.
+R&gt; 2 NetCDF file (uncompressed)  759.</code></pre>
+</div>
+</div>
+<p><code>full.names = TRUE</code> returns complete paths, which <code>file.size()</code> needs. The NetCDF file was written without compression, so it’s larger. NetCDF-4 can compress too, so file size alone is not a reason to choose one format.</p>
+</section>
+<section id="do-the-values-survive-the-journey" class="level1" data-number="7">
+<h1 data-number="7"><span class="header-section-number">7</span> Do the values survive the journey?</h1>
+<p>We’ve checked the numbers with <code>all.equal()</code>. A figure makes the same check visible. The first shows the 31-day NetCDF record at each of its six grid cells, with the NetCDF values as points and the Zarr values as a line joining the daily values.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-label="1"></a>nc_points <span class="ot">&lt;-</span> <span class="fu">expand_grid</span>(<span class="at">time =</span> <span class="fu">as.Date</span>(<span class="st">"2020-02-15"</span>) <span class="sc">+</span> nc_time,</span>
+<span id="cb42-2"><a href="#cb42-2" aria-label="2"></a>                         <span class="at">lat =</span> nc_lat, <span class="at">lon =</span> nc_lon) <span class="sc">|&gt;</span></span>
+<span id="cb42-3"><a href="#cb42-3" aria-label="3"></a>  <span class="fu">mutate</span>(<span class="at">nc_value =</span> <span class="fu">as.vector</span>(nc_sst))</span>
+<span id="cb42-4"><a href="#cb42-4" aria-label="4"></a></span>
+<span id="cb42-5"><a href="#cb42-5" aria-label="5"></a>series <span class="ot">&lt;-</span> <span class="fu">zarr_as_data_frame</span>(zarr_sst) <span class="sc">|&gt;</span></span>
+<span id="cb42-6"><a href="#cb42-6" aria-label="6"></a>  <span class="fu">as_tibble</span>() <span class="sc">|&gt;</span></span>
+<span id="cb42-7"><a href="#cb42-7" aria-label="7"></a>  <span class="fu">left_join</span>(nc_points, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">"time"</span>, <span class="st">"lat"</span>, <span class="st">"lon"</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb42-8"><a href="#cb42-8" aria-label="8"></a>  <span class="fu">mutate</span>(<span class="at">cell =</span> <span class="fu">paste0</span>(<span class="fu">abs</span>(lat), <span class="st">"° S, "</span>, lon, <span class="st">"° E"</span>))</span>
+<span id="cb42-9"><a href="#cb42-9" aria-label="9"></a>series</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R&gt; # A tibble: 186 × 6
+R&gt;    time         lat   lon sea_surface_temperature nc_value cell                
+R&gt;    &lt;date&gt;     &lt;dbl&gt; &lt;dbl&gt;                   &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;               
+R&gt;  1 2020-02-15 -32.0  15.0                    20.8     20.8 31.975° S, 14.975° E
+R&gt;  2 2020-02-16 -32.0  15.0                    21.0     21.0 31.975° S, 14.975° E
+R&gt;  3 2020-02-17 -32.0  15.0                    21.0     21.0 31.975° S, 14.975° E
+R&gt;  4 2020-02-18 -32.0  15.0                    20.7     20.7 31.975° S, 14.975° E
+R&gt;  5 2020-02-19 -32.0  15.0                    20.8     20.8 31.975° S, 14.975° E
+R&gt;  6 2020-02-20 -32.0  15.0                    20.4     20.4 31.975° S, 14.975° E
+R&gt;  7 2020-02-21 -32.0  15.0                    20.3     20.3 31.975° S, 14.975° E
+R&gt;  8 2020-02-22 -32.0  15.0                    21.0     21.0 31.975° S, 14.975° E
+R&gt;  9 2020-02-23 -32.0  15.0                    21.0     21.0 31.975° S, 14.975° E
+R&gt; 10 2020-02-24 -32.0  15.0                    21.0     21.0 31.975° S, 14.975° E
+R&gt; # ℹ 176 more rows</code></pre>
+</div>
+</div>
+<p>Adding a number to a date moves the date forward by that many days, so <code>as.Date("2020-02-15") + nc_time</code> decodes the NetCDF time axis by hand. The ncdf4 array is in longitude, latitude, time order, and <code>as.vector()</code> unrolls it with longitude changing fastest and time slowest. <code>expand_grid()</code> varies its <em>last</em> column fastest, so listing time, latitude and longitude in that order lines the labels up with the values. <code>paste0()</code> glues text together without spaces to make a readable label for each cell.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb44"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb44-1"><a href="#cb44-1" aria-label="1"></a><span class="fu">ggplot</span>(series, <span class="fu">aes</span>(<span class="at">x =</span> time)) <span class="sc">+</span></span>
+<span id="cb44-2"><a href="#cb44-2" aria-label="2"></a>  <span class="fu">geom_line</span>(<span class="fu">aes</span>(<span class="at">y =</span> sea_surface_temperature), <span class="at">colour =</span> <span class="st">"#006B71"</span>) <span class="sc">+</span></span>
+<span id="cb44-3"><a href="#cb44-3" aria-label="3"></a>  <span class="fu">geom_point</span>(<span class="fu">aes</span>(<span class="at">y =</span> nc_value), <span class="at">colour =</span> <span class="st">"#AF522D"</span>, <span class="at">size =</span> <span class="fl">0.9</span>) <span class="sc">+</span></span>
+<span id="cb44-4"><a href="#cb44-4" aria-label="4"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> cell, <span class="at">ncol =</span> <span class="dv">3</span>) <span class="sc">+</span></span>
+<span id="cb44-5"><a href="#cb44-5" aria-label="5"></a>  <span class="fu">scale_x_date</span>(<span class="at">date_breaks =</span> <span class="st">"2 weeks"</span>, <span class="at">date_labels =</span> <span class="st">"%d %b"</span>) <span class="sc">+</span></span>
+<span id="cb44-6"><a href="#cb44-6" aria-label="6"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="cn">NULL</span>, <span class="at">y =</span> <span class="st">"SST (°C)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-series" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Six small panels, one per grid cell. In each, a line of Zarr values passes through every point of NetCDF values. Temperatures range from about 16 to 21.5 °C, with the cells nearest the coast cooler.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-series-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-r-and-netcdf_files/figure-html/fig-series-1.png" class="img-fluid figure-img" style="width:85.0%" alt="Six small panels, one per grid cell. In each, a line of Zarr values passes through every point of NetCDF values. Temperatures range from about 16 to 21.5 °C, with the cells nearest the coast cooler.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-series-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Daily OSTIA sea surface temperature at the six grid cells in the example NetCDF file, 15 February to 16 March 2020. Points show values read from the NetCDF file with ncdf4; lines show values read from the converted Zarr store with rzarr.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p><code>facet_wrap()</code> draws one small panel for each value of <code>cell</code>. <code>scale_x_date()</code> places a date label every two weeks. Every point lies on its line, so the conversion changed no value at any of the six cells. The record also shows how temperature changes towards the coast. The two cells at 16.975° E, nearest the coast, were the coolest for most of the month, and at 33.025° S the coastal cell fell from above 20 °C to near 16 °C within a week in late February. Rapid coastal cooling of this kind is consistent with wind-driven upwelling in the southern Benguela, while the offshore cells at 14.975° E changed by less than 1.5 °C over the whole record.</p>
+<p>The second figure is the map of 30 November drawn from the NetCDF copy of the OSTIA store, the file that began as a Zarr store.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-label="1"></a><span class="fu">ggplot</span>(nc_map, <span class="fu">aes</span>(<span class="at">x =</span> lon, <span class="at">y =</span> lat, <span class="at">fill =</span> sst)) <span class="sc">+</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-label="2"></a>  <span class="fu">geom_raster</span>() <span class="sc">+</span></span>
+<span id="cb45-3"><a href="#cb45-3" aria-label="3"></a>  <span class="fu">scale_fill_viridis_c</span>(<span class="at">option =</span> <span class="st">"turbo"</span>, <span class="at">na.value =</span> <span class="st">"grey80"</span>) <span class="sc">+</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-label="4"></a>  <span class="fu">coord_equal</span>(<span class="at">expand =</span> <span class="cn">FALSE</span>) <span class="sc">+</span></span>
+<span id="cb45-5"><a href="#cb45-5" aria-label="5"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">"Longitude (°E)"</span>, <span class="at">y =</span> <span class="st">"Latitude (°N)"</span>, <span class="at">fill =</span> <span class="st">"SST (°C)"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fig-nc-map" class="quarto-float quarto-figure quarto-figure-center anchored" alt="A map of the Angola–Benguela region with water warmer than 22 °C in the north and cool water below 18 °C along the coast between about 17.5° and 18.7° S. Land on the eastern side is grey.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-nc-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="03-r-and-netcdf_files/figure-html/fig-nc-map-1.png" class="img-fluid figure-img" style="width:85.0%" alt="A map of the Angola–Benguela region with water warmer than 22 °C in the north and cool water below 18 °C along the coast between about 17.5° and 18.7° S. Land on the eastern side is grey.">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-nc-map-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;4: OSTIA sea surface temperature on 30 November 2019, read from the NetCDF file exported from the Zarr example store. Grey cells are land.
+</figcaption>
+</figure>
+</div>
+</div>
+</div>
+<p>The pattern from Tutorial 1 is intact, with warm water in the north and the cool upwelling band against the coast farther south. A map is a sensitive check of a conversion, because swapping latitude and longitude, or reversing one axis, produces an obviously wrong picture.</p>
+</section>
+<section id="which-format-should-you-use" class="level1" data-number="8">
+<h1 data-number="8"><span class="header-section-number">8</span> Which format should you use?</h1>
+<p>Both formats hold the same information, and rzarr moves data between them without loss, so the choice depends on how the data will be used.</p>
+<div class="callout callout-style-simple callout-note callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Choosing between NetCDF and Zarr
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p><strong>NetCDF</strong> suits a finished dataset that people will download as a single file, cite in a data repository or open in tools that predate Zarr. It is the standard format of most ocean and climate archives.</p>
+<p><strong>Zarr</strong> suits a dataset you will keep adding to, analyse in pieces that are much smaller than the whole, store in the cloud or share with Python users through xarray. Separate chunk files make appending a new day and reading a single map inexpensive.</p>
+<p>A common arrangement uses both: keep a working Zarr store for analysis and export NetCDF files with <code>zarr_to_netcdf()</code> when you publish or share a subset.</p>
+</div>
+</div>
+</section>
+<section id="clean-up" class="level1" data-number="9">
+<h1 data-number="9"><span class="header-section-number">9</span> Clean up</h1>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode numberSource r number-lines code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-label="1"></a><span class="fu">unlink</span>(<span class="fu">c</span>(zarr_path, store, nc_copy), <span class="at">recursive =</span> <span class="cn">TRUE</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="exercises" class="level1" data-number="10">
+<h1 data-number="10"><span class="header-section-number">10</span> Exercises</h1>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Important</span>Try these yourself
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ol type="1">
+<li>Give <code>sst_grid</code> labels with <code>dimnames(sst_grid) &lt;- list(as.character(sst_axes$time), sst_axes$lat, sst_axes$lon)</code>, then extract the value for 15 March 2001 at 32° S, 17° E with character labels instead of positions. Why is this still less safe than storing coordinates in a Zarr store?</li>
+<li>Convert <code>zarr_example_netcdf("wind")</code> to a Zarr store and print its root-group attributes with <code>zarr_info()</code>. Which global attributes describe the source of the data?</li>
+<li>Read the NetCDF copy of the OSTIA store with ncdf4 and find the warmest ocean cell on 30 November. Then use <code>filter()</code> and <code>slice_max()</code> on the Zarr table to find the same cell, and check that the two answers agree.</li>
+</ol>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/ajsmit\.github\.io\/rzarr-pages\/tutorials\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+      window.quartoDecorateExternalLinks = function (root) {
+     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+          if (!link.classList.contains('no-external-icon')) {
+            // default icon
+            link.classList.add("external");
+          }
+        }
+      }
+      };
+      window.quartoDecorateExternalLinks(window.document);
+    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+    const hideOnEscAndFocusOut = {
+      name: 'hideOnEscAndFocusOut',
+      defaultValue: true,
+      fn(instance) {
+        const dismiss = () => {
+          // A show scheduled by the trigger delay would otherwise reopen it
+          instance.clearDelayTimeouts();
+          instance.hide();
+        };
+        const onKeyDown = (event) => {
+          if (event.key !== 'Escape') {
+            return;
+          }
+          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+          // except an open reveal.js slide menu, which Esc should close too.
+          // The menu handles keys only when its keyboard option is on.
+          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+            window.Reveal.getConfig().menu?.keyboard !== false;
+          if (!menuHandlesEsc) {
+            event.stopPropagation();
+          }
+          if (instance.popper.contains(window.document.activeElement)) {
+            // Disabled while refocusing so the focus trigger does not reopen it
+            instance.disable();
+            instance.reference.focus();
+            instance.enable();
+          }
+          dismiss();
+        };
+        const onFocusOut = (event) => {
+          const target = event.relatedTarget;
+          if (target && !instance.reference.contains(target) &&
+              !instance.popper.contains(target)) {
+            dismiss();
+          }
+        };
+        // On the trigger too: a click trigger (code-annotations: select) has no
+        // blur handling. Attached for the instance's lifetime so leaving the
+        // trigger also cancels a show still pending on the trigger delay.
+        instance.reference.addEventListener('focusout', onFocusOut);
+        return {
+          onShow() {
+            window.document.addEventListener('keydown', onKeyDown, true);
+            instance.popper.addEventListener('focusout', onFocusOut);
+          },
+          onHide() {
+            window.document.removeEventListener('keydown', onKeyDown, true);
+            instance.popper.removeEventListener('focusout', onFocusOut);
+          },
+          onDestroy() {
+            instance.reference.removeEventListener('focusout', onFocusOut);
+          },
+        };
+      },
+    };
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+        plugins: [hideOnEscAndFocusOut],
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          // Each band is positioned against its own containing block, which is
+          // not the offsetParent of the lines, so place it from client rects.
+          const placeBand = (band, firstEl, lastEl, codeBlock) => {
+            const container = band.offsetParent;
+            if (container === null) {
+              return;
+            }
+            const containerRect = container.getBoundingClientRect();
+            // Reveal.js scales slides with a transform, so convert client
+            // pixels back to the CSS pixels of the container.
+            const scale = containerRect.height / container.offsetHeight || 1;
+            const firstRect = firstEl.getBoundingClientRect();
+            const lastRect = lastEl.getBoundingClientRect();
+            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+            const height = (lastRect.bottom - firstRect.top) / scale;
+            band.style.top = top - 2 + "px";
+            band.style.height = height + 4 + "px";
+            if (codeBlock) {
+              // Without the copy button wrapper, the containing block is wider
+              // than the code block, so span the code block explicitly.
+              const blockRect = codeBlock.getBoundingClientRect();
+              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+              band.style.width = blockRect.width / scale + "px";
+            }
+          };
+          if (lineIds.length > 0) {
+            const el = window.document.getElementById(lineIds[0]);
+            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+            const parent = el.parentElement.parentElement;
+            // cook up a div (if necessary) and position it
+            let div = window.document.getElementById("code-annotation-line-highlight");
+            if (div === null) {
+              div = window.document.createElement("div");
+              div.setAttribute("id", "code-annotation-line-highlight");
+              div.style.position = 'absolute';
+              parent.appendChild(div);
+            }
+            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+            if (gutterDiv === null) {
+              gutterDiv = window.document.createElement("div");
+              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+              gutterDiv.style.position = 'absolute';
+              const codeCell = window.document.getElementById(targetCell);
+              const gutter = codeCell.querySelector('.code-annotation-gutter');
+              gutter.appendChild(gutterDiv);
+            }
+            placeBand(gutterDiv, el, lastEl);
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+  <script type="application/javascript">
+  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
+  </script>
+<nav class="page-navigation" aria-label="Page">
+  <div class="nav-page nav-page-previous">
+      <a href="./02-zarr-store.html" class="pagination-link" aria-label="2. What is a Zarr store?">
+        <i class="bi bi-arrow-left-short"></i> <span class="nav-page-text">2. What is a Zarr store?</span>
+      </a>          
+  </div>
+  <div class="nav-page nav-page-next">
+      <a href="./04-coordinates.html" class="pagination-link" aria-label="4. Coordinates, dimensions and positions">
+        <span class="nav-page-text">4. Coordinates, dimensions and positions</span> <i class="bi bi-arrow-right-short"></i>
+      </a>
+  </div>
+</nav>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
