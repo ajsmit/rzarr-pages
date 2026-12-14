@@ -69,11 +69,11 @@ select(4, 60);
 // The visible table is the single source of medians for all three charts.
 const notes = {
   record: ["Two counts per cell · 1982–2023",
-    "The release and Dask differed by less than 1 ms in median time. The development build took about half as long as the release, with a small increase in peak memory. The NumPy calculation loaded the full field."],
+    "For the same two maps, rzarr 3.1.2 took 49% less time than 3.1.0. Peak memory increased from 165.7 to 169.4 MiB. The NumPy calculation loaded the full field."],
   month: ["Two counts per cell · November 2019",
     "For 30 days, the in-memory xarray calculation was faster than Dask. At this scale, scheduling the tasks can take as long as the calculation. Differences of a few milliseconds have little effect on a single request."],
   map: ["One daily map · 1 November 2019",
-    "The two R builds took about 30 ms each. Selecting a day uses the same reading procedure in both versions. The layout favours long histories, so a request for one map still needs every spatial chunk."]
+    "A single map took 1.27 ms longer with 3.1.2 than with 3.1.0 in these trials. Both versions were faster than the two Python configurations. The layout favours long histories, so a request for one map still needs every spatial chunk."]
 };
 
 function chart(task) {
